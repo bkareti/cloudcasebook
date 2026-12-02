@@ -270,3 +270,11 @@ model StudyProgress {
 
   @@unique([entityType, entityId])
 }
+
+/// One row per content unit ("tags", "cloud:<slug>"): fingerprint of what the last seed loaded,
+/// so deploys skip clouds whose /content files are unchanged. Written only by prisma/seed.ts.
+model ContentSyncState {
+  key      String   @id
+  hash     String
+  syncedAt DateTime @default(now())
+}
