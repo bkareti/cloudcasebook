@@ -1,0 +1,35 @@
+{
+  "slug": "public-sector-fundamentals",
+  "title": "Public Sector Solutions fundamentals: modules, platform and licensing",
+  "summary": "What the product contains, how it layers on Service Cloud, Experience Cloud, OmniStudio and the Business Rules Engine, which modules exist, and how to frame scope in a public sector programme.",
+  "theme": "Foundations",
+  "order": 1,
+  "simpleExplanation": "**Public Sector Solutions (PSS)** is an **industry product**: the core Salesforce platform plus a **government data model**, **apps**, **OmniStudio** tools, the **Business Rules Engine**, and **prebuilt AI agent topics and actions**.\n\n**Layers**\n| Layer | What it brings |\n|---|---|\n| **Platform and Service Cloud** | Accounts, contacts, cases, Omni-Channel, Knowledge, Flow, sharing, reports |\n| **Industry data model** | Standard objects for applications, authorisations, visits, programs, benefits, grants, investigations |\n| **OmniStudio** | OmniScripts (guided forms), FlexCards, Integration Procedures, Data Mappers |\n| **Business Rules Engine** | Decision matrices, decision tables, expression sets for eligibility and fees |\n| **Experience Cloud** | Constituent, business and grantee portals |\n| **Agentforce for Public Sector** | Prebuilt agent topics and actions for complaints, benefits, licensing, compliance and recruitment |\n\n**Modules** you can mix: licensing, permitting and inspections; benefit management; case management and care plans; grantmaking; investigative case management; emergency programs; recruitment and employee service [verify the current module list and edition names].\n\n**Licensing**\nInternal users need a Public Sector Solutions licence (edition names change; check the current price book) [verify]. Portal users need Experience Cloud external licences. Some features (for example authorised representatives) have their own licence requirements [verify].",
+  "analogy": "PSS is a **fitted-out government office** rather than an empty building. The building (the platform) is the same as everyone else's, but the counters, forms, filing cabinets and rule books are already labelled for permits, benefits and grants. You still arrange the furniture for your agency.",
+  "example": "A county starts with **business licences** and **restaurant inspections**, using standard authorisation types, applications, visits and violations. A year later it adds **emergency rental assistance** with benefit management on the same org, reusing the same person and business accounts and the same constituent portal.",
+  "diagramMermaid": "flowchart TB\n  AF[Agentforce for Public Sector] --> APPS\n  subgraph APPS[Public Sector Solutions apps]\n    LPI[Licensing, permitting, inspections]\n    BEN[Benefits and case management]\n    GR[Grantmaking]\n    ICM[Investigative case management]\n  end\n  APPS --> TOOLS[OmniStudio and Business Rules Engine]\n  TOOLS --> DM[Industry data model]\n  DM --> PLAT[Platform and Service Cloud]\n  PORT[Experience Cloud portals] --> APPS",
+  "keyPoints": [
+    "PSS = platform + Service Cloud + **government data model** + OmniStudio + **Business Rules Engine** + prebuilt agents.",
+    "Modules: **licensing/permitting/inspections, benefits, case management, grantmaking, investigations** and more.",
+    "Use **standard industry objects** before building custom ones.",
+    "Portals run on **Experience Cloud** with external licences.",
+    "Check **edition, licence and environment availability** early: they shape scope."
+  ],
+  "limitsAndGotchas": "- Not every feature is in every edition or every hosting environment (for example Government Cloud Plus) [verify per feature].\n- Many PSS features must be **enabled in Setup** and need permission sets assigned; plan for this in environment set-up scripts.\n- Some capabilities are delivered as features of the core org, others need OmniStudio components or templates deployed; track which is which.\n- Industry objects carry many fields you won't use; hide them with layouts and dynamic forms rather than ignoring them.",
+  "interviewAngle": "Show you know the **layers**: \"I'd use the standard licensing objects and OmniStudio templates, configure eligibility in the Business Rules Engine, expose intake on an Experience Cloud site, and only add custom objects where the industry model has a real gap.\"",
+  "tags": [
+    "public-sector",
+    "architecture",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why use Public Sector Solutions rather than build permits on Service Cloud with custom objects?",
+      "answer": "Standard objects, prebuilt flows, OmniStudio templates, rules engine and agent actions are maintained by Salesforce and get new features each release; custom objects mean building and maintaining all of that yourself, and the AI actions won't understand your model."
+    },
+    {
+      "followUp": "What do you check first when scoping a PSS programme?",
+      "answer": "Which modules and edition are licensed, the hosting environment and its authorisations, the number and types of constituents and staff, the systems of record that stay, and the policies that drive eligibility or fees."
+    }
+  ]
+}

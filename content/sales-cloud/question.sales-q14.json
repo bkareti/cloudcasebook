@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q14",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "Your lead engagement agent emailed a prospect who had unsubscribed, and quoted a discount nobody approved. What do you do now, and what controls do you add?",
+  "summary": "Contain, investigate with the audit trail, fix consent and grounding, add guardrails and tests, then re-enable gradually.",
+  "modelAnswer": "**Contain**\n- Pause the agent, or remove the affected segment from its assignment. Leads stop being routed to the agent user.\n- Inform Sales leadership and Legal or Privacy. An email to an unsubscribed person may be a compliance incident under marketing consent law, so follow the incident process.\n\n**Investigate**\n- Use the agent's conversation and action logs and the Trust Layer audit to see what it retrieved, which instructions applied and which action sent the email.\n- **Unsubscribe:** was consent stored where the agent's flow checks it (for example the email opt-out field or consent objects), and was it synced from marketing automation in time?\n- **Discount:** what grounding led to it? Perhaps an old price sheet, a sales play with promotional text, or no instruction about pricing.\n\n**Fix**\n- **Consent check as a deterministic step** before any send: a Flow or rule, not just an instruction to the model.\n- **Pricing policy:** the agent may share list prices from approved content, must never offer discounts, and hands pricing negotiation to a human.\n- Remove or version the content that caused the error, and restrict grounding to approved sources.\n- **Engagement rules** for frequency and timing, and review mode for new segments.\n\n**Prove it**\n- Add test cases for both failures to the agent's test set, run them before re-enabling, then roll out to a small segment first and monitor.",
+  "keyPointsToHit": [
+    "Contain first: pause, notify Legal or Privacy",
+    "Use logs and the Trust Layer audit to find the cause",
+    "Consent enforced deterministically, not by prompt",
+    "Explicit pricing policy and approved grounding",
+    "Regression tests for the incident",
+    "Gradual re-enablement with monitoring"
+  ],
+  "redFlagAnswers": [
+    "'Add a line to the prompt saying don't do that'",
+    "Ignoring the compliance dimension",
+    "Turning the agent off permanently without learning anything",
+    "No test to prevent recurrence"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where does consent data live, and who owns it?",
+      "answer": "Usually marketing automation is the system of record for email consent, synced to Salesforce fields or consent objects. Marketing Ops owns it. The agent's send action must check it at send time, not at assignment time."
+    },
+    {
+      "followUp": "How would you explain this to the CRO?",
+      "answer": "What happened, the impact (number of contacts and any compliance exposure), what we changed so it can't recur, and the evidence: new tests and monitoring. Then the plan to re-enable, and what we'll watch."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "ai",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "agentforce-prospecting-engagement"
+}

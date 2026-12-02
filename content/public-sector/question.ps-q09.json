@@ -1,0 +1,37 @@
+{
+  "slug": "ps-q09",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "OmniScript or screen flow for a public-facing application form?",
+  "summary": "OmniScript for long, branching, external intake with orchestration and templates; screen flow for short internal forms.",
+  "modelAnswer": "| Factor | OmniScript | Screen flow |\n|---|---|---|\n| Long, branching, save-and-resume | Strong | Possible, harder |\n| Server orchestration | Integration Procedures in one call | Subflows and actions |\n| Industry templates (PSS) | Yes | Few |\n| Team skills | Needs OmniStudio skills | Admins know Flow |\n| Deployment | OmniStudio versioning | Standard metadata |\n\n**Choose OmniScript** for public intake in PSS, especially with prescreening, Discovery Framework and rules. **Choose screen flow** for short internal steps. Either way, test accessibility on the rendered form.",
+  "keyPointsToHit": [
+    "Complexity and branching",
+    "Orchestration",
+    "Templates",
+    "Skills",
+    "Deployment and accessibility"
+  ],
+  "redFlagAnswers": [
+    "'OmniScripts are always better'",
+    "Ignoring team skills"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you mix them?",
+      "answer": "Yes: internal review steps in Flow, external intake in OmniScripts, both calling the same rules."
+    },
+    {
+      "followUp": "What's the biggest OmniScript maintenance risk?",
+      "answer": "Giant monolithic scripts; split into reusable child scripts and Integration Procedures."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "omnistudio"
+  ],
+  "implementation": null,
+  "concept": "omnistudio-discovery-framework"
+}

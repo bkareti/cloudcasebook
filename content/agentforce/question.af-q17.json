@@ -1,0 +1,38 @@
+{
+  "slug": "af-q17",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 17,
+  "question": "Leadership wants an agent that 'handles all customer service on day one'. How do you respond?",
+  "summary": "Score use cases, start with high-volume low-risk ones, define scope and hand-off, pilot, measure, expand.",
+  "modelAnswer": "- Show a **use-case scoring** (volume, value, risk, readiness).\n- Propose **phase 1**: two or three high-volume, low-risk, ready use cases.\n- Define **may / must not / hand-off**.\n- **Pilot** internally, then a limited audience; measure verified resolution and satisfaction.\n- **Expand** based on results and observability insights.\n- Make the **business case** including consumption and change management.",
+  "keyPointsToHit": [
+    "Scoring",
+    "Phased scope",
+    "Guardrails",
+    "Pilot and measure",
+    "Business case"
+  ],
+  "redFlagAnswers": [
+    "Agreeing to everything",
+    "Refusing without a plan"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if a competitor claims full automation?",
+      "answer": "Focus on outcomes and trust: fewer, well-run use cases beat a broad agent that frustrates customers."
+    },
+    {
+      "followUp": "What do you need from the business?",
+      "answer": "Policy owners, content owners, data access and a product owner."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "governance",
+    "storytelling"
+  ],
+  "implementation": null,
+  "concept": "use-case-selection"
+}

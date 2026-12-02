@@ -1,0 +1,34 @@
+{
+  "slug": "asset-lifecycle",
+  "title": "Assets and lifecycle: amendments, renewals, cancellations and co-terming",
+  "summary": "How orders become assets, asset actions and asset state periods as the history of what a customer owns, amending mid-term, renewing, cancelling, co-terming, evergreen vs term subscriptions, and why asset data quality is critical for billing.",
+  "theme": "Transact and fulfil",
+  "order": 9,
+  "simpleExplanation": "When an order is activated, sold items become **assets**: the record of what the customer owns.\n\n| Object | Meaning |\n|---|---|\n| **Asset** | The product the customer has |\n| **AssetAction** | A change (initial sale, add, upgrade, cancel, renew) |\n| **AssetActionSource** | Which order or quote line caused the change |\n| **AssetStatePeriod** | Quantity, price and dates for each period of the asset's life |\n\n**Lifecycle operations**\n- **Amend**: add licences mid-term, upgrade, change price; prorated.\n- **Renew**: extend term-defined assets, with uplift if contracted.\n- **Cancel**: end an asset on a date; billing stops.\n- **Co-term**: align end dates of assets bought at different times.\n- **Evergreen** assets continue until cancelled.\n\n**Why it matters**: amendments, renewals and **billing** all read the asset history. Bad asset data means wrong invoices.",
+  "analogy": "An asset is a **library membership card** with a stamp for every change: joined, upgraded to premium, added a family member, renewed. Anyone can read the card to know what the member has and since when.",
+  "example": "A customer buys 100 seats for 12 months in January, adds 50 in April (prorated amendment co-termed to December), and renews 150 seats with a 5% uplift. Asset state periods show 100 seats Jan–Mar and 150 Apr–Dec; billing reads them to invoice correctly.",
+  "diagramMermaid": "flowchart LR\n  ORD[Order activated] --> AST[Asset]\n  AST --> AA1[Asset action: initial sale]\n  AMEND[Amendment quote] --> AA2[Asset action: add 50 seats]\n  REN[Renewal quote] --> AA3[Asset action: renew]\n  AA1 --> ASP[Asset state periods]\n  AA2 --> ASP\n  AA3 --> ASP\n  ASP --> BILL[Billing schedules]",
+  "keyPoints": [
+    "Orders create **assets**; changes are **asset actions**.",
+    "**Asset state periods** hold quantity and price over time.",
+    "**Amend, renew, cancel, co-term** work from assets.",
+    "**Evergreen** vs **term-defined** behaviour differs.",
+    "Asset quality drives **billing accuracy**."
+  ],
+  "limitsAndGotchas": "- Migrated assets must have correct state periods or amendments misbehave.\n- Manual edits to assets outside lifecycle flows break history; restrict them.\n- Complex co-terming rules need business agreement and tests.",
+  "interviewAngle": "Walk through an **amendment and renewal** using asset actions and state periods, and explain the **billing consequence**.",
+  "tags": [
+    "revenue",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "A customer cancels 20 seats mid-term. What happens?",
+      "answer": "An amendment creates an asset action reducing quantity from the effective date; state periods update; billing generates a credit or adjusts future schedules per policy."
+    },
+    {
+      "followUp": "Why not let users edit asset quantities directly?",
+      "answer": "It bypasses asset actions and state periods, breaking history, renewals and billing."
+    }
+  ]
+}

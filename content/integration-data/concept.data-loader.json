@@ -1,0 +1,36 @@
+{
+  "slug": "data-loader",
+  "title": "Data Loader and data migration practice",
+  "summary": "Data Loader vs Data Import Wizard, Bulk vs SOAP mode, the command line for repeatable loads, external IDs and load order, automation bypass, and a migration runbook.",
+  "theme": "Data at scale",
+  "order": 7,
+  "simpleExplanation": "**Data Import Wizard** (in Setup): browser-based, for simple imports of common objects up to about **50,000** records, with basic duplicate checking.\n\n**Data Loader** (desktop client from Salesforce, macOS and Windows): insert, update, upsert, delete, hard delete and export (including `exportAll`) for **any object**, typically from **50,000 up to about 5 million** records per operation. Salesforce supports only the **latest version**, so keep it updated.\n- **Modes:** SOAP API (smaller batches, immediate errors) or **Bulk API** (large volumes; serial mode to avoid locking).\n- **Command line** (`process` with configuration files) for **repeatable, scripted** loads in a migration pipeline.\n- Authentication through OAuth with the org's login (an External Client App or the standard Data Loader app, depending on org policy) [verify current sign-in method].\n\n**Migration practice**\n1. **Map and cleanse** in a staging area, not in Salesforce.\n2. **External IDs** on every migrated object (`Legacy_Id__c`, unique) so reruns upsert instead of duplicating, and children reference parents by external ID.\n3. **Load order:** users → accounts → contacts → opportunities → line items → activities → files.\n4. **Bypass** non-essential automation for the migration user (trigger framework bypass, flow entry criteria).\n5. **Defer sharing calculations** for big ownership loads where supported.\n6. **Rehearse** in a full-copy sandbox, time each step, and **reconcile** counts and totals.",
+  "analogy": "The Import Wizard is a **hand truck**: perfect for moving a few boxes. Data Loader is a **forklift**: anything, in bulk, but it needs a trained driver and a plan for where every pallet goes. The command line is the forklift on an **automated schedule**.",
+  "example": "A Data Loader command-line process for a nightly contact upsert (configuration excerpt):\n\n```xml\n<!-- process-conf.xml -->\n<bean id=\"contactUpsert\" class=\"com.salesforce.dataloader.process.ProcessRunner\">\n  <property name=\"name\" value=\"contactUpsert\"/>\n  <property name=\"configOverrideMap\">\n    <map>\n      <entry key=\"sfdc.entity\" value=\"Contact\"/>\n      <entry key=\"process.operation\" value=\"upsert\"/>\n      <entry key=\"sfdc.externalIdField\" value=\"Legacy_Id__c\"/>\n      <entry key=\"sfdc.useBulkApi\" value=\"true\"/>\n      <entry key=\"sfdc.bulkApiSerialMode\" value=\"true\"/>\n      <entry key=\"process.mappingFile\" value=\"/opt/migration/maps/contact.sdl\"/>\n      <entry key=\"dataAccess.name\" value=\"/opt/migration/data/contacts.csv\"/>\n      <entry key=\"dataAccess.type\" value=\"csvRead\"/>\n      <entry key=\"process.outputSuccess\" value=\"/opt/migration/logs/contact_success.csv\"/>\n      <entry key=\"process.outputError\" value=\"/opt/migration/logs/contact_error.csv\"/>\n    </map>\n  </property>\n</bean>\n```\n\nRun it with the process script, passing the configuration folder and process name [verify the script name for your installed version].",
+  "diagramMermaid": "flowchart LR\n  S[(Legacy systems)] --> ST[Staging: map, cleanse, de-duplicate]\n  ST --> U[Users]\n  U --> A[Accounts]\n  A --> C[Contacts]\n  C --> O[Opportunities]\n  O --> L[Line items]\n  L --> AC[Activities and files]\n  AC --> R[Reconcile counts and totals]",
+  "keyPoints": [
+    "**Import Wizard** for small, simple imports; **Data Loader** for any object and large volumes.",
+    "Data Loader **Bulk mode** (serial when locking) and **command line** for repeatable loads.",
+    "**External IDs** everywhere; children reference parents by external ID.",
+    "**Load order**, **automation bypass**, **sharing deferral**.",
+    "**Rehearse** in a full sandbox and **reconcile** afterwards.",
+    "Keep Data Loader **updated**: only the latest version is supported."
+  ],
+  "limitsAndGotchas": "- Data Loader runs automation (triggers, flows, validation) unless you bypass it. A load can send thousands of emails if workflow or flows send them.\n- Time zones: dates in CSVs are interpreted using the loader's settings; set them explicitly.\n- `CreatedDate` and `CreatedById` can only be set on insert with the **Set Audit Fields upon Record Creation** permission.\n- Hard delete skips the recycle bin and needs a separate permission.\n- Very large migrations often use an ETL tool or middleware on Bulk API for scheduling, transformation and restartability.",
+  "interviewAngle": "\"How would you migrate 10 million records from a legacy CRM?\" is classic. Give the runbook: staging, external IDs, load order, bypass, sharing deferral, rehearsal with timings, reconciliation, cut-over and rollback plan. Mention the tool last.",
+  "tags": [
+    "integration",
+    "ldv",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep historical created dates during migration?",
+      "answer": "Enable the 'Set Audit Fields upon Record Creation' permission for the migration user, map CreatedDate and CreatedById on insert (owner and created-by users must exist), and turn it off afterwards."
+    },
+    {
+      "followUp": "A load fails halfway. How do you restart safely?",
+      "answer": "Because every record has an external ID, rerun the same upsert: successful rows update in place, failed rows insert. Fix the errors from the error file first, and check that automation doesn't double-fire on updates."
+    }
+  ]
+}

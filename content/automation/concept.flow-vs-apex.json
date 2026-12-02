@@ -1,0 +1,34 @@
+{
+  "slug": "flow-vs-apex",
+  "title": "Flow or Apex? A decision framework",
+  "summary": "Choosing declarative or programmatic automation by complexity, volume, performance, error handling, testability, skills and ownership, and combining them through invocable actions.",
+  "theme": "Lightning Flow",
+  "order": 4,
+  "simpleExplanation": "| Factor | Lean to Flow | Lean to Apex |\n|---|---|---|\n| **Logic** | Straightforward rules, branching, related-record updates | Complex algorithms, recursion, heavy data transformation |\n| **Volume** | Moderate | Very large volumes, tight CPU budgets |\n| **Integration** | Simple callouts via External Services or async paths | Callouts with retries, custom auth, complex parsing |\n| **Error handling** | Fault paths and logging | Fine-grained exceptions, partial success, finalizers |\n| **Testing** | Flow tests, debug | Unit tests with mocks in CI |\n| **Owners** | Admins who change rules often | Developers |\n| **UI** | Screen flows for guided processes | LWC for rich, highly interactive UIs |\n\n**Combine them:** Flow orchestrates and calls **invocable Apex** for heavy steps; Apex services are exposed as **invocable actions** so admins can reuse them. Agree an **ownership rule per object** so the same responsibility isn't split.",
+  "analogy": "Flow is a **well-equipped kitchen with recipe cards**: most dishes can be cooked by following clear steps, and the head cook (admin) can change recipes quickly. Apex is the **specialist chef** you call for complicated dishes. A good restaurant uses both, with clear agreement on who cooks what.",
+  "example": "Quote approval:\n- **Flow** handles discount thresholds, routing to approvers and notifications (business rules that change often).\n- An **invocable Apex** action calculates margin from cost data in ERP (complex logic and a callout with retries).\n- **Apex trigger framework** handles a high-volume order-line rollup for performance, documented as Apex-owned for that object.",
+  "diagramMermaid": "flowchart TD\n  R[Requirement] --> C{Complex logic or very high volume?}\n  C -- yes --> APEX[Apex service]\n  C -- no --> O{Admins change it often?}\n  O -- yes --> FLOW[Flow]\n  O -- no --> T{Needs mocks and CI unit tests?}\n  T -- yes --> APEX\n  T -- no --> FLOW\n  APEX -->|invocable action| FLOW",
+  "keyPoints": [
+    "Decide by **complexity, volume, integration, error handling, testing, ownership**.",
+    "**Before-save flows** are the best tool for simple same-record updates.",
+    "**Apex** for complex, high-volume, integration-heavy or test-critical logic.",
+    "Combine with **invocable Apex** and **subflows**.",
+    "Agree **per-object ownership** to avoid split responsibility."
+  ],
+  "limitsAndGotchas": "- \"Clicks not code\" is a guideline, not a rule; complex flows can be harder to maintain than clear Apex.\n- Flows and Apex share limits in the same transaction; performance problems often come from their combination.\n- Invocable Apex must be bulk-safe, because Flow calls it with many requests at once.",
+  "interviewAngle": "Give a **balanced framework**, not a preference. Interviewers want to see you'd pick Flow for simple, changing rules and Apex for complexity and volume, and that you'd combine them.",
+  "tags": [
+    "automation",
+    "apex"
+  ],
+  "followUps": [
+    {
+      "followUp": "An admin built a 150-element record-triggered flow that times out. What do you do?",
+      "answer": "Profile it with debug, remove queries and DML in loops, split it into focused flows with tight entry conditions, move heavy logic into invocable Apex, and push non-urgent work to async paths."
+    },
+    {
+      "followUp": "How do you stop Flow and Apex from fighting on the same field?",
+      "answer": "A field-ownership rule per object (which automation writes which fields), documented and enforced in reviews, or a framework that orders both."
+    }
+  ]
+}

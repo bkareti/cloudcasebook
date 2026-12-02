@@ -1,0 +1,41 @@
+{
+  "slug": "int-q04",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 4,
+  "question": "You need to migrate 15 million records from a legacy CRM over a weekend. Walk me through your plan.",
+  "summary": "Staging and mapping, external IDs, load order, automation bypass, sharing deferral, Bulk API tuning, rehearsal, reconciliation and rollback.",
+  "modelAnswer": "**Before the weekend**\n- **Profile and cleanse** in a staging database; agree mappings and transformation rules with business owners.\n- **External IDs** on every object; parents referenced by external ID.\n- **Rehearse twice** in a full-copy sandbox with production volumes. Time each step and fix bottlenecks (locks, automation, sharing).\n- Prepare **bypasses**: trigger framework switches and flow entry criteria for the migration user; deactivate email-sending automation.\n\n**During the load**\n1. Freeze changes in the legacy system.\n2. Load in dependency order: users → accounts → contacts → opportunities and line items → cases → activities → files.\n3. **Bulk API 2.0** through an ETL tool or Data Loader CLI; sort children by parent to reduce locks; serial mode if needed.\n4. **Defer sharing calculation** for the big ownership loads, then recalculate.\n5. Track progress per object with counts.\n\n**After**\n- **Reconcile** counts and key totals per object; sample checks by business users.\n- Turn automation back on; run any post-load recalculations (rollups, territory assignment).\n- **Rollback plan:** the legacy system stays read-only until sign-off; delete-by-external-ID scripts ready if go/no-go fails.",
+  "keyPointsToHit": [
+    "Staging and mapping",
+    "External IDs and load order",
+    "Rehearsals with timings",
+    "Automation bypass, sharing deferral",
+    "Bulk API tuning: sorting, serial mode",
+    "Reconciliation, sign-off and rollback"
+  ],
+  "redFlagAnswers": [
+    "Using the Import Wizard",
+    "Loading into production without rehearsal",
+    "Forgetting automation that sends emails",
+    "No reconciliation"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you migrate files and attachments?",
+      "answer": "As ContentVersion records (base64 or file paths through Data Loader or an ETL tool), linked with ContentDocumentLink after the parent records exist. Files are often the slowest step, so test their volume early."
+    },
+    {
+      "followUp": "What if record locks slow the load?",
+      "answer": "Sort child records by parent, reduce parallelism or use serial mode, avoid loading records that update the same parent concurrently, and check that triggers aren't updating shared parent records."
+    }
+  ],
+  "tags": [
+    "integration",
+    "ldv",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "data-loader"
+}

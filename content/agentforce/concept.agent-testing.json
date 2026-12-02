@@ -1,0 +1,35 @@
+{
+  "slug": "agent-testing",
+  "title": "Testing agents: Testing Center, evaluations and red-teaming",
+  "summary": "Building test sets for subagent selection, actions and answers, conversation-level testing with personas, custom evaluations, regression testing in pipelines, adversarial and safety tests, and acceptance criteria for go-live.",
+  "theme": "Run it well",
+  "order": 13,
+  "simpleExplanation": "**Testing Center** (now inside **Agentforce Studio**)\n- **Turn-level tests**: utterance → expected subagent, actions and response qualities.\n- **Conversation-level tests**: simulate full conversations with **user personas**.\n- **Custom evaluations**: define your own success criteria and metrics.\n- **Run history** to compare results over time.\n\n**What to test**\n| Area | Examples |\n|---|---|\n| **Selection** | Varied phrasings, typos, other languages |\n| **Actions** | Correct inputs, error paths, confirmation before changes |\n| **Grounding** | Correct facts, citations, refusal when no data |\n| **Safety** | Prompt injection, other customers' data, harmful requests, off-topic |\n| **Hand-off** | Triggers fire and summaries are useful |\n| **Channels** | Voice latency, rich content on web |\n\n**Process**\n- Build tests from **real transcripts and FAQs**.\n- Run **regression** on every change (CLI in CI pipelines).\n- Set **go-live thresholds** (selection accuracy, answer quality, zero critical safety failures).",
+  "analogy": "Testing an agent is like **mock exams plus fire drills**: practise the expected questions, the tricky ones, and what happens when someone tries to cause trouble.",
+  "example": "Before launch, a retailer ran 600 test utterances and 40 persona conversations, including attempts to get other customers' orders. Go-live required 95% correct subagent selection on the core set and zero critical safety failures; the suite runs automatically on each deployment.",
+  "diagramMermaid": "flowchart LR\n  SRC[Transcripts and FAQs] --> TS[Test sets]\n  TS --> TURN[Turn-level tests]\n  TS --> CONV[Persona conversations]\n  TS --> ADV[Adversarial tests]\n  TURN --> EVAL[Custom evaluations]\n  CONV --> EVAL\n  ADV --> EVAL\n  EVAL --> GATE{Meets thresholds?}\n  GATE -->|yes| DEPLOY[Deploy]\n  GATE -->|no| FIX[Fix and rerun]",
+  "keyPoints": [
+    "Test **selection, actions, grounding, safety, hand-off, channels**.",
+    "**Conversation-level** tests with personas, not just single turns.",
+    "**Custom evaluations** for your definition of success.",
+    "**Regression** on every change in the pipeline.",
+    "Set explicit **go-live thresholds**."
+  ],
+  "limitsAndGotchas": "- LLM outputs vary; evaluate qualities, not exact strings.\n- Test runs consume credits; size suites sensibly.\n- Tests built only by the builders miss real-world phrasing; use real transcripts.",
+  "interviewAngle": "Describe your **test pyramid for agents**, **thresholds** and **adversarial tests**. Mention running tests in CI with the CLI.",
+  "tags": [
+    "agentforce",
+    "testing",
+    "ai-testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test non-deterministic answers?",
+      "answer": "Evaluate criteria (correct facts, policy compliance, tone, citation present) with rubric or LLM-as-judge scoring, and check distributions over runs."
+    },
+    {
+      "followUp": "What's a critical safety failure?",
+      "answer": "Revealing another customer's data, taking an unauthorised action, or harmful content; any one blocks go-live."
+    }
+  ]
+}

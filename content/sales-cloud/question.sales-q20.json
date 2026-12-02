@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q20",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 20,
+  "question": "Design the integration between Sales Cloud and ERP for customers, prices, credit and orders.",
+  "summary": "Customer master direction, external IDs, request-reply for price and credit, fire-and-forget for orders, virtualisation for history, and error handling.",
+  "modelAnswer": "| Flow | Pattern | Why |\n|---|---|---|\n| **Customer master** ERP → Salesforce (or MDM → both) | **Batch data sync** (daily or near real time with events), upsert by **external ID** | ERP or MDM owns legal entities, sold-to and ship-to. Salesforce needs them for selling. |\n| **New prospect → customer creation** Salesforce → ERP | **Fire and forget** on closed-won (or on request), with a callback carrying the ERP number | Customer creation in ERP has its own checks, and the rep shouldn't wait for it |\n| **Net price and availability** | **Request-reply** at quote time, with a timeout and a cached fallback | Customer-specific conditions live in ERP and change often |\n| **Credit check** | **Request-reply** before proposal or order | It's a decision that needs current exposure |\n| **Order submission** Salesforce → ERP | **Fire and forget** through middleware, with an acknowledgement and status updates back | The order process is ERP's. Salesforce tracks the status. |\n| **Order and invoice history** | **Data virtualisation** (external objects or an LWC calling an API), or a summary sync | High volume, rarely needed in full in CRM |\n\n**Cross-cutting design**\n- **Middleware** (MuleSoft or similar) owns transformation, retries and monitoring. Salesforce calls APIs with **Named Credentials** and OAuth.\n- **Idempotency:** external IDs and correlation IDs so retries don't duplicate customers or orders.\n- **Errors:** a dead-letter queue in middleware, plus an integration log object or Platform Event in Salesforce, so failures are visible to support and to the rep.\n- **Field ownership matrix:** for each field, who masters it and who may write it, including AI agents.\n- **Volumes and limits:** bulk API for loads, and event-driven updates where near real time matters.",
+  "keyPointsToHit": [
+    "System of record per data set",
+    "External IDs and upserts",
+    "Request-reply for price and credit with timeouts and fallback",
+    "Fire and forget for customer creation and orders, with status back",
+    "Virtualise high-volume history",
+    "Middleware, Named Credentials, idempotency, error visibility, field ownership"
+  ],
+  "redFlagAnswers": [
+    "Copying every ERP price condition into Salesforce",
+    "Synchronous order creation blocking the rep",
+    "No external IDs, so retries create duplicates",
+    "Point-to-point callouts without monitoring"
+  ],
+  "followUps": [
+    {
+      "followUp": "ERP is down during quarter end. What do reps see?",
+      "answer": "Price lookups time out and fall back to list price with a clear warning, or a cached net price with its timestamp. Orders queue in middleware and are submitted when ERP returns. Status shows 'pending submission'. Nobody re-keys orders."
+    },
+    {
+      "followUp": "Why not use Salesforce as the customer master?",
+      "answer": "Sometimes it is, for prospects. Once a customer has legal, tax and credit data, ERP or MDM usually masters it because finance processes depend on it. The key is one master per attribute, documented in the ownership matrix."
+    }
+  ],
+  "tags": [
+    "integration",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "sales-integrations"
+}

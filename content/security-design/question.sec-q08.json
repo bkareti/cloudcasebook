@@ -1,0 +1,40 @@
+{
+  "slug": "sec-q08",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "Design external access for a partner portal: 800 partner companies, each with up to 50 users, who must see their own deals and accounts, while channel managers see their partners.",
+  "summary": "Partner licences, external OWD, partner roles, sharing rules, channel manager hierarchy, deal registration, and guest hardening.",
+  "modelAnswer": "- **Licences:** Partner Community (or partner member/login licences by usage).\n- **External OWD:** Private for Account, Opportunity, Lead and custom deal objects.\n- **Partner roles:** each partner account has a small role hierarchy (executive, manager, user); partner users see records owned by their role and below. Partner managers see their company's records.\n- **Channel managers:** own the partner accounts; the partner roles sit **below the channel manager's role**, so they see their partners' data automatically.\n- **Sharing rules:** share specific internal records (for example co-selling opportunities) with partner roles or groups; **external account hierarchy** if distributors manage resellers.\n- **Deal registration:** partners create registrations they own; approval by channel managers.\n- **Hardening:** no guest data access beyond public content, minimal guest Apex, MFA or SSO for partners, monitoring of partner exports.\n- **Scale:** limit roles per partner account to what's needed (role counts drive sharing cost).",
+  "keyPointsToHit": [
+    "Licence choice",
+    "Private external OWD",
+    "Partner roles under channel managers",
+    "Sharing rules for co-selling",
+    "Deal registration ownership",
+    "Hardening and scale"
+  ],
+  "redFlagAnswers": [
+    "Public external OWD",
+    "Partners as internal users",
+    "Too many partner roles per account"
+  ],
+  "followUps": [
+    {
+      "followUp": "A partner must not see another partner's registrations for the same customer. How?",
+      "answer": "Registrations are owned by each partner's users and the external OWD is Private, so other partners can't see them. Conflict checks run in Apex (system context) and report only 'conflict exists' to the partner."
+    },
+    {
+      "followUp": "How do partners log in?",
+      "answer": "Large partners can federate with their own IdP (SAML/OIDC per partner); others use Experience Cloud logins with MFA."
+    }
+  ],
+  "tags": [
+    "sharing",
+    "portal",
+    "partner-channel"
+  ],
+  "implementation": null,
+  "concept": "external-guest-access"
+}

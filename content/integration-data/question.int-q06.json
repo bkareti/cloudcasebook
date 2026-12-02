@@ -1,0 +1,37 @@
+{
+  "slug": "int-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "What are big objects and when would you use them?",
+  "summary": "Billions of key-addressed records inside Salesforce; index design; restrictions; archive and audit use cases.",
+  "modelAnswer": "**Big objects** store very large volumes of data inside Salesforce for **write-once, read-by-key** use: archived records, audit trails, logs, history.\n\n- Custom big objects (`__b`) have an **index** (composite key) defined at creation and never changed.\n- Write with `Database.insertImmediate`, APIs or Data Loader; writing the same key overwrites the record.\n- Query with SOQL **on the index fields in order** only.\n- No triggers, flows, sharing rules or standard reports; a custom UI shows the data.\n\n**Use them** to archive old cases or activities while keeping them in Salesforce, or to store high-volume logs. **Compare with** the Salesforce Archive product and external storage first.",
+  "keyPointsToHit": [
+    "Write once, read by key",
+    "Index defined at creation",
+    "insertImmediate and overwrite behaviour",
+    "Restrictions",
+    "Compare with Archive and external storage"
+  ],
+  "redFlagAnswers": [
+    "'Big objects work like normal objects, just bigger'",
+    "Designing the index after loading data"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you display big object data on a record page?",
+      "answer": "A Lightning Web Component calling an Apex method that queries the big object by its index (for example by account ID and date range)."
+    },
+    {
+      "followUp": "Why does the index order matter?",
+      "answer": "Queries must filter on index fields from the first one onward, so the order decides which questions you can answer efficiently."
+    }
+  ],
+  "tags": [
+    "ldv",
+    "archiving"
+  ],
+  "implementation": null,
+  "concept": "big-objects"
+}

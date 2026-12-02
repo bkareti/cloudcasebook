@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q12",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 12,
+  "question": "Login-based or member-based licences for a portal?",
+  "summary": "Login frequency per persona; break-even analysis; mix per persona; revisit with real data.",
+  "modelAnswer": "- **Login-based:** pay per daily login from a monthly pool; cheaper for occasional users.\n- **Member-based:** pay per named user; cheaper for frequent users.\n- **Decide per persona** by estimating logins per user per month, compare total costs, and mix licence types in one site.\n- **Revisit** after go-live using login analytics; usage often differs from forecasts.",
+  "keyPointsToHit": [
+    "Definitions",
+    "Estimate logins per persona",
+    "Compare total cost",
+    "Mix in one site",
+    "Review after go-live"
+  ],
+  "redFlagAnswers": [
+    "Choosing without usage estimates",
+    "One model for all personas"
+  ],
+  "followUps": [
+    {
+      "followUp": "What drives login counts up unexpectedly?",
+      "answer": "Notifications that bring users back daily, mobile apps with short sessions, and SSO from other apps."
+    },
+    {
+      "followUp": "Can a user switch from login to member licence?",
+      "answer": "Yes, licence assignments can change, subject to contract and licence availability."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "licensing"
+  ],
+  "implementation": null,
+  "concept": "experience-cloud-licences"
+}

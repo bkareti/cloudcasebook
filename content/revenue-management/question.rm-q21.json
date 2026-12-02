@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q21",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 21,
+  "question": "Invoices are wrong after migrated contracts are amended. How do you investigate and fix?",
+  "summary": "Check migrated asset state periods and billing schedules against source, the amendment logic, proration and co-terming; fix data and add tests.",
+  "modelAnswer": "1. Compare **asset state periods** with source subscriptions (dates, quantities, prices).\n2. Check **billing schedules** created at migration: start dates, next charge dates, frequency.\n3. Trace the **amendment**: asset actions, proration, co-terming dates.\n4. Identify whether the cause is **data** (migration) or **configuration**.\n5. **Fix** data via scripted correction with reconciliation; issue credit memos where needed.\n6. Add **end-to-end amendment tests** with migrated data.",
+  "keyPointsToHit": [
+    "State periods",
+    "Billing schedules",
+    "Amendment trace",
+    "Data vs config",
+    "Corrections and credits",
+    "Tests"
+  ],
+  "redFlagAnswers": [
+    "Manually editing invoices only"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you prevent this in the next wave?",
+      "answer": "Reconciliation checks per migrated record and sample amendments before sign-off."
+    },
+    {
+      "followUp": "How do you communicate with affected customers?",
+      "answer": "Proactive corrected invoices and credits with clear explanations."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "migration"
+  ],
+  "implementation": "cpq-migration-program",
+  "concept": "asset-lifecycle"
+}

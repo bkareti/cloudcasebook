@@ -1,0 +1,38 @@
+{
+  "slug": "sec-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 2,
+  "question": "Profiles, permission sets and permission set groups: how do you design user access today?",
+  "summary": "Profiles for login settings and defaults; permissions in permission sets; personas as groups with muting; automated assignment and reviews.",
+  "modelAnswer": "- **Profiles** carry login settings and defaults only (login hours and IPs, default app and record type). Keep very few.\n- **Permission sets** hold capabilities (object CRUD, FLS, system permissions, app and class access).\n- **Permission set groups** model **personas** (Service Agent T2, Sales Manager); **muting permission sets** remove specific permissions within a group.\n- **Assignment** automated from HR or IdP attributes, with **expiry** for temporary access.\n- **Governance:** quarterly access reviews, no unnecessary View All / Modify All, and a catalogue of permission sets with owners.",
+  "keyPointsToHit": [
+    "Profiles minimal",
+    "Capabilities in permission sets",
+    "Personas as groups",
+    "Muting",
+    "Automated, expiring assignment",
+    "Access reviews"
+  ],
+  "redFlagAnswers": [
+    "A profile per job title",
+    "All permissions on profiles",
+    "Granting admin permissions to fix access problems"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you migrate an org with 80 profiles?",
+      "answer": "Analyse permissions across profiles, extract common capabilities into permission sets, build persona groups, assign them, then strip permissions from profiles and consolidate profiles in waves with testing."
+    },
+    {
+      "followUp": "What's a muting permission set?",
+      "answer": "A permission set inside a group that removes specific permissions granted by the group's other sets, for example removing Export Reports from a persona for one region."
+    }
+  ],
+  "tags": [
+    "security"
+  ],
+  "implementation": null,
+  "concept": "object-field-security"
+}

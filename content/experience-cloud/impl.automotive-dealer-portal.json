@@ -1,0 +1,169 @@
+{
+  "slug": "automotive-dealer-portal",
+  "title": "Dealer portal for a vehicle manufacturer",
+  "summary": "Dealers order vehicles and parts, submit warranty claims, access service bulletins and see their performance, while regional managers oversee their dealer network.",
+  "industry": "Automotive",
+  "scale": "Illustrative design parameters: 1,200 dealers, about 15,000 dealer users, 200,000 warranty claims a year.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "Dealers used several legacy extranets for orders, warranty and technical information; claims were slow and dealer performance was hard to see.",
+  "businessContext": "A vehicle manufacturer with SAP for orders and parts, a warranty system, a technical documentation system and regional sales teams in Salesforce.",
+  "solution": "- **Partner site** for dealers (External Apps or Partner Community licences by role); dealer groups as an **external account hierarchy**.\n- **Ordering:** vehicle and parts orders with availability from SAP.\n- **Warranty claims** with photos and diagnostics, validated and sent to the warranty system.\n- **Service bulletins** from the documentation system; **scorecards** for dealers and regional managers.",
+  "landscapeDiagramMermaid": "flowchart LR\n  DU[Dealer users] --> S[Dealer site]\n  S --> SF[Salesforce: dealers, orders, warranty claims]\n  SF -->|request-reply| SAP[(SAP orders and parts)]\n  SF -->|events| WAR[(Warranty system)]\n  DOC[(Technical documentation)] -->|virtualised| SF\n  RM[Regional managers] --> SF",
+  "dataModelDiagramMermaid": "erDiagram\n  DEALER_GROUP ||--o{ DEALER_ACCOUNT : owns\n  DEALER_ACCOUNT ||--o{ ORDER : places\n  DEALER_ACCOUNT ||--o{ WARRANTY_CLAIM : submits\n  WARRANTY_CLAIM ||--o{ CLAIM_LINE : contains",
+  "securityAndSharing": "- External OWD **Private**; dealer roles (principal, service manager, sales, technician).\n- **External account hierarchy** so dealer group managers see all their dealerships.\n- Regional managers own dealer accounts, so dealer data rolls up to them.\n- Technicians see warranty and bulletins only; sales staff see orders and stock.",
+  "ldvAndPerformance": "200,000 claims a year with lines and photos: files stored with retention rules and older claims archived; claim lists use selective, indexed filters.",
+  "governanceAndDevOps": "Dealer standards and claim rules in custom metadata owned by after-sales operations; quarterly releases coordinated with dealer communications.",
+  "outcomesMetrics": "Measured: warranty claim cycle time, first-time acceptance rate, order accuracy, portal adoption by dealer role.",
+  "lessonsLearned": "Licence choice per dealer role saved significant cost; not every technician needed the richest licence.",
+  "tags": [
+    "experience-cloud",
+    "partner-channel",
+    "integration",
+    "ldv"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account (dealer and dealer group)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Dealer_Code__c",
+        "Region__c",
+        "Parent (dealer group)"
+      ],
+      "relationships": "External account hierarchy from group to dealership.",
+      "purpose": "Dealers and dealer groups."
+    },
+    {
+      "objectName": "Warranty_Claim__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "VIN__c",
+        "Repair_Date__c",
+        "Status__c",
+        "Total_Claimed__c"
+      ],
+      "relationships": "Lookup to dealer Account.",
+      "purpose": "Warranty repair claims."
+    },
+    {
+      "objectName": "Claim_Line__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Part_Number__c",
+        "Labour_Code__c",
+        "Amount__c"
+      ],
+      "relationships": "Master-detail to Warranty Claim.",
+      "purpose": "Parts and labour on a claim."
+    },
+    {
+      "objectName": "Order",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Dealer__c",
+        "Status",
+        "SAP_Order_Number__c"
+      ],
+      "relationships": "Lookup to dealer Account.",
+      "purpose": "Vehicle and parts orders."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Parts availability and price",
+      "sourceSystem": "Salesforce (site)",
+      "targetSystem": "SAP",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Dealers need availability and dealer price while ordering.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST system API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands of calls a day.",
+      "errorHandlingRetry": "Timeout with cached availability and timestamp.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Order submission",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "SAP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Order processing is SAP's; dealers need confirmation and status.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event consumed by middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 2,000 orders a day.",
+      "errorHandlingRetry": "Idempotency key per order; SAP number and status returned via call-in.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Warranty claim adjudication",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Warranty system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Adjudication rules live in the warranty system.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event consumed by middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 800 claims a day.",
+      "errorHandlingRetry": "Rejected claims return reasons; dealer notified on the site.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Service bulletins",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Technical documentation system",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Thousands of documents, updated often, needed for reading only.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "OData via Salesforce Connect",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Searched on demand.",
+      "errorHandlingRetry": "Error message if the source is down.",
+      "securityAuth": "Named Credential (named principal) to the OData endpoint."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Licence per dealer role",
+      "context": "Roles need very different access.",
+      "decision": "Partner Community for principals and sales; a cheaper licence for technicians where object access allows.",
+      "optionsConsidered": [
+        "One licence for all",
+        "Licence per role"
+      ],
+      "chosenOption": "Licence per role",
+      "rationale": "Large cost savings without reducing capability where needed.",
+      "tradeoffs": "More complex provisioning and access testing per role [verify object access per licence]."
+    },
+    {
+      "title": "Dealer group visibility",
+      "context": "Dealer groups own several dealerships.",
+      "decision": "External account hierarchy.",
+      "optionsConsidered": [
+        "Sharing rules per group",
+        "External account hierarchy"
+      ],
+      "chosenOption": "External account hierarchy",
+      "rationale": "Models ownership directly and scales as groups change.",
+      "tradeoffs": "Must be maintained when dealerships change hands."
+    },
+    {
+      "title": "Warranty photos",
+      "context": "Each claim has several photos.",
+      "decision": "Store as files with retention and archive old claims.",
+      "optionsConsidered": [
+        "Store files in Salesforce",
+        "Store in external object storage with links"
+      ],
+      "chosenOption": "Store files in Salesforce",
+      "rationale": "Simpler security and reviewer experience in the warranty volumes expected.",
+      "tradeoffs": "File storage cost; mitigated with retention and archiving."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A vehicle manufacturer replaced three dealer extranets with one Experience Cloud site: ordering with live SAP availability, warranty claims to the warranty system, bulletins via Salesforce Connect, and dealer-group visibility through an external account hierarchy.",
+    "starStory": "Situation: claims took weeks because of missing information. Task: improve first-time acceptance. Action: guided claim flows with validation rules matching warranty policy and required photos. Result: fewer claims returned for missing information.",
+    "whatIdDoDifferently": "Model licence costs per role earlier and pilot with a few dealer groups."
+  }
+}

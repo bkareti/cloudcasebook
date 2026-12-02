@@ -1,0 +1,39 @@
+{
+  "slug": "sec-q01",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Design the sharing model for a sales team where reps see only their accounts, managers see their team's, and a central finance team needs read access to all won opportunities.",
+  "summary": "Private OWDs, role hierarchy, criteria-based sharing for finance, teams for collaboration, and implicit sharing considerations.",
+  "modelAnswer": "- **OWD:** Account **Private**, Opportunity **Private** (Contact *Controlled by Parent*).\n- **Role hierarchy:** reps under their managers, so managers see their team's records through *Grant Access Using Hierarchies*.\n- **Finance:** a **criteria-based sharing rule** on Opportunity (`IsWon = true`) granting **Read Only** to the *Finance* public group. Finance gets implicit read on the parent accounts.\n- **Collaboration:** **account and opportunity teams** for specialists who help on specific deals.\n- **Cross-region exceptions:** a sharing rule or team, not a wider OWD.\n- **Checks:** nobody outside admins has View All on Opportunity; reports and list views respect sharing; test with users in each role.",
+  "keyPointsToHit": [
+    "Private OWDs as baseline",
+    "Role hierarchy for managers",
+    "Criteria-based rule for finance",
+    "Teams for collaboration",
+    "Implicit sharing awareness",
+    "Testing per role"
+  ],
+  "redFlagAnswers": [
+    "Public Read Only OWD 'to make it simple'",
+    "Giving finance View All Data",
+    "Manual sharing for finance"
+  ],
+  "followUps": [
+    {
+      "followUp": "Finance also needs to edit a 'Invoice Status' field on those opportunities. What changes?",
+      "answer": "Make the sharing rule Read/Write for that group (or create a separate rule), and use field-level security so Finance can edit only the fields they own."
+    },
+    {
+      "followUp": "A rep moves to another team. What happens to access?",
+      "answer": "Their records move with their role in the hierarchy (new manager sees them). If accounts should stay with the old team, transfer ownership, which triggers sharing recalculation."
+    }
+  ],
+  "tags": [
+    "sharing",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "sharing-model"
+}

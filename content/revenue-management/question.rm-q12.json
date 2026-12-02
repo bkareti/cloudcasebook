@@ -1,0 +1,39 @@
+{
+  "slug": "rm-q12",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 12,
+  "question": "A customer with 1,800 CPQ price rules asks you to migrate to Revenue Management. What's your approach?",
+  "summary": "Assess usage and intent, simplify with the business, rebuild as pricing procedures and decision tables, price parity testing, phased migration.",
+  "modelAnswer": "1. **Inventory** rules, QCP code, product rules, templates, integrations, reports.\n2. **Analyse usage**: which rules fire, duplicates, dead rules.\n3. **Extract intent**: what business policy each rule implements.\n4. **Simplify** with sales and finance: standard discount policies.\n5. **Rebuild** as pricing procedures, adjustment schedules and decision tables.\n6. **Price parity testing** on historical deals; explain differences.\n7. **Phase** by product line; migrate active subscriptions as assets; coexistence rules.",
+  "keyPointsToHit": [
+    "Inventory",
+    "Usage analysis",
+    "Business intent",
+    "Simplify",
+    "Rebuild",
+    "Parity testing",
+    "Phasing"
+  ],
+  "redFlagAnswers": [
+    "Rule-by-rule rebuild",
+    "No parity testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if the business won't simplify?",
+      "answer": "Show the maintenance and speed costs of each rule and prioritise; rebuild only what's needed."
+    },
+    {
+      "followUp": "How do you handle QCP JavaScript logic?",
+      "answer": "Re-express as pricing elements or supported extensions; avoid recreating custom code paths."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "migration"
+  ],
+  "implementation": "cpq-migration-program",
+  "concept": "cpq-to-revenue-management"
+}

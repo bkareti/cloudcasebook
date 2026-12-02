@@ -1,0 +1,40 @@
+{
+  "slug": "sc-q04",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 4,
+  "question": "How does Email-to-Case work end to end, covering routing addresses, threading, limits and loops?",
+  "summary": "On-Demand Email-to-Case, Lightning threading (headers + token), licence-based daily limit, loop protection.",
+  "modelAnswer": "**On-Demand Email-to-Case** is the standard approach and runs on Salesforce email services.\n\n1. **Flow of mail:** the customer writes to `support@brand.com`. The corporate mail server **forwards** to the routing address's Salesforce email-services address, and a Case is created with the routing address's defaults (origin, priority, owner or queue). The email itself is stored as an `EmailMessage` and attachments become Files.\n2. **Routing addresses:** use one per brand, mailbox or language. Each is verified.\n3. **Threading:** replies are matched to the existing case through **Lightning threading**, which uses email headers plus a secure token. It replaces the legacy Ref ID. Matching on the subject line is unreliable.\n4. **Limits:** all email services combined (Email-to-Case included) can process **user licences × 1,000 messages a day, up to 1,000,000**. Over-limit mail is bounced, discarded or queued according to the failure-response settings. Individual emails are size-capped (about 25 MB [verify]).\n5. **Loops:** auto-replies can bounce back and forth between systems. Exclude auto-submitted mail and your own domains in auto-response criteria, rate-limit per sender in a Flow guard, and monitor case-creation spikes.\n6. **Routing after creation:** hand off to Omni-Channel, either from the routing address queue or through a flow.",
+  "keyPointsToHit": [
+    "On-Demand Email-to-Case with forwarding to routing addresses",
+    "Header- and token-based (Lightning) threading",
+    "Licence-based daily limit shared with email services",
+    "Loop prevention in layers",
+    "EmailMessage storage impact on LDV",
+    "Hand-off to Omni-Channel"
+  ],
+  "redFlagAnswers": [
+    "'Replies are matched on the subject line'",
+    "'There are no limits'",
+    "Pointing the MX record straight at Salesforce with no corporate mail server in front",
+    "No plan for replies to closed cases"
+  ],
+  "followUps": [
+    {
+      "followUp": "A customer replies to a closed case. What happens and what should happen?",
+      "answer": "The email threads to the closed case as an EmailMessage, and nothing reopens it by default. Define a policy, such as: within N days, reopen via Flow on EmailMessage insert; after N days, create a new case linked to the old one. Notify the previous owner."
+    },
+    {
+      "followUp": "One mailbox gets a very high volume at peak. What worries you?",
+      "answer": "The shared daily processing limit, storage growth from EmailMessages and attachments, threading accuracy, and routing load. Mitigate with routing addresses per brand, spam filtering upstream, an archive policy, and moving structured requests to forms or messaging."
+    }
+  ],
+  "tags": [
+    "email",
+    "intake"
+  ],
+  "implementation": null,
+  "concept": "email-web-to-case"
+}

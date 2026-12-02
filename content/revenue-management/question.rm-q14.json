@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q14",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "Design partner and web store channels that use the same catalog and pricing as direct sales.",
+  "summary": "Business APIs for discovery, configuration, pricing and transactions; channel-specific price books or adjustments via context; consistent approvals.",
+  "modelAnswer": "- **Product Discovery API** for browsing catalogs by channel and qualification rules.\n- **Configurator and pricing APIs** with **channel in context** for partner margins or web promotions.\n- **Place Sales Transaction API** to create quotes and orders.\n- **Approvals** apply consistently; partners see only their deals.\n- **Caching** catalog browsing on portals; pricing calls on demand.\n- **Monitoring** of API errors and latency.",
+  "keyPointsToHit": [
+    "Shared APIs",
+    "Channel in context",
+    "Qualification rules",
+    "Consistent approvals",
+    "Caching and monitoring"
+  ],
+  "redFlagAnswers": [
+    "Separate price lists in the web store"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do partners get different prices?",
+      "answer": "Channel and partner tier in the context drive partner price adjustments in the same procedure."
+    },
+    {
+      "followUp": "What about Commerce storefronts?",
+      "answer": "They call the same APIs or use Commerce integration with Revenue Management [verify current integration]."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "portal",
+    "integration"
+  ],
+  "implementation": "manufacturer-configure-to-order",
+  "concept": "revenue-integration-performance"
+}

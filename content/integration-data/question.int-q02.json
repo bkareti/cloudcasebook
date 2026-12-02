@@ -1,0 +1,39 @@
+{
+  "slug": "int-q02",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 2,
+  "question": "Design the integration between Salesforce and an ERP for customers, orders and invoices.",
+  "summary": "System of record per data set, pattern per flow, middleware, external IDs, error handling, monitoring and security.",
+  "modelAnswer": "**First agree ownership:** ERP owns customer legal data, orders and invoices; Salesforce owns prospects, opportunities and service interactions.\n\n| Flow | Pattern | Mechanism |\n|---|---|---|\n| Customer master ERP → Salesforce | Batch sync (+ near real time for new customers) | Middleware upserts by `ERP_Id__c` via Bulk API 2.0 nightly; ERP events for urgent changes |\n| New customer Salesforce → ERP | Fire-and-forget + callback | Platform event → middleware → ERP; ERP number written back (remote call-in) |\n| Price and stock check | Request-reply | Named Credential callout via middleware, 3-second timeout, cached fallback |\n| Order submission | Fire-and-forget | Platform event published after commit; status updates back as remote call-in |\n| Invoices and payments history | Data virtualization or summary sync | External object for detail; nightly totals on Account |\n\n**Cross-cutting:** an External Client App with JWT bearer or client credentials for middleware's calls into Salesforce, least-privilege integration user; Named Credentials outbound; idempotency keys and external IDs everywhere; an integration log with correlation IDs; alerting on failures and backlog; and a field-ownership matrix so nobody (including AI agents) writes fields another system owns.",
+  "keyPointsToHit": [
+    "Ownership per data set",
+    "A pattern per flow",
+    "Middleware role",
+    "External IDs and idempotency",
+    "Auth inbound (ECA) and outbound (Named Credentials)",
+    "Logging, correlation IDs, alerting"
+  ],
+  "redFlagAnswers": [
+    "Synchronous order creation from the UI",
+    "Copying all invoices into Salesforce by default",
+    "No external IDs"
+  ],
+  "followUps": [
+    {
+      "followUp": "ERP is down for maintenance every Sunday. What changes?",
+      "answer": "Requests queue in middleware (or events are retained and replayed), the UI shows 'pending' statuses, request-reply lookups fall back to cached values with a timestamp, and no user has to re-key anything."
+    },
+    {
+      "followUp": "How do you trace one order across systems?",
+      "answer": "Carry a correlation ID from Salesforce through middleware into ERP and back, log it at every hop, and show it on the order record so support can search all logs by it."
+    }
+  ],
+  "tags": [
+    "integration",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "integration-patterns"
+}

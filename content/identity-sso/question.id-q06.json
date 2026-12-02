@@ -1,0 +1,39 @@
+{
+  "slug": "id-q06",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "An integration using the OAuth username-password flow suddenly fails with 'invalid_grant'. What's going on and what do you do?",
+  "summary": "Username-password flow blocked or retired, password or token changes; migrate to JWT bearer or client credentials with an ECA.",
+  "modelAnswer": "**Likely causes**\n- The **username-password flow is blocked** in the org (default for orgs created from Summer '23, and being phased out more broadly) [verify current retirement timeline].\n- The integration user's **password** or **security token** changed, or the user was frozen, deactivated or locked out.\n- The app's policies changed (permitted users, IP restrictions).\n\n**Diagnose:** login history for the integration user shows the failure reason (for example *Username-Password Flow Disabled*).\n\n**Fix properly**\n1. Create an **External Client App** with **JWT bearer** (certificate) or **client credentials**.\n2. Use a **dedicated integration user** (Salesforce Integration licence, API-only, least privilege), pre-authorised through a permission set.\n3. Update the client (for example the middleware connector's connection type), test in a sandbox, switch production.\n4. Remove the old app's access and the stored password.\n\nRe-enabling the username-password flow, where still possible, is only a short-term bridge.",
+  "keyPointsToHit": [
+    "Check login history for the reason",
+    "Username-password flow blocked or retiring",
+    "Credential changes as alternatives",
+    "Migrate to JWT bearer or client credentials via ECA",
+    "Dedicated integration user",
+    "Short-term bridge only"
+  ],
+  "redFlagAnswers": [
+    "Just resetting the security token",
+    "Permanently re-enabling the legacy flow"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why is the username-password flow considered insecure?",
+      "answer": "The client must store and send the user's password (and token), it can't use MFA, and leaked credentials give full access as that user."
+    },
+    {
+      "followUp": "What's the quickest secure alternative?",
+      "answer": "Client credentials with an ECA and a run-as integration user: no certificates to manage, though the secret must be protected and rotated. JWT bearer is stronger when certificates can be managed."
+    }
+  ],
+  "tags": [
+    "identity",
+    "oauth",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "oauth-flows"
+}

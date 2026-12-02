@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q16",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "Design risk-based inspection scheduling for 6,000 food establishments.",
+  "summary": "Risk score from rules, frequency by band, Field Service scheduling and routing, complaint triggers, monitoring.",
+  "modelAnswer": "1. **Risk score** per establishment in an expression set: food type, violation history, complaints, time since last inspection.\n2. **Frequency by band:** high risk every few months, low risk yearly (policy-defined).\n3. **Nightly batch** recalculates scores and creates due visits.\n4. **Field Service** schedules with district, skills and travel; same-week complaint inspections take priority.\n5. **Dashboards:** overdue high-risk establishments, inspector capacity.\n6. **Policy owns weights** with versioning.",
+  "keyPointsToHit": [
+    "Rules-based score",
+    "Frequency bands",
+    "Batch generation of visits",
+    "Field Service scheduling",
+    "Monitoring and policy ownership"
+  ],
+  "redFlagAnswers": [
+    "Calendar-only scheduling",
+    "Hard-coded weights"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do complaints affect the schedule?",
+      "answer": "A serious complaint creates an urgent complaint visit and raises the risk score for future scheduling."
+    },
+    {
+      "followUp": "How do you show the board it works?",
+      "answer": "Track high-risk inspections on schedule and repeat violations over time."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "inspections",
+    "business-rules"
+  ],
+  "implementation": "county-food-inspections",
+  "concept": null
+}

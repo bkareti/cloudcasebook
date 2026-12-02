@@ -1,0 +1,35 @@
+{
+  "slug": "application-review-and-decisions",
+  "title": "Application review, decisions, fees and renewals",
+  "summary": "Reviewing applications with action plans and multi-department reviews, application decisions, document handling and e-signature, collecting fees, issuing certificates, and running renewals at scale.",
+  "theme": "Licensing, permitting and inspections",
+  "order": 6,
+  "simpleExplanation": "**Review**\n- **Completeness check:** documents present, questions answered (often automated).\n- **Technical review:** plan reviewers, specialists or several departments (fire, zoning, health) in parallel.\n- **Action plans** (from templates) list the review steps for each authorisation type; tasks are assigned to queues or teams.\n- **Application decision** records the outcome (approved, approved with conditions, denied, more information needed) and the reasons.\n\n**Communication**\n- Requests for more information go to the applicant through the portal; the clock (statutory time limits) can pause and resume.\n- Status changes notify the applicant by email or SMS.\n\n**Fees and payment**\n- Fees calculated by rules (type, size, valuation), recorded as fee records, paid online through a payment provider, with receipts and refunds tracked [verify native payment options].\n\n**Issue and renew**\n- Issue the licence with a generated certificate (document generation).\n- **Renewals:** scheduled jobs create renewal applications before expiry, prefilled from the current licence; late fees apply after the due date.",
+  "analogy": "Review is a **relay race**: the application baton passes from intake to each specialist and back, with a stopwatch that pauses whenever the applicant is asked for something.",
+  "example": "A commercial renovation permit triggers an action plan with zoning, building and fire reviews in parallel. Fire requests a revised sprinkler plan; the statutory 30-day clock pauses until the applicant uploads it. After approval with conditions, the fee balance is paid online and the permit PDF is issued to the portal.",
+  "diagramMermaid": "flowchart LR\n  SUB[Submitted] --> CC{Complete?}\n  CC -->|no| RFI[Request information]\n  RFI --> SUB\n  CC -->|yes| AP[Action plan: parallel reviews]\n  AP --> DEC{Decision}\n  DEC -->|approve| FEE[Collect fees]\n  FEE --> ISS[Issue licence and certificate]\n  DEC -->|deny| NOT[Notice with reasons and appeal rights]\n  ISS --> REN[Renewal before expiry]",
+  "keyPoints": [
+    "**Action plans** structure multi-step and multi-department reviews.",
+    "Record **decisions with reasons** for appeals and audit.",
+    "Model **statutory clocks** that pause during information requests.",
+    "Fees by **rules**, payments through a **provider**, receipts and refunds tracked.",
+    "Automate **renewals** from the active licence."
+  ],
+  "limitsAndGotchas": "- Statutory deadlines differ by permit type and jurisdiction; capture them as configuration, not code.\n- Large plan sets (drawings) may exceed comfortable file sizes; consider an external document repository with links [verify file limits].\n- Renewal runs for tens of thousands of licences at once must be batched and throttled, including notification volumes.\n- Electronic signatures and certificate formats may be legally prescribed.",
+  "interviewAngle": "Show you think like a regulator: **time limits, reasons, appeal rights, fees and renewals**. Mention parallel reviews and how the applicant sees progress.",
+  "tags": [
+    "public-sector",
+    "permitting",
+    "automation"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you implement a 30-day statutory clock that pauses when waiting on the applicant?",
+      "answer": "Track clock start, paused intervals and resumed time on the application (or with milestones on a related case), calculate days remaining in business days, and surface breaches to supervisors."
+    },
+    {
+      "followUp": "Where do you generate permit certificates?",
+      "answer": "With a document generation tool from a template per authorisation type, store the PDF on the licence, and expose it on the portal; regenerate on amendment."
+    }
+  ]
+}

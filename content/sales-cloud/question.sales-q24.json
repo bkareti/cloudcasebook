@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q24",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 24,
+  "question": "Board scenario: after an acquisition, two companies with different Sales Cloud orgs, territory models and forecast definitions must be merged. What's your approach?",
+  "summary": "Org strategy, a target operating model first, data model harmonisation, territory and forecast redesign, migration waves, and coexistence.",
+  "modelAnswer": "**1. Decide the org strategy with criteria, not preference**\n- **Merge into one org:** a single customer view, shared processes and lower run cost. Choose this when customers overlap and selling motions are similar.\n- **Keep separate orgs and integrate:** different regulations, products or motions, or a planned divestment. Connect them for shared accounts and consolidated forecasting (for example through Data 360 or a warehouse).\n- **New org:** only when both are heavily customised and a clean start pays off.\n\n**2. Agree the target operating model before migrating data:** funnel definitions, stages and forecast categories, territory structure, and quota and commission rules. Forecast definitions that differ will make any consolidated number meaningless.\n\n**3. Harmonise the data model:** account model (business vs person accounts), picklists, record types, ownership of customer master (ERP or MDM), and duplicate matching across both customer bases.\n\n**4. Migrate in waves:** reference data → accounts and contacts (de-duplicated, with survivorship rules) → open opportunities → history (decide how much; archive the rest). Use external IDs from both source orgs.\n\n**5. Coexistence:** during transition, a consolidated forecast in analytics, and clear account ownership rules for overlapping customers.\n\n**6. Change management:** territory and quota changes affect pay. Involve Sales leadership, Finance and HR early, and time the cut-over to a period boundary.\n\n**Risks:** losing history needed for comparisons (keep snapshots); duplicate customers (matching and stewardship); sharing recalculation at cut-over (out-of-hours runbook).",
+  "keyPointsToHit": [
+    "Org strategy with explicit criteria",
+    "Target operating model before data",
+    "Funnel, stage and forecast definitions harmonised",
+    "Customer master and duplicate matching",
+    "Migration waves with external IDs; history policy",
+    "Period-boundary cut-over and change management"
+  ],
+  "redFlagAnswers": [
+    "'Just migrate everything into the bigger org'",
+    "Migrating data before agreeing definitions",
+    "Ignoring the commission impact of territory changes"
+  ],
+  "followUps": [
+    {
+      "followUp": "How much history would you migrate?",
+      "answer": "Enough for comparisons the business actually uses, often two to three years of closed opportunities and key activities. Archive the rest in a warehouse or archive product with access for analysts. Decide with Sales Ops and Finance, not by default."
+    },
+    {
+      "followUp": "Leadership wants a consolidated forecast in week one. How?",
+      "answer": "Build it in analytics from both orgs, mapping each org's categories to an agreed common set, and label it clearly as transitional. Don't force a premature data migration to get it."
+    }
+  ],
+  "tags": [
+    "architecture",
+    "data-model",
+    "governance",
+    "territories"
+  ],
+  "implementation": null,
+  "concept": "sales-scale-governance"
+}

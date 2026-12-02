@@ -1,0 +1,37 @@
+{
+  "slug": "id-q07",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "JIT provisioning or SCIM (or another sync) for SSO users?",
+  "summary": "JIT: simple, creates and updates at login, never deactivates. SCIM/sync: full lifecycle including deactivation, needs setup.",
+  "modelAnswer": "| JIT provisioning | SCIM or scheduled sync from IdP/HR |\n|---|---|\n| Creates or updates the user **at first login** from assertion attributes | Creates, updates and **deactivates** users when the IdP or HR changes |\n| Simple; no extra integration | Needs a provisioning connector or integration |\n| Users don't exist until they log in (can't be assigned records in advance) | Users exist before first login |\n| **Never deactivates** leavers | Deactivation and licence release are automatic |\n\n**Common design:** **SCIM** (or HR-driven automation) for lifecycle, with JIT updates as a convenience. If only JIT is possible, add a **scheduled deactivation** job based on the IdP's or HR's leaver list.",
+  "keyPointsToHit": [
+    "JIT creates and updates at login",
+    "JIT doesn't deactivate",
+    "SCIM covers full lifecycle",
+    "Pre-creation needs",
+    "Combined design"
+  ],
+  "redFlagAnswers": [
+    "'JIT handles leavers'",
+    "No deactivation process at all"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why might you need users before their first login?",
+      "answer": "To assign records, territories, queues or approvals to them on day one, or to prepare permissions before go-live."
+    },
+    {
+      "followUp": "How do you handle permission changes when someone changes department?",
+      "answer": "Send department or role attributes from the IdP and update permission set group assignments through SCIM, a JIT handler update, or automation triggered by the user record change."
+    }
+  ],
+  "tags": [
+    "identity",
+    "sso"
+  ],
+  "implementation": null,
+  "concept": "saml-sso"
+}

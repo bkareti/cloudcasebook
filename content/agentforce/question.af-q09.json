@@ -1,0 +1,38 @@
+{
+  "slug": "af-q09",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "A tester gets the agent to show another customer's orders. What went wrong and how do you fix it?",
+  "summary": "Actions accepted user-supplied IDs or ran with broad permissions; fix with verification variables, narrow actions, least privilege and injection tests.",
+  "modelAnswer": "**Likely causes**\n- Action accepts an **order or customer ID** from user text.\n- Agent user has **broad access** (for example view all).\n- Verification is **instruction-based**, not scripted.\n\n**Fix**\n1. Scripted **verification** sets a customer variable.\n2. Actions **derive** the customer from the variable; order lookups only within that customer's orders.\n3. **Least-privilege** agent user; sharing enforced (user mode in Apex).\n4. **Adversarial tests** added to the suite; block release until passing.\n5. Review **observability** for past occurrences; follow incident process.",
+  "keyPointsToHit": [
+    "Root causes",
+    "Verification variable",
+    "Action redesign",
+    "Least privilege",
+    "Adversarial tests",
+    "Incident handling"
+  ],
+  "redFlagAnswers": [
+    "'Add an instruction not to do that'",
+    "Ignoring past exposure"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you check if real customers were affected?",
+      "answer": "Search session traces and audit logs for cross-customer lookups; follow the breach process if any."
+    },
+    {
+      "followUp": "Where should Apex actions enforce access?",
+      "answer": "Run in user mode or with sharing, and validate ownership explicitly."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "agent-security"
+}

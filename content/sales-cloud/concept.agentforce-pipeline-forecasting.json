@@ -1,0 +1,36 @@
+{
+  "slug": "agentforce-pipeline-forecasting",
+  "title": "Pipeline Management and Forecasting agents",
+  "summary": "Agents that keep opportunities current from emails, notes and calls (suggested vs autonomous field updates, with source context), agents that help reps complete forecasts, and the governance needed when AI writes to the pipeline.",
+  "theme": "Agentforce for Sales",
+  "order": 14,
+  "simpleExplanation": "The most common sales data problem is stale opportunities: wrong next steps, old close dates, missing contacts. **Pipeline Management** agents attack it directly.\n\n**Pipeline Management** (part of a Sales Management agent) [verify current naming]\n- Reads recent **emails, notes, and voice or video calls** related to an opportunity.\n- **Suggests field updates** (next step, close date, stage, amount, contact roles) with the **source** that justifies each one.\n- Runs in **suggestive mode** (the rep accepts or edits each suggestion) or **autonomous mode** (updates are applied, still with source context).\n- Behaviour is customisable through standard **Flows** that process suggestions (for example *Process Field Update Suggestions*), and it relies on activity capture and conversation intelligence for its inputs.\n- In late 2026, automated field updates were switched on by default in a release window [verify the dates and whether your org is affected].\n\n**Forecasting agents** [verify]\n- Help reps **complete forecast submissions**: summarise changes since the last call, highlight risky deals, draft the commentary.\n- Work alongside **deal insights** (objections, competitor risk, engagement health) shown in the forecasting view.\n\n**The architectural point:** once AI writes to opportunities, the opportunity table becomes a shared surface between humans, integrations and agents. Field-level ownership, validation, audit and change visibility become essential.",
+  "analogy": "A **diligent personal assistant who reads your inbox**.\n\n- After each meeting they say: \"It sounds like the customer pushed the decision to March. Shall I update the close date?\" (suggestive mode).\n- Once you trust them, they just do it and leave a note saying why (autonomous mode with source context).\n- Before your Friday forecast call, they hand you a one-page brief on what changed (forecasting help).\n- But you'd never let them change the contract value without telling you (field-level policy).",
+  "example": "**Introducing pipeline agents in a 300-seller org.**\n\n1. **Prerequisites:** email capture stored as standard activities, conversation intelligence on recorded calls, clean stage definitions.\n2. **Field policy agreed with Sales Ops:**\n   - Agent may update *Next Step* and *Close Date* autonomously.\n   - *Stage* and *Amount* only as suggestions the rep accepts.\n   - *Forecast Category* never.\n3. Validation rules still apply to agent updates, so stage exit criteria hold.\n4. **Field history** tracks the fields the agent may change, and a report shows agent-made changes per team each week.\n5. The integration that writes *Amount* from the ERP is excluded from overlap by design: agent suggestions on *Amount* are disabled for ERP-synced opportunities.\n6. **Forecast call:** managers get an AI-drafted summary of changes since last week and the top five at-risk deals.",
+  "diagramMermaid": "flowchart LR\n  EM[Emails and meetings<br/>activity capture] --> PM[Pipeline Management agent]\n  CALLS[Call transcripts<br/>conversation intelligence] --> PM\n  NOTES[Notes] --> PM\n  PM --> SUG{Field policy}\n  SUG -->|suggest| REP[Rep accepts or edits]\n  SUG -->|autonomous| UPD[Update with source context]\n  REP --> OPP[(Opportunity)]\n  UPD --> OPP\n  OPP --> FA[Forecasting agent<br/>summary, risks, commentary]\n  FA --> MGR[Forecast call]\n  VR[Validation rules,<br/>field history, audit] -.-> OPP",
+  "keyPoints": [
+    "Pipeline agents turn **activity and conversation data** into **opportunity field updates**.",
+    "**Suggestive vs autonomous** per field: define a field policy with Sales Ops.",
+    "Every agent update should carry **source context** (which email or call).",
+    "Validation rules, field history and reporting on **agent-made changes** keep trust.",
+    "Avoid overlap with **integrations** writing the same fields.",
+    "Forecasting help summarises change and risk. It doesn't replace the manager's call."
+  ],
+  "limitsAndGotchas": "- **Garbage in:** without captured emails and recorded calls, suggestions are sparse or wrong.\n- **Default-on changes**: releases can switch on automated behaviour. Track release notes and decide per org [verify current behaviour].\n- **Field conflicts**: agent, rep and integration all updating `CloseDate` or `Amount`. Decide one owner per field and condition.\n- **Audit**: field history has limits on tracked fields and retention. Prioritise the fields agents can change.\n- **Forecast integrity**: autonomous stage changes alter forecast categories. Many orgs keep stage as suggestion-only.\n- **Agent user on the opportunity team**: some setups add the agent to opportunity teams for access. Review sharing implications [verify].",
+  "interviewAngle": "> \"Pipeline agents solve the hygiene problem that forecasts suffer from, but they make the opportunity a shared write surface. I agree a field policy (autonomous for low-risk fields like next step, suggestion-only for stage and amount, never for forecast category), keep validation rules in force, track agent changes in field history and reports, and make sure integrations and agents never own the same field.\"",
+  "tags": [
+    "agentforce",
+    "pipeline",
+    "forecasting"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which opportunity fields would you let an agent update autonomously, and why?",
+      "answer": "Low-risk, high-staleness fields where the source is clear: next step, last-contact notes, close date within the same quarter, new contact roles discovered in emails. Keep stage, amount and anything that changes forecast category or commission as suggestions requiring rep acceptance, because errors there distort the forecast and pay. Never let agents change forecast category or splits. Revisit the policy based on acceptance rates."
+    },
+    {
+      "followUp": "How would you show leadership that agent updates are trustworthy?",
+      "answer": "Report on agent activity: suggestions made, accepted, edited and rejected by field and team; autonomous changes with source links; and spot checks by Sales Ops. Compare forecast accuracy and data freshness (days since last update, pushed-date frequency) before and after rollout. Keep the audit trail visible, so any change can be traced to the email or call that justified it."
+    }
+  ]
+}

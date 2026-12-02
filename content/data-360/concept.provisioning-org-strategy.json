@@ -1,0 +1,35 @@
+{
+  "slug": "provisioning-org-strategy",
+  "title": "Provisioning, home org and multi-org strategy",
+  "summary": "Choosing the home org, connecting other orgs as companion orgs with Data Cloud One, when to run multiple Data 360 instances, data spaces for brands and regions, and Private Connect.",
+  "theme": "Foundations",
+  "order": 2,
+  "simpleExplanation": "**Home org**\nData 360 is provisioned in one **home org**. Choose it carefully: it hosts the instance, its admins and its consumption.\n\n**Multi-org options**\n| Option | How it works | Use when |\n|---|---|---|\n| **CRM connectors** from other orgs | Other orgs feed data in; they **can't** use unified data natively | Other orgs only supply data |\n| **Data Cloud One** | Other orgs connect as **companion orgs** and use unified profiles, segments, insights and AI models directly | Several orgs need the same unified view |\n| **Multiple Data 360 instances** | Separate instances | Regional, legal or business-unit separation is required |\n\nWith Data Cloud One, processing triggered from companion orgs **consumes credits in the home org**.\n\n**Data spaces**\nLogical partitions inside one instance: data, metadata and processes separated by **brand, region or business unit**, with access controlled by permission sets. Data spaces are also used to share metadata with companion orgs.\n\n**Connectivity**\nUse **Private Connect** where security requires private network paths to cloud sources; check in-region vs cross-region support [verify].",
+  "analogy": "The home org is the **head office with the vault**; companion orgs are **branches with a secure line** to the vault; data spaces are **separate safety-deposit rooms** inside the same vault for each brand.",
+  "example": "A group with three brands runs separate sales orgs and one service org. It provisions Data 360 in the service org (largest data volume and agent use), creates a data space per brand, and connects the sales orgs as companion orgs so sellers see unified profiles and segments for their brand only.",
+  "diagramMermaid": "flowchart TB\n  HOME[Home org with Data 360] --> DS1[Data space: Brand A]\n  HOME --> DS2[Data space: Brand B]\n  CO1[Companion org: Sales A] -->|Data Cloud One| HOME\n  CO2[Companion org: Sales B] -->|Data Cloud One| HOME\n  SRC[Other org: data only] -->|CRM connector| HOME",
+  "keyPoints": [
+    "Pick the **home org** deliberately: admins, data, consumption.",
+    "**Data Cloud One** lets companion orgs use unified data; credits are consumed in the home org.",
+    "**Multiple instances** only for legal, regional or business separation.",
+    "**Data spaces** partition brands and regions inside one instance.",
+    "Plan **network connectivity** (Private Connect) with security."
+  ],
+  "limitsAndGotchas": "- Unification across separate Data 360 instances isn't automatic; separate instances mean separate profiles.\n- Data space design affects identity resolution, segments and activations; changing it later is costly.\n- Companion org users still need the right permission sets and data space access.\n- Check feature parity for companion orgs before promising a capability [verify].",
+  "interviewAngle": "Show you can choose between **one instance with data spaces**, **Data Cloud One** and **multiple instances**, using legal, regional and consumption arguments.",
+  "tags": [
+    "data-360",
+    "architecture",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which org would you choose as the home org?",
+      "answer": "Usually the org with the most Data 360 use (often service or marketing-connected), strong admin ownership and the right region, considering where consumption will be billed and governed."
+    },
+    {
+      "followUp": "When are separate instances better than data spaces?",
+      "answer": "When law or contracts require physical or regional separation, or business units must not share any profile data or administration."
+    }
+  ]
+}

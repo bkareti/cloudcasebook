@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q21",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 21,
+  "question": "Statutory deadlines: how do you track a 30-day decision clock that pauses when you request information?",
+  "summary": "Clock fields or milestones, paused intervals, business-day calculation, alerts and reporting.",
+  "modelAnswer": "- Record **clock start** on completeness, **pause** when information is requested, **resume** on response; store paused days.\n- Calculate **business days remaining** with the agency's holiday calendar (business hours).\n- Use **milestones on a related case** or fields on the application with scheduled flows for warnings.\n- **Alert** reviewers and supervisors before breach; **report** breaches by permit type.\n- Make clock rules **configurable per authorisation type**.",
+  "keyPointsToHit": [
+    "Start, pause, resume",
+    "Business days and holidays",
+    "Warnings and escalation",
+    "Reporting",
+    "Configurable per type"
+  ],
+  "redFlagAnswers": [
+    "Counting calendar days only",
+    "Hard-coded 30 days everywhere"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not Entitlements on the application?",
+      "answer": "Entitlement milestones work on cases (and some other objects); if your application isn't supported, use a related case or custom clock fields [verify supported objects]."
+    },
+    {
+      "followUp": "How do you show applicants the deadline?",
+      "answer": "Display expected decision date on the portal, recalculated on pause and resume."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "permitting",
+    "sla"
+  ],
+  "implementation": null,
+  "concept": "application-review-and-decisions"
+}

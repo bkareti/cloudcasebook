@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q08",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 8,
+  "question": "Explain how an amendment works end to end: adding 50 seats mid-term to a 12-month subscription.",
+  "summary": "Amendment quote from assets, prorated pricing, co-terming, order, asset action and state periods, billing schedule changes, invoice.",
+  "modelAnswer": "1. Start an **amendment** from the account's **assets**.\n2. Quote adds 50 seats from the effective date, **prorated** and **co-termed** to the original end date.\n3. Pricing uses contracted prices and current rules.\n4. Approval if needed; quote accepted; **order** created.\n5. Order activation creates an **asset action** (add) and new **asset state periods** (100 seats before, 150 after).\n6. **Billing schedules** created or adjusted for the added seats.\n7. Next **invoice** includes the prorated charge.",
+  "keyPointsToHit": [
+    "Start from assets",
+    "Proration and co-terming",
+    "Order and asset action",
+    "State periods",
+    "Billing impact"
+  ],
+  "redFlagAnswers": [
+    "Creating a new standalone subscription",
+    "Editing asset quantity directly"
+  ],
+  "followUps": [
+    {
+      "followUp": "What about a downgrade mid-term?",
+      "answer": "Asset action reduces quantity; billing credits or adjusts future schedules per policy."
+    },
+    {
+      "followUp": "Why do migrated assets matter here?",
+      "answer": "Amendments read state periods; wrong migrated data gives wrong proration."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "data-model"
+  ],
+  "implementation": "saas-hybrid-pricing",
+  "concept": "asset-lifecycle"
+}

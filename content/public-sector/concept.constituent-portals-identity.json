@@ -1,0 +1,36 @@
+{
+  "slug": "constituent-portals-identity",
+  "title": "Constituent portals, identity, representatives and accessibility",
+  "summary": "Experience Cloud portals for residents, businesses and grantees; external identity with government or national identity providers; identity proofing; authorised representatives; accessibility and language requirements; and guest access for public forms.",
+  "theme": "Trust, channels and AI",
+  "order": 13,
+  "simpleExplanation": "**Portals**\n- **Resident portal:** apply, upload documents, track status, pay, receive notices.\n- **Business portal:** licences, renewals, inspections, invoices; several staff per business.\n- **Grantee and reviewer portals:** applications, reports, assigned reviews.\n- Built on **Experience Cloud** (prefer LWR), with OmniScripts for intake.\n\n**Identity**\n- Single sign-on with a government identity provider (for example Login.gov in the US or a national digital identity) using **SAML or OpenID Connect**, or Salesforce external identity with MFA.\n- **Identity proofing level** should match the risk: browsing needs nothing, applying for benefits needs verified identity.\n- **Account linking:** match the logged-in identity to the person account safely (one-time codes, case numbers).\n\n**Authorised representatives**\nParents, guardians, attorneys, accountants or advocates act for someone else; model the relationship, its scope and expiry, and show the representative only what the scope allows [verify licensing for representative features].\n\n**Accessibility and language**\nGovernment sites must meet accessibility law (for example Section 508 in the US, WCAG 2.1 or 2.2 AA in many countries) and often provide several languages. Test rendered pages, forms and documents with assistive technology.\n\n**Guest access**\nPrescreening, complaints and information pages may be public; keep guest permissions minimal and use CAPTCHA and rate limiting on public forms.",
+  "analogy": "The portal is the **front door of the town hall**. Some rooms are open to everyone, some need you to show ID at the desk, and some let you bring someone with a signed letter to speak for you. The door must be usable by everyone, including people using a wheelchair or a screen reader.",
+  "example": "A resident signs in with the state's digital identity (OIDC). Their verified identity is linked to their person account; they apply for a benefit and add their adult daughter as an authorised representative for 12 months, who can view notices and upload documents but can't change bank details.",
+  "diagramMermaid": "sequenceDiagram\n  participant R as Resident\n  participant P as LWR portal\n  participant IDP as Government identity provider\n  participant SF as Salesforce\n  R->>P: Sign in\n  P->>IDP: OIDC authorisation request\n  IDP-->>P: ID token with verified attributes\n  P->>SF: Match or create person account and user\n  SF-->>R: Applications, notices, representatives",
+  "keyPoints": [
+    "**Experience Cloud** portals for residents, businesses, grantees and reviewers.",
+    "**Government identity providers** via SAML or OIDC, with proofing matched to risk.",
+    "**Authorised representatives** with scope and expiry.",
+    "**Accessibility and languages** are legal requirements, not extras.",
+    "**Guest access** limited to public, low-risk forms."
+  ],
+  "limitsAndGotchas": "- External licence costs scale with constituent numbers; model logins realistically (see Experience Cloud licences).\n- Identity providers may return limited attributes; matching to existing records needs a fallback process.\n- Third-party components and documents (PDF notices) must be accessible too.\n- Public forms attract spam; protect and moderate them.",
+  "interviewAngle": "Cover **identity proofing**, **account linking**, **representatives** and **accessibility**. These separate public sector portal designs from commercial ones.",
+  "tags": [
+    "public-sector",
+    "portal",
+    "identity",
+    "experience-cloud"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you link a new portal login to a constituent who already has a case from a phone call?",
+      "answer": "Use a strong match (verified identity attributes plus a reference number or one-time code sent to contact details on file), and route uncertain matches to staff rather than auto-linking."
+    },
+    {
+      "followUp": "What's different about accessibility testing for OmniScripts?",
+      "answer": "Test the rendered steps with keyboard and screen readers, error announcements, focus management between steps, timeouts with warnings, and any custom LWCs inside the script."
+    }
+  ]
+}

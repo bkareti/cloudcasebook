@@ -1,0 +1,36 @@
+{
+  "slug": "rm-q09",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "What does the Dynamic Revenue Orchestrator do?",
+  "summary": "Decomposes commercial orders into fulfilment lines and orchestrates plans with steps, dependencies and fallout handling across systems.",
+  "modelAnswer": "- **Decomposition rules** turn commercial order lines into technical fulfilment lines.\n- **Fulfilment plans** sequence steps: automatic callouts, manual tasks, waits, milestones; dependencies and parallel paths.\n- **Fallout**: failed steps go to queues for resolution and retry.\n- Integrates with **provisioning, ERP, logistics and field service**.\n- Gives operations **visibility** of where every order is.",
+  "keyPointsToHit": [
+    "Decomposition",
+    "Plans and steps",
+    "Dependencies",
+    "Fallout",
+    "Integration and visibility"
+  ],
+  "redFlagAnswers": [
+    "'It's an approval process'"
+  ],
+  "followUps": [
+    {
+      "followUp": "When wouldn't you use DRO?",
+      "answer": "Simple orders with a single fulfilment step, where an integration or flow suffices."
+    },
+    {
+      "followUp": "What makes callout steps safe to retry?",
+      "answer": "Idempotency keys and checking state before acting."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "dynamic-revenue-orchestrator"
+}

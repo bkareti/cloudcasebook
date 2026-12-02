@@ -1,0 +1,168 @@
+{
+  "slug": "health-plan-member-portal",
+  "title": "Member portal for a health insurer",
+  "summary": "Members view coverage, claims and digital ID cards, find providers, request pre-authorisations and message the insurer securely, with strong privacy controls.",
+  "industry": "Healthcare (insurance)",
+  "scale": "Illustrative design parameters: about 1.5 million members, a few logins per member a month, sensitive health data.",
+  "isComposite": true,
+  "order": 4,
+  "problemStatement": "Members called for claim status, coverage questions and ID cards; the old portal was slow, hard to use and outside the CRM, so agents lacked context.",
+  "businessContext": "A health insurer with a claims administration system, a provider directory and Service Cloud for member services. Health data is special-category data under privacy law.",
+  "solution": "- **LWR member site** with person accounts and Customer Community login licences; MFA required.\n- **Coverage and claims** shown live from the claims system; digital ID card generated on demand.\n- **Provider search** from the directory (virtualised).\n- **Pre-authorisation requests** as screen flows with document upload; **secure messaging** to member services.\n- **Encryption** of sensitive fields and strict separation of clinical notes from member-visible data.",
+  "landscapeDiagramMermaid": "flowchart LR\n  M[Members] --> S[LWR member site]\n  S --> SF[Salesforce: members, cases, pre-authorisations]\n  SF -->|request-reply| MW[Middleware]\n  MW --> CL[(Claims system)]\n  SF -->|virtualised| PD[(Provider directory)]\n  SF -->|events| UM[(Utilisation management)]",
+  "dataModelDiagramMermaid": "erDiagram\n  PERSON_ACCOUNT ||--o{ MEMBER_PLAN : enrolled\n  PERSON_ACCOUNT ||--o{ PRE_AUTHORISATION : requests\n  PERSON_ACCOUNT ||--o{ CASE : raises\n  PERSON_ACCOUNT ||--o{ DEPENDANT : covers",
+  "securityAndSharing": "- External OWD **Private**; **sharing sets** on person account; dependants visible to the policyholder only where policy allows (age rules).\n- **Shield Platform Encryption** on member identifiers and medical fields; clinical review notes in a separate internal-only object.\n- MFA for all member logins; high-assurance sessions for changing contact details.\n- Guest users: provider search and public plan information only.",
+  "ldvAndPerformance": "Claims are fetched, not stored; provider directory virtualised; LWR caching for public content; peaks at open enrolment.",
+  "governanceAndDevOps": "Privacy impact assessment for each feature; Data Mask in sandboxes; release checklist covers guest access and encryption tests.",
+  "outcomesMetrics": "Measured: calls per 1,000 members for claim status and ID cards, digital adoption, pre-authorisation turnaround, and security incidents.",
+  "lessonsLearned": "Dependant visibility rules (age, consent) were the hardest requirement; agree them with legal before design.",
+  "tags": [
+    "experience-cloud",
+    "portal",
+    "security",
+    "regulated"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account (person account)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Member_Id__c (encrypted)",
+        "PersonBirthdate",
+        "PersonEmail"
+      ],
+      "relationships": "Parent of member plans, pre-authorisations and cases.",
+      "purpose": "The member and portal identity."
+    },
+    {
+      "objectName": "Member_Plan__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Plan_Code__c",
+        "Effective_Date__c",
+        "Status__c"
+      ],
+      "relationships": "Lookup to Account.",
+      "purpose": "Enrolment in a health plan."
+    },
+    {
+      "objectName": "Pre_Authorisation__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Procedure_Code__c",
+        "Status__c",
+        "Decision_Date__c"
+      ],
+      "relationships": "Lookup to Account.",
+      "purpose": "Member requests for treatment approval."
+    },
+    {
+      "objectName": "Provider__x",
+      "kind": "EXTERNAL_OBJECT",
+      "keyFields": [
+        "Name",
+        "Specialty__c",
+        "Location__c"
+      ],
+      "relationships": "No relationship stored; searched live.",
+      "purpose": "Provider directory entries shown on the site."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Claim status",
+      "sourceSystem": "Salesforce (site)",
+      "targetSystem": "Claims system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Members need current claim status; claims are mastered externally.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST system API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "On demand.",
+      "errorHandlingRetry": "Timeout with cached summary and timestamp.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Provider directory",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Provider directory",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Large, frequently changing directory needed only for search.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "OData 4.0 via Salesforce Connect",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Search on demand.",
+      "errorHandlingRetry": "Error message on search failure; no stale copies.",
+      "securityAuth": "Named Credential (named principal) to the OData endpoint."
+    },
+    {
+      "name": "Pre-authorisation submission",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Utilisation management system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Clinical review happens in the specialised system.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event consumed by middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 10,000 a month.",
+      "errorHandlingRetry": "Idempotency key; decision status returned via REST call-in.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Enrolment sync",
+      "sourceSystem": "Enrolment system",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Enrolment changes daily, with peaks at open enrolment.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 upsert by member ID",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly; large at open enrolment.",
+      "errorHandlingRetry": "Reconciliation report; failed rows retried.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Claims data",
+      "context": "Claims history is large and sensitive.",
+      "decision": "Fetch claim status live; store only summaries needed for service.",
+      "optionsConsidered": [
+        "Copy all claims",
+        "Fetch live with summaries"
+      ],
+      "chosenOption": "Fetch live with summaries",
+      "rationale": "Less sensitive data at rest and always current.",
+      "tradeoffs": "Dependence on claims system availability."
+    },
+    {
+      "title": "Encryption scheme for member ID",
+      "context": "Agents and integrations look up members by ID.",
+      "decision": "Deterministic encryption for Member ID; probabilistic for clinical fields.",
+      "optionsConsidered": [
+        "Probabilistic for all",
+        "Deterministic for Member ID, probabilistic for clinical fields"
+      ],
+      "chosenOption": "Deterministic for Member ID, probabilistic for clinical fields",
+      "rationale": "Keeps exact-match lookups while protecting the most sensitive data strongly.",
+      "tradeoffs": "Deterministic is slightly weaker; compensated with FLS and monitoring."
+    },
+    {
+      "title": "Dependant access",
+      "context": "Policyholders want to see dependants' claims, subject to age and consent rules.",
+      "decision": "Apex managed sharing driven by a consent record.",
+      "optionsConsidered": [
+        "Sharing set on household",
+        "Apex managed sharing with consent"
+      ],
+      "chosenOption": "Apex managed sharing with consent",
+      "rationale": "Only Apex can apply age and consent rules precisely.",
+      "tradeoffs": "Custom code to maintain and test."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A health insurer replaced its old portal with an LWR member site: live claim status, digital ID cards, provider search via Salesforce Connect, pre-authorisations and secure messaging, with encryption, MFA and consent-based dependant access.",
+    "starStory": "Situation: policyholders wanted dependants' claims, but rules depended on age and consent. Task: implement safely. Action: consent records driving Apex managed sharing, with tests per rule. Result: compliant visibility with an audit trail.",
+    "whatIdDoDifferently": "Run the privacy impact assessment before design, not after."
+  }
+}

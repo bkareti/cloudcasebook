@@ -1,0 +1,35 @@
+{
+  "slug": "consumption-performance",
+  "title": "Consumption, cost control and performance",
+  "summary": "How credits are consumed by usage type, the Digital Wallet, estimating consumption before build, design levers that reduce cost, and latency expectations for batch, near-real-time and real-time paths.",
+  "theme": "Run it well",
+  "order": 15,
+  "simpleExplanation": "**Consumption model**\n- Operations consume credits by **usage type**: for example data processing (ingestion, transforms, identity resolution), queries per rows processed, segmentation and activation, unstructured processing per volume, real-time pipelines, zero copy sharing [verify current rate card and whether your contract uses Data 360 credits or Flex Credits].\n- **Sandboxes** have their own multipliers.\n- Track usage in the **Digital Wallet** with alerts.\n\n**Estimate before build**\nFor each use case: sources × rows × refresh frequency × processing steps × consumers.\n\n**Levers**\n| Lever | Effect |\n|---|---|\n| Incremental instead of full refresh | Fewer rows processed |\n| Ingest only needed fields and history | Less processing and storage |\n| Federate rarely-used large tables | No ingestion cost |\n| Right-size refresh schedules | Fewer runs |\n| Focused data graphs and segments | Fewer rows per query |\n| Filter data actions | Fewer events |\n\n**Latency expectations**\n- **Batch**: hours (scheduled jobs).\n- **Near real time**: minutes (streaming ingestion, streaming insights).\n- **Real time**: sub-second to seconds (real-time data graphs, web personalisation) [verify].",
+  "analogy": "Credits are a **prepaid electricity meter**: everything you switch on uses units. Good design is turning off lights in empty rooms (incremental loads, focused queries), not living in the dark.",
+  "example": "A retailer's first estimate showed hourly full refreshes of a 200-million-row orders table would use most of the yearly credits. Switching to incremental loads, daily refresh for history plus streaming for new orders, and federating archive years cut the estimate to a fraction.",
+  "diagramMermaid": "flowchart LR\n  UC[Use case] --> EST[Estimate rows, frequency, steps]\n  EST --> DES[Design levers]\n  DES --> RUN[Run]\n  RUN --> WAL[Digital Wallet monitoring]\n  WAL -->|alerts| DES",
+  "keyPoints": [
+    "Every operation has a **usage type** and cost.",
+    "**Estimate** consumption per use case before build.",
+    "Use **incremental, focused and right-sized** designs.",
+    "Monitor in the **Digital Wallet** with alerts.",
+    "Set **latency expectations** per path."
+  ],
+  "limitsAndGotchas": "- Rate cards change; always use the current one for estimates [verify].\n- Unexpected spikes often come from backfills, full refreshes or runaway actions.\n- Real-time features have their own limits and costs.",
+  "interviewAngle": "Show a **worked estimate** and **three levers**. Saying \"we built a consumption model per use case and reviewed it monthly\" signals maturity.",
+  "tags": [
+    "data-360",
+    "ldv",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "Credits are being used up twice as fast as planned. Where do you look first?",
+      "answer": "Digital Wallet by usage type and feature: full refreshes, frequent heavy insights or segments, backfills, chatty Query API callers and unstructured reindexing."
+    },
+    {
+      "followUp": "How do you explain consumption to a CFO?",
+      "answer": "Map credits to business use cases, show cost per use case and outcome, and the levers that control it."
+    }
+  ]
+}

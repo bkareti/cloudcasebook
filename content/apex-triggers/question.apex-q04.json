@@ -1,0 +1,40 @@
+{
+  "slug": "apex-q04",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 4,
+  "question": "Design the code structure for a large org where triggers, Flows, LWCs and REST APIs all need the same order-submission logic.",
+  "summary": "Service layer as the single entry point, selectors, domain logic, unit of work, invocable and REST wrappers, async for callouts, and tests.",
+  "modelAnswer": "**One service, many thin entry points.**\n\n- `OrderSubmissionService.submit(Set<Id> orderIds)` holds the business operation. It's **bulk** by design and returns a result object with per-record outcomes.\n- **Entry points are thin wrappers:**\n  - Trigger handler → calls the service for records that changed to *Ready*.\n  - Flow → an `@InvocableMethod` that maps a list of requests to one service call.\n  - LWC → an `@AuraEnabled` controller method that validates input and calls the service.\n  - External system → an `@RestResource` class that authenticates (Connected App or External Client App), maps JSON to IDs and calls the service.\n- **Selectors** own the queries (consistent fields, user mode). **Domain** classes hold order-specific rules (validation, state transitions). A **Unit of Work** commits related changes in order.\n- **Callouts to ERP** are queued (Queueable with a Finalizer for retries) so no entry point waits on ERP.\n- **Strategy + factory** where rules vary (by country or channel), configured in custom metadata.\n- **Errors:** the service returns typed results; wrappers translate them (Flow fault path, LWC toast, REST status code).\n- **Tests:** unit tests for the service with mocked selectors (Stub API), plus a few integration tests per entry point.",
+  "keyPointsToHit": [
+    "Bulk service as single entry point",
+    "Thin wrappers: trigger, invocable, AuraEnabled, REST",
+    "Selectors, domain, unit of work",
+    "Async callouts with retries",
+    "Strategy for variation",
+    "Typed results and layered tests"
+  ],
+  "redFlagAnswers": [
+    "Copying the logic into each entry point",
+    "Callouts inside the user's transaction",
+    "Invocable methods that process one record at a time"
+  ],
+  "followUps": [
+    {
+      "followUp": "How should the invocable method be written for bulk?",
+      "answer": "Accept `List<Request>` and return `List<Result>`, collect all IDs, call the service once, and map results back in the same order. Flow batches interviews together, so one call may contain many requests."
+    },
+    {
+      "followUp": "How do you secure the REST resource?",
+      "answer": "Expose it only to an integration user through a Connected App or External Client App with the right OAuth flow and scopes, run the service with sharing and user-mode data access, validate input strictly and log calls."
+    }
+  ],
+  "tags": [
+    "apex",
+    "design-patterns",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "apex-design-patterns"
+}

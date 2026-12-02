@@ -1,0 +1,38 @@
+{
+  "slug": "sec-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "What are the main security risks in custom Apex and LWC, and how do you prevent them?",
+  "summary": "Access control in system mode, injection, XSS, exposed secrets, guest-accessible code, third-party scripts; tooling.",
+  "modelAnswer": "- **Access control:** Apex runs in system mode. Use `with sharing`, **user-mode** SOQL and DML, and verify the caller may access IDs they pass in.\n- **SOQL injection:** bind variables, `Database.queryWithBinds`, whitelisted field names.\n- **XSS:** LWC escapes by default; avoid `innerHTML`/`lwc:dom=\"manual\"` with untrusted data; encode output in Visualforce.\n- **Secrets:** Named and External Credentials; nothing in code, custom settings or logs.\n- **Guest-accessible code:** minimal, validated, `with sharing`, returning minimal data.\n- **Third-party JavaScript:** Lightning Web Security isolation and minimal CSP Trusted Sites.\n- **Tooling:** Code Analyzer (PMD, ESLint, security rules) in CI, review checklists.",
+  "keyPointsToHit": [
+    "System mode risk and user mode",
+    "Injection",
+    "XSS",
+    "Secrets handling",
+    "Guest code",
+    "CI scanning"
+  ],
+  "redFlagAnswers": [
+    "'LWC is secure, so nothing to do'",
+    "Concatenated dynamic SOQL"
+  ],
+  "followUps": [
+    {
+      "followUp": "Does `with sharing` enforce FLS?",
+      "answer": "No. It enforces record sharing only. Use user mode or `Security.stripInaccessible` for object and field permissions."
+    },
+    {
+      "followUp": "How do you review a managed package's security?",
+      "answer": "Check its AppExchange security review status, the permissions it requires, its guest and API exposure, and any `without sharing` entry points it exposes in your org."
+    }
+  ],
+  "tags": [
+    "security",
+    "apex"
+  ],
+  "implementation": null,
+  "concept": "secure-code"
+}

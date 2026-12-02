@@ -1,0 +1,35 @@
+{
+  "slug": "agentforce-sales-coaching",
+  "title": "Coaching agents: role-play and call coaching",
+  "summary": "Sales Coach role-plays grounded in real deals, AI evaluation of recorded calls against coaching competencies, and the HR, privacy and fairness questions an architect must raise when AI assesses people.",
+  "theme": "Agentforce for Sales",
+  "order": 15,
+  "simpleExplanation": "Two kinds of coaching help are available.\n\n**Role-play coaching (Sales Coach)**\n- The agent **plays the buyer** in a practice conversation (voice or text): discovery, pitch, objection handling or negotiation.\n- It's **grounded in the deal**: the opportunity, account, previous correspondence and buyer persona material, so practice matches reality.\n- Afterwards it gives **feedback** against what good looks like.\n\n**Call coaching on real calls**\n- Admins define **competencies** (for example discovery questions, next steps agreed, objection handling). Winter '27 allows up to eight active competencies [verify].\n- Recorded video calls are rated against them, **manually** by managers on a simple scale or **automatically by an AI coaching agent** with Agentforce for Sales [verify].\n- Results show per rep and per team, so managers can target coaching.\n\n**The architect's job** is mostly not technical: make sure recording consent, employee data protection, works-council agreements and fairness of AI evaluation are addressed before rollout.",
+  "analogy": "A **flight simulator and a flight instructor's debrief**.\n\n- The simulator recreates the exact airport and weather you'll face tomorrow (deal-grounded role-play).\n- After real flights, the instructor reviews the recording against a checklist (call coaching competencies).\n- But pilots' unions agree how recordings may be used, and they aren't used for discipline without due process (HR and works council rules).",
+  "example": "**Rolling out coaching in an EMEA sales team.**\n\n1. **Legal and HR first:** works council consultation in two countries, a clear statement that AI ratings are for development, not performance management, and a retention policy for ratings.\n2. **Competencies:** five, written with sales enablement, each with examples of good and poor behaviour.\n3. **Pilot:** AI ratings on calls for 20 volunteer reps, with managers reviewing a sample to check the AI's ratings against their own.\n4. **Role-play:** before big negotiations, AEs run a negotiation role-play grounded in the opportunity and the buyer persona.\n5. **Measures:** rep-reported usefulness, manager agreement rate with AI ratings, and changes in conversion rates between stages for coached reps.",
+  "diagramMermaid": "flowchart LR\n  OPP[(Opportunity, account,<br/>emails, persona docs)] --> RP[Role-play agent<br/>plays the buyer]\n  RP --> FB[Feedback to rep]\n  CALLS[Recorded calls] --> CC[Call coaching<br/>competencies]\n  CC -->|AI rating| SC[Scores per rep]\n  CC -->|manager rating| SC\n  SC --> MGR[Manager coaching plan]\n  GOV[Consent, HR policy,<br/>works council, retention] -.governs.-> CC\n  GOV -.governs.-> RP",
+  "keyPoints": [
+    "**Role-play** grounded in real deal data, with feedback afterwards.",
+    "**Call coaching**: competencies, manual or AI rating of recorded calls.",
+    "Coaching data is **employee performance data**: privacy, consent and labour-law obligations apply.",
+    "Calibrate AI ratings against managers before relying on them.",
+    "Position as **development**, and agree how (or whether) it may be used in performance decisions."
+  ],
+  "limitsAndGotchas": "- **Employment law and works councils**: in some countries, systems that evaluate employees need consultation or agreement before rollout.\n- **AI regulation**: using AI to evaluate employees may fall into regulated or high-risk categories in some jurisdictions [verify for the countries in scope].\n- **Bias and fairness**: accents, languages and speaking styles can affect transcription and ratings. Test across groups.\n- **Consent**: customer consent for recording is required in many places, and recorded calls used for coaching may need notice to customers.\n- **Feature availability** varies by edition and add-on [verify].",
+  "interviewAngle": "> \"Technically coaching agents are straightforward; the architecture work is governance. I bring HR, Legal and, where relevant, works councils in before design, define competencies with enablement, calibrate AI ratings against managers in a pilot, and position the output as development data with clear retention and access rules.\"",
+  "tags": [
+    "agentforce",
+    "coaching",
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "A sales VP wants AI call scores in reps' performance reviews. What do you advise?",
+      "answer": "Pause and involve HR and Legal. Using automated scores in performance decisions raises employment-law, works-council and possibly AI-regulation obligations, plus fairness risks (accents, languages). Recommend a development-only rollout first, calibration against human ratings, transparency to reps about how scores are produced, and if scores are ever used in reviews, human review of every decision and an appeal route."
+    },
+    {
+      "followUp": "How would you check that AI coaching ratings are reliable?",
+      "answer": "Run a calibration pilot: managers rate a sample of the same calls blind, and you compare agreement by competency. Check for systematic differences across languages, accents, regions and call types. Investigate disagreements to refine competency definitions. Repeat after changes to competencies or the model, and publish agreement rates to build trust."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "ec-q11",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "Design a partner deal registration process with channel conflict protection.",
+  "summary": "Registration object, server-side conflict checks, approval, protection period and expiry, partner isolation, reporting.",
+  "modelAnswer": "1. Partner submits a **deal registration** (end customer, product, value, close date).\n2. **Server-side conflict check** against open registrations, opportunities and direct-sales coverage for the same end customer and product; partners only see the outcome.\n3. **Approval** by the channel manager (approval process or Flow approval).\n4. **On approval:** create or link an **opportunity**, set the partner, start a **protection period** (for example 90 days).\n5. **Expiry:** warning before expiry, release protection if no progress.\n6. **Isolation:** external OWD Private; partners never see others' registrations.\n7. **Reporting:** approval times, conflicts, win rates by partner.",
+  "keyPointsToHit": [
+    "Registration lifecycle",
+    "Server-side conflict checks",
+    "Approval",
+    "Protection and expiry",
+    "Partner isolation",
+    "Reporting"
+  ],
+  "redFlagAnswers": [
+    "Letting partners search all accounts",
+    "No expiry"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you match the same end customer across registrations?",
+      "answer": "Normalise company names and domains, use matching rules or an enrichment ID, and let channel managers merge duplicates."
+    },
+    {
+      "followUp": "Where would AI help?",
+      "answer": "Summarising registrations and likely conflicts for channel managers, and drafting decision notes; approval stays human."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "partner-channel"
+  ],
+  "implementation": "software-partner-portal",
+  "concept": null
+}

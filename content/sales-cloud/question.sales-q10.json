@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q10",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 10,
+  "question": "The forecast misses every quarter because reps don't keep opportunities up to date. What do you do?",
+  "summary": "Diagnose with data, reduce typing, enforce exit criteria, inspect, and use pipeline agents in suggest mode before autonomy.",
+  "modelAnswer": "**1. Diagnose with data before changing anything.** Pipeline Inspection and historical trending show which fields go stale (close date, next step, stage) and in which teams. Compare submitted forecasts with actuals per manager.\n\n**2. Remove typing.** Activity capture logs emails and meetings, and conversation intelligence records calls. Move mandatory fields to the stage where they're actually known.\n\n**3. Make stages mean something.** Exit criteria in **Path** guidance, plus validation or Flow at key stages (for example a primary contact role and a next step before *Proposal*). Lock probability to the stage default.\n\n**4. Use Pipeline Management agents** to read emails, notes and calls and **suggest** updates (next step, close date, stage) with the source. Reps accept or edit. Measure the acceptance rate per field, then switch proven, low-risk fields to autonomous updates [verify current agent naming].\n\n**5. Change the management ritual.** Weekly inspection of what changed: pushed close dates, stage regressions, deals with no activity. Forecast submissions with adjustments, so judgement is visible.\n\n**6. Measure** forecast accuracy at fixed points and data freshness, and review them monthly with Sales leadership.\n\nThe lesson: **this is a process and incentive problem first.** Technology lowers the effort and makes the gaps visible.",
+  "keyPointsToHit": [
+    "Diagnose staleness with inspection and trending",
+    "Remove typing: capture and conversation intelligence",
+    "Exit criteria and Path",
+    "Pipeline agents: suggest first, autonomy later",
+    "Inspection rituals and submissions",
+    "Measure accuracy over time"
+  ],
+  "redFlagAnswers": [
+    "More mandatory fields and validation rules everywhere",
+    "Letting an AI agent write every field from day one",
+    "Blaming reps without changing the management ritual"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which fields would you never let an agent update autonomously?",
+      "answer": "Amount and stage on large or strategic deals, forecast category and anything that drives commission. Suggest mode keeps a human accountable for those. Next step and low-risk dates are better candidates for autonomy."
+    },
+    {
+      "followUp": "How do you get managers to use Pipeline Inspection?",
+      "answer": "Make it the agenda of the weekly pipeline call: saved views per team, focus on changes since last week, and no separate spreadsheet. Show managers that it saves them preparation time."
+    }
+  ],
+  "tags": [
+    "pipeline",
+    "agentforce",
+    "forecasting"
+  ],
+  "implementation": null,
+  "concept": "agentforce-pipeline-forecasting"
+}

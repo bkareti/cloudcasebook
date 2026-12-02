@@ -1,0 +1,34 @@
+{
+  "slug": "service-cloud-voice",
+  "title": "Service Cloud Voice (Salesforce Voice)",
+  "summary": "Native telephony in the console: the four Contact Center options (Amazon Connect-based, partner, native), the VoiceCall object, real-time transcription, and Omni-Channel routing for voice.",
+  "theme": "Intake channels",
+  "order": 9,
+  "simpleExplanation": "**Service Cloud Voice**, now documented as **Salesforce Voice** with *Contact Center* product names, puts the phone channel natively inside the Service Console. Calls become `VoiceCall` records, transcripts appear in real time, and voice work shares Omni-Channel with digital channels.\n\nThere are four ways to bring telephony in (names changed recently, so expect old names in documentation):\n\n| Option | Telephony managed by | Formerly |\n|---|---|---|\n| **Partner Contact Center** | Your existing CCaaS vendor's package (for example Genesys, Five9, NICE) | Service Cloud Voice with Partner Telephony |\n| **Partner Contact Center with Telephony from Amazon Connect** | You, in your own AWS account | SCV with Partner Telephony from Amazon Connect (\"bring your own Amazon\") |\n| **Partner Contact Center with Amazon Connect** | Salesforce, through a managed AWS account | Service Cloud Voice with Amazon Connect |\n| **Agentforce Contact Center** | Salesforce (native telephony) | Salesforce Voice native telephony |\n\nThe alternative is **Open CTI**: an adapter embeds the vendor's softphone, but routing, call records and AI stay largely outside Salesforce.",
+  "analogy": "Open CTI is **a phone sitting on the agent's desk next to the computer**. Service Cloud Voice is **the phone built into the computer**: every call is logged on the customer's file automatically, the conversation is transcribed live onto the screen, and the same dispatcher (Omni-Channel) hands out calls and chats from one queue of work.",
+  "example": "**A telco replacing an on-premise ACD.**\n\n1. A customer calls. The Amazon Connect contact flow does a data dip into Salesforce by ANI, which finds the Person Account, a VIP tier and an open fault case.\n2. The call is routed by Omni-Channel (unified routing) on the *Broadband* and *VIP* skills. A `VoiceCall` record is created and linked to the open case.\n3. The agent sees the live transcript, and a knowledge article is suggested from the conversation.\n4. After the call, a generated summary is saved to the case. The supervisor reviews the call in the console.",
+  "diagramMermaid": "flowchart LR\n  CALLER[Caller] --> TEL[Telephony<br/>Amazon Connect, partner or native]\n  TEL -->|data dip by ANI| SF[Salesforce]\n  TEL -->|call events| OMNI[Omni-Channel unified routing]\n  OMNI --> AGENT[Agent in Service Console<br/>softphone in utility bar]\n  TEL -->|audio| TR[Real-time transcription]\n  TR --> VC[VoiceCall record<br/>transcript, recording link]\n  VC --> CASE[Case]\n  AGENT --> CASE",
+  "keyPoints": [
+    "Calls are first-class data (`VoiceCall`) next to cases and messaging sessions.",
+    "Four Contact Center options: vendor package, BYO Amazon Connect, Salesforce-managed Amazon Connect, native telephony. Old names persist in documentation.",
+    "Enhanced Omni-Channel can route voice in Salesforce (unified routing), so voice and digital work share one capacity model.",
+    "Real-time transcription feeds AI (suggested articles, summaries, conversation insights).",
+    "Open CTI remains the integration route when the telephony platform stays outside Salesforce."
+  ],
+  "limitsAndGotchas": "- **The IVR and contact flows don't migrate themselves.** Moving from an on-premise ACD means rebuilding IVR, prompts and number porting, and that usually drives the timeline.\n- **Two platforms to govern** with the Amazon Connect options: the Salesforce release train plus AWS contact flows and Lambdas. Keep both in source control.\n- **Licensing and telephony costs** differ by option (consumption minutes vs CCaaS contract) [verify current packaging].\n- Routing in two places (IVR queues and Omni-Channel) causes confusion, so decide where routing decisions live.\n- Recording and transcription bring data residency and consent obligations, such as call-recording announcements and PII redaction.",
+  "interviewAngle": "> \"I frame voice as a decision, not a product. If the telephony contract is up for renewal and unified routing and AI matter, I use Service Cloud Voice: an Amazon Connect option if AWS is strategic, or Partner Contact Center if the client is standardised on a supported CCaaS vendor. If the telephony is recent and deeply customised, Open CTI now and revisit at renewal. Either way the IVR migration, not the Salesforce config, is the long pole.\"",
+  "tags": [
+    "voice",
+    "intake"
+  ],
+  "followUps": [
+    {
+      "followUp": "The client already has a five-year Genesys contract. Now what?",
+      "answer": "Check whether the vendor publishes a **Partner Contact Center** package. If it does, you get native VoiceCall records, console softphone and Omni-Channel integration without changing telephony vendor. If not, use Open CTI and plan the switch at renewal."
+    },
+    {
+      "followUp": "Where should routing decisions live: the IVR or Omni-Channel?",
+      "answer": "Prefer **one brain**. With Enhanced Omni-Channel unified routing, keep the IVR for self-service and data capture (intent, verification) and let Omni-Channel route on skills and capacity across voice and digital. If routing must stay in the CCaaS platform, pass the decision context into Salesforce for reporting and avoid duplicating the logic."
+    }
+  ]
+}

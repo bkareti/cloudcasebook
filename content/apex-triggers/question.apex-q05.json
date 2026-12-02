@@ -1,0 +1,39 @@
+{
+  "slug": "apex-q05",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Batch Apex or Apex Cursors with chained Queueables for processing 20 million records?",
+  "summary": "Batch: familiar, stateful, finish step, 5-slot concurrency. Cursor + Queueable: no batch slot, flexible chunks, but quotas and more code.",
+  "modelAnswer": "| | Batch Apex | Cursor + chained Queueable |\n|---|---|---|\n| Volume | QueryLocator up to 50 million rows | Cursor over up to 50 million rows |\n| Concurrency | Only **5** active batch jobs; others wait in the flex queue | Doesn't use batch slots |\n| Chunking | Fixed scope (≤ 2,000) per execute | You choose how many rows each step fetches |\n| State and end step | `Database.Stateful`, `finish` | You carry state in the job; final step is your code |\n| Error handling | `BatchApexErrorEvent`, failed chunks reported | Finalizers per step |\n| Monitoring | Familiar Apex Jobs view per batch | One job record per chain step |\n| Quotas | Async execution limits | Plus daily cursor instance and row quotas |\n\n**My choice:** for a **nightly maintenance job** in an org with few batch jobs, **Batch Apex** is simpler and the team knows it. When **batch slots are contended** (many packages and jobs), when processing must start immediately from user actions, or when chunk size should adapt, **Cursor + Queueable** is attractive.\n\n**Either way:** a selective start query, idempotent processing, error capture with reruns of failed IDs, and a runtime test with production-like volume in a full sandbox.",
+  "keyPointsToHit": [
+    "Both handle tens of millions of rows",
+    "Batch: 5 active jobs, flex queue, finish, Stateful",
+    "Cursor: no batch slot, flexible fetches, quotas",
+    "Error handling and monitoring differ",
+    "Pick by contention, team familiarity and control needed"
+  ],
+  "redFlagAnswers": [
+    "Iterating 20 million records in one transaction",
+    "Ignoring concurrency or quotas",
+    "No plan for failed records"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where does the cursor live between queueable steps?",
+      "answer": "As an instance variable on the queueable. It's serialised with the job, so each step reuses the same cursor and position instead of creating a new cursor."
+    },
+    {
+      "followUp": "What else would you consider before writing Apex for 20 million records?",
+      "answer": "Whether the work belongs on-platform at all: Bulk API with an ETL tool, Data 360 transforms, or processing in a data warehouse may be cheaper and faster for pure data changes."
+    }
+  ],
+  "tags": [
+    "apex",
+    "async-apex",
+    "ldv"
+  ],
+  "implementation": null,
+  "concept": "batch-apex"
+}

@@ -1,0 +1,35 @@
+{
+  "slug": "ai-agents-on-sites",
+  "title": "AI and Agentforce on sites",
+  "summary": "Customer-facing AI agents on Experience Cloud sites: deployment through messaging, grounding on Knowledge and records, authenticated vs guest conversations, actions with guardrails, hand-off to humans, and measurement.",
+  "theme": "Partner and customer use cases",
+  "order": 11,
+  "simpleExplanation": "An **AI service agent** (Agentforce) can be deployed on a site, typically through **Enhanced Chat / Messaging for web** embedded in the page [verify current deployment names].\n\n**Design points**\n- **Grounding:** Knowledge articles, site content and (for logged-in users) the customer's records.\n- **Authenticated vs guest:** guests get general answers; logged-in customers can get account-specific help (order status, bill explanation) because the conversation is linked to their identity.\n- **Actions:** the agent's actions (check order, reschedule appointment, create case) are flows or Apex with **least privilege**, running in the right user context.\n- **Guardrails:** topics and instructions limit scope; the **Einstein Trust Layer** handles masking and audit; sensitive actions require verification.\n- **Hand-off:** escalate to a human agent through Omni-Channel with a conversation summary.\n- **Measure:** containment (resolved without human), escalation reasons, customer satisfaction, cost per conversation.",
+  "analogy": "An AI agent on the site is a **well-trained receptionist** who knows the company handbook (Knowledge), can look up your appointment once you show ID (authentication), can do a few simple tasks at the desk (actions), and calls a specialist when needed (hand-off), passing on your notes.",
+  "example": "A utility deploys an AI agent on its LWR site. Guests ask about outages and tariffs (grounded on Knowledge and outage data). Logged-in customers ask \"why is my bill higher?\"; the agent reads their last two bills through an action, explains the difference and offers a payment plan, escalating to a human for hardship cases with a summary.",
+  "diagramMermaid": "flowchart LR\n  C[Visitor] --> M[Messaging on site]\n  M --> AG[AI service agent]\n  AG -->|grounding| K[Knowledge and site content]\n  AG -->|authenticated actions| A[Flows and Apex: least privilege]\n  AG -->|escalate with summary| O[Omni-Channel → human agent]",
+  "keyPoints": [
+    "Deploy through **messaging** on the site; ground on **Knowledge** and records.",
+    "**Guest vs authenticated** conversations decide what the agent may access.",
+    "Actions as **least-privilege** flows or Apex.",
+    "Guardrails: topics, instructions, **Trust Layer**, verification for sensitive actions.",
+    "**Hand-off** to humans with context; measure **containment** and satisfaction."
+  ],
+  "limitsAndGotchas": "- Answers are only as good as Knowledge; stale articles produce wrong answers.\n- Consumption pricing makes high-traffic public sites expensive; model volumes [verify pricing].\n- Never let a guest conversation access personal data.",
+  "interviewAngle": "Show the **identity boundary** (guest vs authenticated), **action security** and **hand-off**. Interviewers check you don't treat the agent as an unrestricted chatbot.",
+  "tags": [
+    "experience-cloud",
+    "agentforce",
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "How does the agent know who the customer is?",
+      "answer": "When the customer is logged in to the site, the messaging session is linked to their user and contact, so actions can use their identity. Guests remain anonymous unless they verify."
+    },
+    {
+      "followUp": "What should never be automated by the agent?",
+      "answer": "High-risk or irreversible actions without verification (payments to new accounts, changing contact details used for security), and judgement-heavy cases such as complaints or vulnerability, which go to humans."
+    }
+  ]
+}

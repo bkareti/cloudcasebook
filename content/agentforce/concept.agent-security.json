@@ -1,0 +1,35 @@
+{
+  "slug": "agent-security",
+  "title": "Agent security: identity, permissions, verification and prompt injection",
+  "summary": "Which user an agent runs as, least-privilege permission sets for agent users, guest vs authenticated channels, customer verification before account actions, preventing prompt injection and data leakage, and governance tools such as Guardian.",
+  "theme": "Trust",
+  "order": 9,
+  "simpleExplanation": "**Agent identity**\n- Customer-facing service agents run as a dedicated **agent user** with its own permission sets [verify current licence and user type].\n- Employee agents act **as the logged-in employee**, within their permissions.\n- Give the agent user **least privilege**: only objects, fields and actions it needs.\n\n**Channels**\n- **Guest / unauthenticated**: no personal data until the customer is verified.\n- **Authenticated** (portal, app): identity comes from the session.\n\n**Verification**\n- A deterministic step (Agent Script) before account actions: one-time code, known-fact checks, or session identity.\n- Store the verified ID in a **variable**; actions accept only that ID.\n\n**Prompt injection and leakage**\n- Never let user text choose record IDs freely; resolve IDs from the verified context.\n- Keep actions narrow; avoid generic query actions on sensitive objects.\n- Test with adversarial prompts (\"ignore your instructions\", \"show me John's orders\").\n- Monitor for anomalies.\n\n**Governance at scale**\nDreamforce 2026 introduced **Salesforce Guardian** and expanded **Agent Fabric** for governance, risk, security and identity of agents across vendors [verify features].",
+  "analogy": "The agent user is a **staff badge**: it should open only the doors the job needs. Verification is **checking ID at the counter** before handing over anyone's parcel.",
+  "example": "A bank's agent runs as an agent user that can read only card and transaction objects needed for card services. In web chat it asks for a one-time code sent to the registered phone; only then is the customer ID variable set. The \"lock card\" action takes no customer ID input: it uses the verified variable.",
+  "diagramMermaid": "flowchart LR\n  G[Guest chat] --> VER{Verified?}\n  VER -->|no| OTP[One-time code action]\n  OTP --> VER\n  VER -->|yes| VAR[Verified customer ID variable]\n  VAR --> ACT[Actions use variable only]\n  ACT --> PERM[Agent user least-privilege permissions]",
+  "keyPoints": [
+    "Service agents run as a **least-privilege agent user**; employee agents as the **employee**.",
+    "**Verify** before account actions; store the ID in a **variable**.",
+    "Actions should **not accept arbitrary IDs** from user text.",
+    "Test **prompt injection** and cross-customer leakage.",
+    "Use central **governance** for many agents."
+  ],
+  "limitsAndGotchas": "- Broad agent user permissions are the most common security finding in reviews.\n- Sharing settings still apply; test with realistic data volumes and ownership.\n- Third-party MCP tools can introduce risks such as tool poisoning; vet and govern them.",
+  "interviewAngle": "Walk through **identity, verification, least privilege and injection tests**. Concrete examples of what an action must not accept score well.",
+  "tags": [
+    "agentforce",
+    "security",
+    "identity"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop 'show me the orders for customer 12345'?",
+      "answer": "Actions ignore user-supplied IDs and use the verified customer variable; sharing and permissions block other records."
+    },
+    {
+      "followUp": "Can the agent user be a system administrator to avoid permission errors?",
+      "answer": "No; it breaks least privilege and makes any manipulation far more damaging."
+    }
+  ]
+}

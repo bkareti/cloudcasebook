@@ -1,0 +1,158 @@
+{
+  "slug": "insurance-fnol-voice-agent",
+  "title": "Voice agent for first notice of loss at an insurer",
+  "summary": "An insurer's voice agent takes first notice of loss for motor claims, verifies the policyholder, captures incident details, creates the claim, arranges towing and repairs through partners, and hands complex or distressed callers to adjusters.",
+  "industry": "Insurance",
+  "scale": "Illustrative design parameters: 30,000 motor claims a month, 35% reported out of hours, 250 claims handlers.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "Callers waited on hold after accidents; out-of-hours reports went to voicemail; handlers spent the first call typing details rather than helping.",
+  "businessContext": "A motor insurer with Financial Services Cloud claims, a policy administration system, towing and repair partner networks, and regulatory duties on vulnerable customers.",
+  "solution": "- **Voice agent** with subagents: report a new claim, claim status, towing and repair, out of scope.\n- **Agent Script** sequence: safety check first (\"is anyone hurt?\") → verification → incident capture → coverage check → claim creation.\n- **Distress and vulnerability** signals trigger immediate hand-off to a person.\n- **Actions**: verify policyholder, check coverage (policy system), create claim (Flow), book towing (partner API), send SMS summary.\n- **Short responses** and read-back confirmations for voice; asynchronous follow-up by SMS.\n- **Observability** with voice quality monitoring.",
+  "landscapeDiagramMermaid": "flowchart LR\n  CALL[Caller] --> VA[Voice agent]\n  VA --> POL[(Policy system)]\n  VA -->|Flow| CLM[Claim creation]\n  VA -->|API| TOW[Towing partner]\n  VA -->|SMS| MSG[Summary text]\n  VA -->|hand-off| ADJ[Adjusters via Omni-Channel]",
+  "dataModelDiagramMermaid": "erDiagram\n  INSURANCE_POLICY ||--o{ CLAIM : \"covers\"\n  CLAIM ||--o{ CLAIM_PARTICIPANT : involves\n  CLAIM ||--o{ VOICE_CALL : \"reported via\"\n  CLAIM ||--o{ SERVICE_APPOINTMENT : \"towing or repair\"",
+  "securityAndSharing": "- Agent user can create claims and read policy coverage summaries; no access to payment details.\n- Verification by policy number plus date of birth and registered phone match [verify acceptable factors with compliance].\n- Call recordings and transcripts retained per policy; sensitive details masked in prompts.",
+  "ldvAndPerformance": "Voice latency budget per turn; coverage check cached for the call; towing booking asynchronous with SMS confirmation when slow.",
+  "governanceAndDevOps": "Claims and compliance approve scripts; vulnerability triggers tested with scenario recordings; releases outside peak hours with rollback.",
+  "outcomesMetrics": "Measured: time to first notice of loss, out-of-hours claims captured, handler time saved per claim, hand-off rate for distress, customer satisfaction, and voice action credits per claim.",
+  "lessonsLearned": "Starting with the safety question built trust and reduced complaints. Voice needed half the words of chat.",
+  "tags": [
+    "agentforce",
+    "voice",
+    "regulated",
+    "agent-design"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Claim",
+      "kind": "STANDARD",
+      "keyFields": [
+        "LossDate",
+        "LossType",
+        "Status",
+        "Reported_By_Agent__c"
+      ],
+      "relationships": "Related to policy and participants.",
+      "purpose": "Claims created by the agent [verify object in your industry cloud]."
+    },
+    {
+      "objectName": "InsurancePolicy",
+      "kind": "STANDARD",
+      "keyFields": [
+        "PolicyNumber",
+        "Status",
+        "CoverageSummary"
+      ],
+      "relationships": "Related to account.",
+      "purpose": "Coverage checks."
+    },
+    {
+      "objectName": "VoiceCall",
+      "kind": "STANDARD",
+      "keyFields": [
+        "CallType",
+        "Transcript",
+        "HandedOff"
+      ],
+      "relationships": "Related to claim.",
+      "purpose": "Each call."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Coverage check",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Policy administration system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Coverage must be confirmed during the call.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "API action via MuleSoft",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "If unavailable, claim created as pending coverage.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Towing booking",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Towing partner",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Stranded drivers need help quickly.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Partner API",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Async confirmation by SMS if slow.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "SMS summary",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "SMS provider",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Caller needs a written record.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Messaging API",
+      "middleware": null,
+      "frequencyVolume": "Per claim.",
+      "errorHandlingRetry": "Retry; fallback email.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Hand-off",
+      "sourceSystem": "Voice agent",
+      "targetSystem": "Adjusters",
+      "pattern": "UI_UPDATE",
+      "patternRationale": "Distressed or complex callers need a person immediately.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Omni-Channel transfer with summary",
+      "middleware": null,
+      "frequencyVolume": "Thousands a month.",
+      "errorHandlingRetry": "Priority queue for distress.",
+      "securityAuth": "Internal routing."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Order of steps",
+      "context": "Accidents may involve injuries.",
+      "decision": "Scripted safety question first, before verification.",
+      "optionsConsidered": [
+        "Verify first",
+        "Safety first"
+      ],
+      "chosenOption": "Safety first",
+      "rationale": "Protects callers and builds trust.",
+      "tradeoffs": "Slightly longer calls for minor incidents."
+    },
+    {
+      "title": "Vulnerability handling",
+      "context": "Regulatory duty for vulnerable customers.",
+      "decision": "Signals of distress or vulnerability trigger immediate human hand-off.",
+      "optionsConsidered": [
+        "Agent continues with empathy",
+        "Immediate hand-off"
+      ],
+      "chosenOption": "Immediate hand-off",
+      "rationale": "Meets duty of care.",
+      "tradeoffs": "Lower containment for some calls."
+    },
+    {
+      "title": "Slow partner APIs",
+      "context": "Towing partners respond slowly at night.",
+      "decision": "Asynchronous booking with SMS confirmation.",
+      "optionsConsidered": [
+        "Wait on the call",
+        "Asynchronous confirmation"
+      ],
+      "chosenOption": "Asynchronous confirmation",
+      "rationale": "Keeps calls short and responsive.",
+      "tradeoffs": "Caller waits for an SMS."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An insurer's voice agent takes first notice of loss: safety first, verification, incident capture, coverage check, claim creation, towing booking and an SMS summary, with immediate hand-off for distress or complexity.",
+    "starStory": "Situation: early tests showed callers repeating details after transfer. Task: smooth hand-offs. Action: structured summary passed to Omni-Channel and shown to adjusters, plus a rule to confirm details once. Result: transfer satisfaction rose and handler time per transferred call fell.",
+    "whatIdDoDifferently": "Design the hand-off experience as carefully as the agent's own conversation, and test with recorded realistic calls."
+  }
+}

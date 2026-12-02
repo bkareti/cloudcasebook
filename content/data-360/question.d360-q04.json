@@ -1,0 +1,37 @@
+{
+  "slug": "d360-q04",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 4,
+  "question": "Design identity resolution for a retailer where families share emails and phone formats vary.",
+  "summary": "Layered deterministic rules, normalisation, strong IDs first, reconciliation by source priority, testing for over-matching.",
+  "modelAnswer": "**Rules (OR between rules, AND within):**\n1. Exact **loyalty ID** (party identification).\n2. Normalised **email + first name**.\n3. Normalised **phone + last name + first name** (fuzzy first name if supported).\n4. Exact **customer number** from e-commerce.\n\n**Normalisation:** phone formats standardised in transforms; email lower-cased.\n\n**Reconciliation:** address by source priority (loyalty > e-commerce > CRM); email and phone by most recent; name by most frequent.\n\n**Testing:** a sandbox data set with families, typos and shared devices; measure consolidation rate and sample merges; business review.\n\n**Operations:** run frequency aligned with segment schedules; real-time resolution for logged-in web visitors.",
+  "keyPointsToHit": [
+    "Strong identifiers first",
+    "Compound rules for shared contact points",
+    "Normalisation",
+    "Reconciliation choices",
+    "Testing for false merges"
+  ],
+  "redFlagAnswers": [
+    "Email-only matching",
+    "No testing plan"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the cost of a false merge?",
+      "answer": "Wrong offers, privacy breaches (showing one person's orders to another) and bad agent answers; usually worse than a missed merge."
+    },
+    {
+      "followUp": "How do you handle anonymous web visitors?",
+      "answer": "Track them with device IDs; real-time identity resolution links them when they log in or identify themselves."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "identity-resolution"
+  ],
+  "implementation": "omnichannel-retailer-profiles",
+  "concept": "identity-resolution"
+}

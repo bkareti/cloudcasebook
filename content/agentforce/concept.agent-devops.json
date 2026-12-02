@@ -1,0 +1,35 @@
+{
+  "slug": "agent-devops",
+  "title": "DevOps for agents: metadata, versions, CLI and environments",
+  "summary": "Treating agents as code: Agent Script and related metadata in source control, agent versions and activation, sandboxes and data dependencies, Salesforce CLI agent commands for generation, deployment and tests, and release practices for agents.",
+  "theme": "Run it well",
+  "order": 15,
+  "simpleExplanation": "**Agents as code**\n- **Agent Script** and agent metadata live in **source control** with flows, Apex, prompt templates and permission sets [verify metadata types for the new builder].\n- Review changes like code: diffs of instructions and logic.\n\n**Versions and activation**\n- Agents have **versions**; activate a new version after tests pass; keep the previous one to roll back.\n\n**Environments**\n- Build in sandboxes; Data 360 dependencies (data graphs, retrievers, indexes) need their own promotion (**DevOps data kits**).\n- Test data must cover verification and edge cases.\n\n**CLI and pipelines**\n- **Salesforce CLI agent commands** to generate, deploy and **run agent tests** in CI [verify current command set].\n- Pipeline: lint and unit tests (Apex) → deploy to test org → agent test suite → approval → production → activate version.\n\n**Release practices**\n- Feature flags or limited audiences for big changes.\n- Observability watch after release.",
+  "analogy": "An agent release is like **updating an airline's procedures manual**: drafted, reviewed, tested in the simulator, rolled out to some crews first, with the previous edition kept on hand.",
+  "example": "A team keeps its service agent's Agent Script, flows and prompt templates in Git. A pull request changes the refund rules; the pipeline deploys to a test sandbox, runs 500 agent tests and Apex tests, and after approval deploys and activates a new agent version in production, with the old version ready for rollback.",
+  "diagramMermaid": "flowchart LR\n  GIT[Source control] --> CI[Pipeline]\n  CI --> TEST[Test org: deploy and agent tests]\n  TEST --> APP{Approve?}\n  APP -->|yes| PROD[Production deploy]\n  PROD --> ACTV[Activate new agent version]\n  ACTV -.->|rollback| PREV[Previous version]",
+  "keyPoints": [
+    "Agents are **metadata and code**: version them.",
+    "**Activate versions** after tests; keep **rollback**.",
+    "Promote **Data 360 dependencies** separately.",
+    "Use **CLI agent commands** for deploy and tests in CI.",
+    "Release gradually and **watch observability**."
+  ],
+  "limitsAndGotchas": "- Agent behaviour depends on data and models, not just metadata; tests must run in realistic environments.\n- Model changes by providers can alter behaviour; rerun suites after model updates.\n- Prompt templates and actions are dependencies; deploy them together.",
+  "interviewAngle": "Show a **pipeline with agent tests as a gate**, **versioned activation** and **rollback**.",
+  "tags": [
+    "agentforce",
+    "testing",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you roll back a bad agent change?",
+      "answer": "Reactivate the previous agent version and redeploy dependent metadata if needed; observability confirms recovery."
+    },
+    {
+      "followUp": "What else can change agent behaviour without a deployment?",
+      "answer": "Data changes, knowledge updates, index refreshes and model updates; monitor and retest."
+    }
+  ]
+}

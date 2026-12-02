@@ -1,0 +1,42 @@
+{
+  "slug": "sales-q23",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 23,
+  "question": "Board scenario: a global logistics company wants one Sales Cloud for multi-country tenders, credit-split deals across countries and AI-assisted pipeline management. Present your architecture.",
+  "summary": "A board-style answer: actors, landscape, data model, sharing, integration, AI policy, currency, LDV, governance, and risks with mitigations.",
+  "modelAnswer": "**Structure the presentation like the board expects:** requirements recap → actors and licences → system landscape → data model → sharing and security → integration → AI → data volumes → governance and DevOps → risks.\n\n**Key decisions to present**\n1. **Tenders:** a tender becomes an opportunity summarised by **service line**. Thousands of lanes stay in the **rate management system** and are summarised back (remote call-in). Don't load every lane as a line item.\n2. **Credit across countries:** origin and destination country teams both contribute. Use **revenue splits** for the owning country and **overlay splits** for supporting countries, with a split policy agreed with Finance.\n3. **Currency:** multi-currency with **dated exchange rates** where supported, rates loaded daily from treasury (batch). Explain what reports use [verify scope].\n4. **Sharing:** Private OWD for opportunities, **territories** for country and vertical coverage, and teams for global accounts.\n5. **Integrations:** credit check (request-reply), shipped volumes for account plans (batch), onboarding on closed-won (fire and forget), all through middleware with monitoring.\n6. **AI policy:** pipeline agents **suggest** close-date and next-step updates with source context. Autonomous updates only for low-risk fields after measured accuracy. No agent writes amount or splits.\n7. **LDV:** activities and tender history grow fast. Plan archiving, skinny reporting objects or analytics, and selective queries.\n8. **Governance:** global template plus country variation through record types and Path, and a design authority.\n\n**Risks and mitigations:** adoption (activity capture, less typing); data residency (check country requirements); forecast trust (inspection rituals and submissions).\n\nClose with **what you'd do in phase 1 vs later**.",
+  "keyPointsToHit": [
+    "Board structure: requirements → landscape → data → sharing → integration → AI → LDV → governance → risks",
+    "Tender summary vs lanes in the rate system",
+    "Revenue vs overlay splits across countries",
+    "Dated exchange rates and their scope",
+    "Per-field AI policy",
+    "Phasing and risks"
+  ],
+  "redFlagAnswers": [
+    "Diving into one area for 20 minutes",
+    "Loading every tender lane into Salesforce",
+    "No stated AI guardrails",
+    "No phasing or risks"
+  ],
+  "followUps": [
+    {
+      "followUp": "The board asks: why not one opportunity per lane?",
+      "answer": "Volumes (thousands of lanes per tender) would bloat storage and slow pipeline views. Lanes change during pricing rounds and are mastered in the rate system. The opportunity needs forecastable value by service line. Summaries give that, with a link to the detail."
+    },
+    {
+      "followUp": "What's your biggest risk, and how do you mitigate it?",
+      "answer": "Forecast trust across countries. Clear split rules, inspection rituals, submissions measured over time, and agents that keep data fresh with source context. Name an owner for each."
+    }
+  ],
+  "tags": [
+    "architecture",
+    "forecasting",
+    "agentforce",
+    "integration"
+  ],
+  "implementation": "logistics-enterprise-deals",
+  "concept": null
+}

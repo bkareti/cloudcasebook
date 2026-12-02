@@ -1,0 +1,36 @@
+{
+  "slug": "forecasting",
+  "title": "Forecasting: types, categories, quotas and adjustments",
+  "summary": "How Salesforce forecasting works: forecast types (object, measure, date, hierarchy), categories and roll-ups, periods, quotas, manager adjustments and submissions, and the design choices that make a forecast trustworthy.",
+  "theme": "Forecasting and insight",
+  "order": 7,
+  "simpleExplanation": "**Forecasting** (Collaborative Forecasts; shown as *Pipeline Forecasting* in recent releases [verify current name]) rolls up the pipeline into a number per person, per period, along a hierarchy.\n\nA **forecast type** combines four choices:\n\n| Choice | Options |\n|---|---|\n| **Object** | Opportunity, Opportunity Product (by product family), Opportunity Split, Line Item Schedule |\n| **Measure** | Revenue (amount or a custom currency field) or quantity |\n| **Date** | Close date, schedule date or a custom date |\n| **Hierarchy** | Role hierarchy or territory hierarchy |\n\nThen:\n\n- **Forecast categories** come from the opportunity's stage: *Pipeline, Best Case, Commit, Closed, Omitted*. **Cumulative roll-ups** (Best Case includes Commit and Closed) or **individual** roll-ups decide how they add up.\n- **Periods** are monthly or quarterly, following the org's fiscal year.\n- **Quotas** are loaded per user, period and forecast type (usually by data load or integration), and attainment is shown against them.\n- **Adjustments**: managers (and optionally owners) adjust a subordinate's number without changing the opportunities. The adjustment is the manager's judgement and stays visible.\n- **Forecast submissions** capture a point-in-time number, so you can compare what was called with what happened.",
+  "analogy": "A **weather forecast**.\n\n- Each opportunity is a weather station reading. The categories are confidence bands: *possible* (pipeline), *likely* (best case), *almost certain* (commit).\n- The regional forecaster adjusts the raw model output with local knowledge (manager adjustment), without changing the station readings.\n- The forecast is published each morning (submission) so accuracy can be measured later.",
+  "example": "**A software company forecasting new business and renewals.**\n\n| Forecast type | Object | Measure | Date | Hierarchy | Why |\n|---|---|---|---|---|---|\n| New business | Opportunity | Amount | Close date | Territory | AEs forecast their territories |\n| Product families | Opportunity Product | Revenue | Close date | Territory | Product leaders see mix |\n| Overlay specialists | Opportunity Split (overlay) | Split amount | Close date | Role | Specialists forecast influence |\n| Recognised revenue | Line Item Schedule | Revenue | Schedule date | Role | Finance sees when revenue lands |\n\nEvery Friday, managers **adjust** and **submit** the *New business* forecast. The VP compares this quarter's week-6 submissions with the final result to measure **forecast accuracy** by manager.",
+  "diagramMermaid": "flowchart LR\n  OPP[Opportunities<br/>stage gives category] --> FT[Forecast type<br/>object, measure, date, hierarchy]\n  FT --> REP[Rep forecast<br/>by period and category]\n  REP --> MGR[Manager forecast<br/>roll-up plus adjustment]\n  MGR --> VP[Executive forecast]\n  Q[Quotas<br/>loaded per user and period] --> REP\n  MGR --> SUB[Submission<br/>point-in-time snapshot]\n  SUB --> ACC[Accuracy analysis<br/>called vs actual]",
+  "keyPoints": [
+    "A forecast type = **object + measure + date + hierarchy**. Choose each deliberately.",
+    "**Forecast category** comes from the stage, so stage design drives forecast quality.",
+    "**Cumulative vs individual** roll-ups change what Best Case means. Agree it with leadership.",
+    "**Quotas** are data loaded per user, period and type. Plan the load process with Finance or Sales Ops.",
+    "**Adjustments** keep judgement separate from opportunity data. **Submissions** make accuracy measurable.",
+    "**Territory forecasts** follow the territory hierarchy; **split forecasts** need splits enabled.",
+    "Fiscal year choice (standard vs custom) shapes periods. Custom fiscal years are hard to undo."
+  ],
+  "limitsAndGotchas": "- There is a **limit on active forecast types** (historically four) [verify the current limit].\n- **Deactivating a forecast type deletes** its quotas and adjustments. Treat forecast-type changes as data migrations.\n- **Custom fiscal years**, once enabled, can't be disabled, and they affect forecasts, reports and quotas. Decide early.\n- Forecasts by **product family** or **schedule date** need clean product data and schedules; an opportunity with only an `Amount` won't appear in a product-family forecast.\n- **Forecast managers** must be set on roles (or territories). A missing forecast manager breaks the roll-up for that branch.\n- Changing **stage-to-category mapping** changes historical views. Do it at a period boundary and communicate it.",
+  "interviewAngle": "> \"I design forecasting from the executive question backwards: forecast what, by which hierarchy, for which periods. Then I define each forecast type explicitly (object, measure, date, hierarchy), make sure stages map cleanly to categories, decide cumulative or individual roll-ups with leadership, and set up quotas, adjustments and weekly submissions so accuracy is measured, not argued about.\"",
+  "tags": [
+    "forecasting",
+    "pipeline"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the difference between a manager adjustment and changing the opportunities?",
+      "answer": "An adjustment changes the **forecast number** for a subordinate or the manager's own roll-up without touching the opportunities. It records the manager's judgement ('I think this deal slips') and stays visible as an adjustment. Changing the opportunity changes the underlying data for everyone (reports, AI, splits). Good practice is to keep opportunities factual and put judgement in adjustments, then measure both against actuals."
+    },
+    {
+      "followUp": "When would you forecast on schedule date instead of close date?",
+      "answer": "When revenue is recognised or delivered over time (subscriptions, staged deliveries, instalment contracts) and Finance cares when revenue lands, not when the deal is signed. You forecast on **Line Item Schedules** by schedule date, usually alongside a close-date forecast for sales performance."
+    }
+  ]
+}

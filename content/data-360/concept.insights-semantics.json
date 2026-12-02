@@ -1,0 +1,34 @@
+{
+  "slug": "insights-semantics",
+  "title": "Calculated insights, streaming insights and semantic models",
+  "summary": "Calculated insights with SQL dimensions and measures, streaming insights over time windows, where insights are used, Tableau Semantics for governed metrics, and how to keep insights cheap and correct.",
+  "theme": "Unify and analyse",
+  "order": 7,
+  "simpleExplanation": "| Feature | What it does | Typical use |\n|---|---|---|\n| **Calculated insight (CI)** | SQL over DMOs producing **dimensions and measures**, refreshed on a schedule | Lifetime value, order count, churn risk inputs |\n| **Streaming insight** | Aggregates engagement over **time windows** as data arrives | \"3 failed logins in 10 minutes\", \"viewed product 5 times today\" |\n| **Semantic models (Tableau Semantics)** | Governed business metrics and definitions shared by analytics and AI | One definition of \"active customer\" everywhere |\n\n**Where insights go**\n- **Segments** (filter on measures).\n- **Data graphs** and **agent grounding**.\n- **Data actions** and **flows** (streaming insight thresholds).\n- **CRM** (related lists, enrichment) and **analytics**.\n\n**Tips**\n- Aggregate at the right grain (usually unified individual).\n- Use incremental logic where available; avoid scanning all history on every run.\n- Reuse CIs rather than duplicating SQL in many places.",
+  "analogy": "Calculated insights are the **monthly statement** summarising your account; streaming insights are the **fraud alert text** that fires when something unusual happens right now.",
+  "example": "A subscription business creates a CI for 12-month revenue and days since last login per unified individual. A streaming insight counts cancellation-page visits in the last hour; when it reaches two, a data action alerts the retention team and the service agent offers help.",
+  "diagramMermaid": "flowchart LR\n  DMO[DMOs and unified profiles] --> CI[Calculated insights]\n  ENG[Engagement stream] --> SI[Streaming insights]\n  CI --> SEG[Segments]\n  CI --> DG[Data graphs and agents]\n  SI --> DA[Data actions and flows]\n  SEM[Semantic models] --> AN[Analytics and AI]",
+  "keyPoints": [
+    "**CIs**: SQL dimensions and measures on a schedule.",
+    "**Streaming insights**: time-window aggregates in near real time.",
+    "**Semantic models** give one governed definition of metrics.",
+    "Insights feed **segments, graphs, actions, CRM and analytics**.",
+    "Design the **grain** and **refresh** with cost in mind."
+  ],
+  "limitsAndGotchas": "- CI SQL has constraints (supported functions, required dimensions) [verify].\n- Frequent refreshes of heavy CIs drive credits.\n- Streaming insights work on engagement data with event times; late-arriving events need consideration.\n- Keep metric definitions in one place to avoid conflicting numbers.",
+  "interviewAngle": "Distinguish **batch CIs** from **streaming insights**, give a use case for each, and mention **semantic consistency** and **cost**.",
+  "tags": [
+    "data-360",
+    "analytics"
+  ],
+  "followUps": [
+    {
+      "followUp": "A marketer wants lifetime value updated every 15 minutes. What do you say?",
+      "answer": "Ask what decision needs that freshness; daily or hourly is usually enough. If needed, compute incrementally or use streaming insights for recent activity and a daily CI for history."
+    },
+    {
+      "followUp": "Why define metrics in a semantic model?",
+      "answer": "So dashboards, segments and agents use the same definitions and changes happen once."
+    }
+  ]
+}

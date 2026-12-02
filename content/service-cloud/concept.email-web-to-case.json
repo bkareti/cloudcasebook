@@ -1,0 +1,35 @@
+{
+  "slug": "email-web-to-case",
+  "title": "Email-to-Case and Web-to-Case",
+  "summary": "Inbound channel plumbing: On-Demand Email-to-Case, routing addresses, threading, loop protection, the Web-to-Case daily cap, and when to use an API or a portal form instead.",
+  "theme": "Intake channels",
+  "order": 3,
+  "simpleExplanation": "**On-Demand Email-to-Case** turns emails into cases using Salesforce email services. Nothing is installed on premises.\n\n- Customers write to `support@brand.com`. The **corporate mail server forwards** each message to a **routing address**, a Salesforce-generated email-services address.\n- Each routing address sets defaults for the cases it creates, such as Origin, Priority, owner or queue, and record type.\n- The message is stored as an `EmailMessage`, and attachments are stored as Files.\n- **Threading** attaches replies to the existing case. *Lightning threading* combines **header-based** matching (`Message-ID`, `In-Reply-To`, `References`) with a secure **threading token**. It replaces the legacy *Ref ID* in the subject or body.\n\n**Web-to-Case** is a generated HTML form that posts straight into Salesforce. It's quick to set up, but it's capped: up to **5,000 cases per 24 hours**. Requests above the cap wait in a pending queue (shared with Web-to-Lead) and are processed when the limit allows. It also has no native file attachments. For anything serious, use an **Experience Cloud form** or an **API-backed form** instead.",
+  "analogy": "Email-to-Case is a **mailroom with a franking machine**. Every letter that arrives is opened, stamped with a case number and filed, and any reply that quotes the case number goes into the same file.\n\nWeb-to-Case is a **suggestion box with a daily cap**. It's easy for anyone to use, but it can't take parcels (attachments), and on a very busy day the overflow waits for tomorrow.",
+  "example": "**One support inbox per brand and language.**\n\n| Mailbox | Routing address defaults |\n|---|---|\n| support@brand-a.com | Brand A, English, queue *A-EN* |\n| soporte@brand-a.com | Brand A, Spanish, queue *A-ES* |\n| support@brand-b.com | Brand B, queue *B* |\n\n1. A customer emails `support@brand-a.com`. Exchange forwards it to the A-EN routing address, and a case is created with Origin *Email* and Brand *A*.\n2. The auto-response sends the acknowledgement, and the outbound email carries the threading headers and token.\n3. The customer replies from a phone that strips some headers. The **token** still matches the reply to the same case.\n4. A vendor's out-of-office reply would create a loop. The auto-response rule excludes auto-submitted messages and the company's own domains, and a Flow guard flags more than 5 cases from one sender within 10 minutes.",
+  "diagramMermaid": "sequenceDiagram\n  participant Cust as Customer\n  participant MX as Corporate mail server\n  participant SF as Salesforce email services\n  participant Case as Case and EmailMessage\n  Cust->>MX: Email to support@brand.com\n  MX->>SF: Forward to routing address\n  SF->>Case: Create case with routing defaults\n  Case-->>Cust: Auto-response with threading token\n  Cust->>MX: Reply\n  MX->>SF: Forward\n  SF->>Case: Match by headers or token, attach to same case",
+  "keyPoints": [
+    "On-Demand Email-to-Case is the standard approach: corporate mailbox → forwarding → routing address → case + `EmailMessage`.",
+    "Daily processing limit for all email services combined (Email-to-Case included): **user licences × 1,000, up to 1,000,000** messages. Over-limit mail is bounced, discarded or queued, depending on the failure-response settings.",
+    "Per-email size is capped at roughly 25 MB, including attachments [verify current figure].",
+    "**Lightning threading** (headers + token) is the secure replacement for Ref ID. Don't thread on the subject line.",
+    "Web-to-Case: **5,000 cases per 24 hours**; excess requests wait in a pending queue; no native attachments; add reCAPTCHA.",
+    "Route with routing-address defaults plus queues and Omni-Channel. Plan auto-response and loop controls from day one."
+  ],
+  "limitsAndGotchas": "- **Storage.** `EmailMessage` rows and attachments are often the largest storage consumers in a service org, so include them in the archive policy.\n- **Loops** between your auto-response and another system's auto-reply can create thousands of cases overnight. Exclude auto-submitted mail and your own domains, rate-limit by sender, and monitor case-creation spikes.\n- **Ref ID → Lightning threading** was a release update. Integrations that compose emails outside Salesforce and rely on Ref ID need the token approach (`EmailMessages.getFormattedThreadingToken`).\n- Routing addresses must be **verified**. Sandbox email-services addresses don't carry over to production.\n- Web-to-Case isn't an integration API: no attachments, a daily cap and spam exposure. Use an Experience Cloud form or the REST API for anything strategic.",
+  "interviewAngle": "> \"Email-to-Case is On-Demand: the corporate mailbox forwards to a routing address per brand or language, and each address sets the defaults that seed routing. Threading uses headers plus the Lightning token, not the subject line. I size the daily volume against the licence-based limit, put EmailMessages and files in the archive policy, and design loop protection before go-live. Web-to-Case is fine for a simple form, but its 5,000-a-day cap and lack of attachments push me to an Experience Cloud or API-backed form at scale.\"",
+  "tags": [
+    "email",
+    "intake"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop an auto-reply loop?",
+      "answer": "Use layers. **Prevent** it: auto-response criteria exclude `Auto-Submitted` mail, no-reply senders and your own domains. **Detect** it: a Flow or scheduled job counts new cases per sender in a short window and quarantines the sender or deactivates the routing address. **Contain** it: deactivate the routing address, then bulk-close or hard-delete the spam cases after review. Monitor for case-creation spikes."
+    },
+    {
+      "followUp": "Why not just use Web-to-Case for the customer portal?",
+      "answer": "It's capped at 5,000 cases per 24 hours, it can't take attachments, the customer isn't authenticated, and it's a spam target. An Experience Cloud form gives authenticated users, case deflection, attachments and sharing. For a custom front end, a REST API call through an integration user or an Experience Cloud API is the robust option."
+    }
+  ]
+}

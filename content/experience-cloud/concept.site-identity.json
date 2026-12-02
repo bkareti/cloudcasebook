@@ -1,0 +1,35 @@
+{
+  "slug": "site-identity",
+  "title": "Identity for sites: login, self-registration, SSO, social and passwordless",
+  "summary": "Login and registration pages, self-registration with account assignment, SSO for partners, social sign-on and registration handlers, passwordless and headless identity, MFA, and login-based licence consumption.",
+  "theme": "Access and security",
+  "order": 8,
+  "simpleExplanation": "**Login options per site**\n- **Username and password** with **MFA** where risk requires it.\n- **Passwordless** (one-time codes by email or SMS) to reduce friction for consumers [verify feature names].\n- **Social sign-on** (Google, Apple, Facebook…) through **Auth. Providers** and a **registration handler** that matches or creates the user.\n- **SSO** for partners or business customers through their own IdP (SAML or OIDC), one configuration per large partner.\n- **Headless identity APIs** for custom front ends and mobile apps.\n\n**Self-registration:** a registration page (or flow) creates the **contact, account or person account and user**, assigns the right **licence and profile**, and can verify the email first. Configure the **default account** (B2B) or person account creation (B2C) and duplicate checks.\n\n**Salesforce as identity provider:** the site can be the customer's login for other apps (OIDC or SAML).\n\n**Licence impact:** with **login-based** licences, every day a user logs in consumes a login. SSO into the site counts the same way.",
+  "analogy": "Site identity is the **front door with several keys**: a house key (password), a fingerprint (passwordless or biometrics), or a trusted neighbour's word (social and SSO). Registration is **cutting a new key**: you check who's asking before handing it over.",
+  "example": "A retail bank's customer site: existing customers **register** by entering their customer number and a one-time code sent to their phone on file; the registration flow matches the person account and creates the user. Logins are **passwordless** with MFA for payments. A mobile app uses the site as its **OIDC identity provider**.",
+  "diagramMermaid": "flowchart LR\n  V[Visitor] --> L{Login page}\n  L -->|password + MFA| S[Site session]\n  L -->|social provider| RH[Registration handler] --> S\n  L -->|partner IdP SSO| S\n  L -->|register| REG[Registration flow: verify, match or create] --> S\n  S --> APP[\"Other apps via OIDC (site as IdP)\"]",
+  "keyPoints": [
+    "Options: **password + MFA**, **passwordless**, **social**, **partner SSO**, **headless APIs**.",
+    "**Registration** must verify identity and match existing records.",
+    "**Registration handlers** for social sign-on; verified emails only.",
+    "Sites can be the **identity provider** for other customer apps.",
+    "**Login-based licences** count logins, including SSO logins."
+  ],
+  "limitsAndGotchas": "- Self-registration without verification creates duplicate and fraudulent accounts.\n- Social sign-on with unverified emails can enable account takeover.\n- Each partner IdP adds configuration and certificate rotation to manage.",
+  "interviewAngle": "Explain **registration matching** (how a self-registered user links to the right customer record) and **verification**. That's where most portal identity designs fail.",
+  "tags": [
+    "experience-cloud",
+    "identity",
+    "sso"
+  ],
+  "followUps": [
+    {
+      "followUp": "How does a self-registering customer get linked to their existing account?",
+      "answer": "Ask for an identifier plus a verification factor (customer number plus a code sent to the phone or email on file), match it in the registration flow or handler, then create the user on the existing contact or person account."
+    },
+    {
+      "followUp": "Do SSO logins consume login-based licences?",
+      "answer": "Yes: a login is consumed on each day the user accesses the site, regardless of how they authenticate."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "prompt-builder",
+  "title": "Prompt Builder and prompt templates",
+  "summary": "Prompt template types, grounding templates with merge fields, flows, Apex, data graphs and retrievers, choosing models, using templates in Lightning, Flow, Apex and agents, versioning and testing prompts.",
+  "theme": "Designing agents",
+  "order": 7,
+  "simpleExplanation": "**Prompt templates** are reusable, grounded prompts.\n\n| Template type | Typical use |\n|---|---|\n| **Sales email** | Drafting emails from record context |\n| **Field generation** | Filling a field (for example a case summary) |\n| **Record summary** | Summaries in Lightning |\n| **Flex** | Any inputs, any use (most flexible) |\n\n**Grounding inside templates**: merge fields, related lists, **Flow** or **Apex** for computed context, **data graphs**, **retrievers** for RAG.\n\n**Where templates run**: Lightning (field generation, summaries), **Flow** and **Apex** (Models API calls through the template), and as **agent actions**.\n\n**Good practice**\n- Clear role, task, constraints and output format.\n- Minimal, relevant grounding.\n- **Version** and **test** with representative records before activation.\n- Choose a **model** suited to the task (cost, quality, latency).\n- All calls go through the **Trust Layer**.",
+  "analogy": "A prompt template is a **mail-merge letter with a brain**: the letter structure is fixed, the details come from the record, and the writer adapts the wording to fit.",
+  "example": "A field generation template creates a case wrap-up summary from the case, its emails and the chat transcript, in five bullet points with next steps. An agent action uses the same template to summarise before handing over to a human.",
+  "diagramMermaid": "flowchart LR\n  T[Prompt template] --> G1[Merge fields]\n  T --> G2[Flow or Apex context]\n  T --> G3[Retriever chunks]\n  T --> M[Selected model via Trust Layer]\n  M --> OUT[Generated text]\n  OUT --> USE[Lightning, Flow, Apex, agent action]",
+  "keyPoints": [
+    "Types: **sales email, field generation, record summary, flex**.",
+    "Ground with **merge fields, Flow, Apex, data graphs, retrievers**.",
+    "Reuse templates across **Lightning, Flow, Apex and agents**.",
+    "**Version, test and choose models** deliberately.",
+    "Calls pass through the **Trust Layer**."
+  ],
+  "limitsAndGotchas": "- Prompt calls consume credits; avoid generating on every record save when not needed.\n- Grounding that pulls too many related records bloats prompts.\n- Output format drift: ask for structured output and validate it.",
+  "interviewAngle": "Explain **template types**, a **grounding choice**, and **how you test and version prompts**.",
+  "tags": [
+    "agentforce",
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "When use a prompt template action rather than letting the agent write freely?",
+      "answer": "When output must follow a fixed structure, use specific grounding, or be reused outside the agent."
+    },
+    {
+      "followUp": "How do you test a prompt template?",
+      "answer": "Run it against a set of representative records, review outputs against criteria, and compare versions before activation."
+    }
+  ]
+}

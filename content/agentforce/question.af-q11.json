@@ -1,0 +1,37 @@
+{
+  "slug": "af-q11",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "How do you test an agent before go-live?",
+  "summary": "Turn-level and conversation-level tests, adversarial tests, custom evaluations, thresholds, regression in CI.",
+  "modelAnswer": "- **Turn-level tests**: utterances → expected subagent, actions, response qualities.\n- **Conversation-level tests** with **personas** (impatient, confused, malicious).\n- **Adversarial and safety** tests: injection, cross-customer data, harmful requests.\n- **Custom evaluations** for your success criteria; LLM-as-judge calibrated with humans.\n- **Thresholds**: for example selection accuracy, answer quality, zero critical failures.\n- **Regression** on every change via CLI in the pipeline.\n- Sources: **real transcripts**, FAQs, edge cases.",
+  "keyPointsToHit": [
+    "Turn and conversation tests",
+    "Adversarial tests",
+    "Custom evaluations",
+    "Thresholds",
+    "Regression in CI"
+  ],
+  "redFlagAnswers": [
+    "Testing a few happy paths manually",
+    "Exact-string expectations"
+  ],
+  "followUps": [
+    {
+      "followUp": "How many tests?",
+      "answer": "Enough to cover each subagent, action and risk; hundreds for a customer-facing agent is common."
+    },
+    {
+      "followUp": "Do tests cost credits?",
+      "answer": "Yes; size suites sensibly and run the full suite on releases."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "ai-testing"
+  ],
+  "implementation": null,
+  "concept": "agent-testing"
+}

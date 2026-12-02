@@ -1,0 +1,224 @@
+{
+  "slug": "commercial-banking-coverage",
+  "title": "Commercial banking relationship management",
+  "summary": "Relationship managers and product specialists cover business clients as account teams. Product opportunities carry overlay credit, deals can't progress past a KYC gate, private-side deals sit behind an information barrier, and credit applications flow to the loan origination system.",
+  "industry": "Banking",
+  "scale": "Illustrative design parameters: a bank's commercial division with about 1,200 relationship managers and product specialists (cash management, trade finance, lending, FX), tens of thousands of business clients in legal-entity hierarchies, operating in several countries.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Relationship managers (RMs) own the client relationship, but revenue comes from **product specialists** in separate teams. Each product team runs its own pipeline spreadsheet, so RMs don't know what's being pitched to their clients, and specialists don't see the RM's account plan.\n\nDeals stall late because **KYC refreshes** are discovered only when the credit team asks. Corporate finance deals (acquisitions, refinancing) are **inside information**: today they're kept in a separate spreadsheet by a small team, with no audit of who saw what.\n\nLeadership wants one pipeline across products, proper credit for specialists, and an auditable information barrier.",
+  "businessContext": "- **Motion:** relationship-led coverage of business clients; product specialists join for specific needs.\n- **Drivers:** cross-sell, pipeline visibility across products, cycle time to credit decision, and regulatory confidence in information barriers.\n- **Constraints:**\n  - Core banking, KYC and loan origination are separate systems of record.\n  - **Information barriers**: private-side deal information must not reach public-side staff (for example markets and sales trading).\n  - Data residency, and communications retention handled by a separate compliance archive.\n- **Stakeholders:** Head of Commercial Banking (sponsor), product heads, Credit Risk, KYC Operations, Compliance, Information Security.",
+  "solution": "**Sales Cloud is the system of record for coverage, account plans, opportunities and pipeline. Core banking, KYC and loan origination stay the systems of record for products, due diligence and credit.**\n\n- **Client model:** business accounts in **legal-entity hierarchies** (group → holding → operating entities) with the group's ultimate parent as the planning level.\n- **Coverage:** **account teams** with coverage roles (lead RM, deputy RM, cash management specialist, trade specialist, credit analyst). Default account teams per RM keep coverage consistent.\n- **Product opportunities:** one opportunity per product need, owned by the RM or the specialist depending on the product. **Overlay splits** credit specialists; **revenue splits** follow the product team's booking rules.\n- **KYC gate:** a validation rule blocks moving an opportunity to *Credit submission* unless the client's KYC status (synced from the KYC system) is current. The RM sees KYC expiry dates on the account.\n- **Credit applications:** at *Credit submission*, a Platform Event creates the application in the loan origination system; the decision status comes back by callback.\n- **Information barrier:** private-side deals use a *Private side* opportunity record type, owned by users in a **separate role branch** with no sharing rules into it, code names instead of client names in the subject, **Shield** encryption on deal fields, and **Event Monitoring** on access. Wall-crossing (bringing a public-side person over the wall) is an approved, logged process that adds them to the opportunity team.\n- **Product holdings** (accounts, facilities, balances) are shown from core banking through external objects.\n- **Pipeline** forecast by product line, plus Pipeline Inspection in weekly coverage meetings.",
+  "landscapeDiagramMermaid": "flowchart LR\n  subgraph SF[Salesforce Sales Cloud and Shield]\n    ACC[Client hierarchy<br/>account teams]\n    OPP[Product opportunities<br/>splits, KYC gate]\n    PRIV[Private-side deals<br/>separate role branch]\n    INS[Pipeline Inspection<br/>and forecasts]\n  end\n  subgraph GW[Bank API gateway]\n    API[System APIs]\n  end\n  MDM[(Client and legal<br/>entity master)]\n  KYC[(KYC system)]\n  LOS[(Loan origination)]\n  CORE[(Core banking<br/>product holdings)]\n  ARCH[(Compliance archive)]\n  MDM -->|nightly| API --> ACC\n  KYC -->|status sync| API\n  API -->|status| ACC\n  OPP -->|credit application event| API --> LOS\n  LOS -->|decision callback| API\n  CORE -. OData .-> ACC\n  OPP -.-> INS\n  PRIV -. monitored access .-> ARCH\n  ACC -. activity export .-> ARCH",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ ACCOUNT : \"parent entity of\"\n  ACCOUNT ||--o{ ACCOUNT_TEAM_MEMBER : \"covered by\"\n  ACCOUNT ||--o{ OPPORTUNITY : \"has needs\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_SPLIT : \"credits\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_TEAM_MEMBER : \"worked by\"\n  OPPORTUNITY ||--o| CREDIT_APPLICATION : \"submits\"\n  ACCOUNT ||..o{ PRODUCT_HOLDING_X : \"holds via Salesforce Connect\"\n  ACCOUNT {\n    string Legal_Entity_Id\n    string KYC_Status\n    date KYC_Expiry\n    string Segment\n  }\n  OPPORTUNITY {\n    string RecordType\n    string Product_Line\n    string Code_Name\n    string StageName\n  }\n  CREDIT_APPLICATION {\n    string LOS_Application_Id\n    string Decision_Status\n    date Decision_Date\n  }\n  PRODUCT_HOLDING_X {\n    string ExternalId\n    string Product\n    decimal Balance\n  }",
+  "securityAndSharing": "- **OWD:** Account Private (clients are confidential across segments), Opportunity Private, custom objects Private.\n- **Role hierarchy:** segment → region → team for public-side coverage; a **separate private-side branch** reporting to a neutral top role with no sharing rules crossing it.\n- **Account teams** give specialists access to the client and, at controlled levels, its public-side opportunities.\n- **Private-side opportunities:** visible only to the owner, the private-side branch and explicitly wall-crossed team members. Restriction rules aren't available on Opportunity [verify], so the barrier is built by *not granting* access: no sharing rules, no account-team grants on that record type, and child-implicit access reviewed (private-side opportunities are owned so that client account owners don't inherit visibility).\n- **Shield:** Platform Encryption on deal descriptions and values for private-side records; **Event Monitoring** with alerts on access by users outside the deal team; **Field Audit Trail** on key deal fields.\n- SSO with MFA, IP restrictions for privileged users, data residency through the org's region.",
+  "ldvAndPerformance": "- **Hierarchies:** tens of thousands of legal entities, some groups with hundreds of entities. Group-level roll-ups (pipeline, products held) are computed by a nightly batch rather than real-time triggers.\n- **Sharing:** many account teams; ownership is spread across RMs, and system users own no client records.\n- **Product holdings** stay in core banking (external objects), avoiding large copied tables.\n- **Activities:** meeting notes and calls captured as standard activities with exclusion rules; old activities archived per retention policy.",
+  "governanceAndDevOps": "- **Compliance sign-off** on any change to the private-side record type, role branch, sharing or monitoring policies.\n- **Quarterly access recertification** of private-side access and wall-crossings, with evidence for audit.\n- **Integration contracts** with KYC and loan origination teams are versioned; end-to-end tests run in a sandbox connected to their test environments.\n- Source-controlled metadata, automated tests for the KYC gate and private-side sharing (tests that assert a public-side user *cannot* see private-side records).",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| Products per client group, and cross-sell pipeline | The business case |\n| Time from opportunity to credit decision | Cycle time |\n| Deals stalled by KYC at credit submission | Should approach zero with the gate |\n| % of specialist pipeline in Salesforce vs spreadsheets | Adoption |\n| Information-barrier exceptions and access alerts | Control effectiveness |",
+  "lessonsLearned": "- **Write tests for what users must not see.** Negative sharing tests caught a child-implicit access leak during build.\n- **KYC status needs an owner** for freshness; a stale nightly sync is worse than no gate.\n- Specialists adopt when **credit is visible**: overlay splits mattered more than any dashboard.\n- Agree the **wall-crossing process** with Compliance before designing screens.",
+  "tags": [
+    "regulated",
+    "sharing",
+    "security",
+    "integration",
+    "opportunities"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Legal_Entity_Id__c (External ID)",
+        "KYC_Status__c",
+        "KYC_Expiry__c",
+        "Segment__c",
+        "ParentId"
+      ],
+      "relationships": "Self-hierarchy; account teams; opportunities",
+      "purpose": "Client legal entities in group hierarchies, with KYC status from the KYC system."
+    },
+    {
+      "objectName": "AccountTeamMember",
+      "kind": "STANDARD",
+      "keyFields": [
+        "TeamMemberRole (Lead RM, Deputy RM, Cash, Trade, Credit)",
+        "AccountAccessLevel",
+        "OpportunityAccessLevel"
+      ],
+      "relationships": "Account, User",
+      "purpose": "Coverage model and access for RMs and specialists."
+    },
+    {
+      "objectName": "Opportunity",
+      "kind": "STANDARD",
+      "keyFields": [
+        "RecordTypeId (Public, Private side)",
+        "Product_Line__c",
+        "Code_Name__c",
+        "StageName"
+      ],
+      "relationships": "Account; splits; team members; credit application",
+      "purpose": "One product need per opportunity; private-side deals behind the barrier."
+    },
+    {
+      "objectName": "OpportunitySplit",
+      "kind": "STANDARD",
+      "keyFields": [
+        "SplitTypeId (Revenue, Overlay)",
+        "SplitPercentage",
+        "SplitOwnerId"
+      ],
+      "relationships": "Opportunity, User",
+      "purpose": "Revenue credit for the booking team and overlay credit for specialists."
+    },
+    {
+      "objectName": "Credit_Application__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "LOS_Application_Id__c",
+        "Decision_Status__c",
+        "Decision_Date__c"
+      ],
+      "relationships": "Lookup to Opportunity",
+      "purpose": "Status mirror of the application in the loan origination system."
+    },
+    {
+      "objectName": "Product_Holding__x",
+      "kind": "EXTERNAL_OBJECT",
+      "keyFields": [
+        "ExternalId",
+        "Product__c",
+        "Balance__c",
+        "Limit__c"
+      ],
+      "relationships": "Indirect lookup to Account via Legal_Entity_Id__c",
+      "purpose": "Products held, read live from core banking."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Client and legal-entity master",
+      "sourceSystem": "Client MDM",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Legal-entity data is mastered elsewhere and changes slowly. **Batch Data Synchronization** with reconciliation fits; hierarchy loads need ordered batches.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Gateway system API → Bulk API 2.0 upsert on Legal_Entity_Id__c, including parent relationships",
+      "middleware": "Bank API gateway / integration layer",
+      "frequencyVolume": "Nightly delta; full monthly reconciliation",
+      "errorHandlingRetry": "Parent-before-child load order; rejected rows to a data steward queue; reconciliation report.",
+      "securityAuth": "OAuth 2.0 JWT bearer integration user; mTLS to the gateway"
+    },
+    {
+      "name": "KYC status",
+      "sourceSystem": "KYC system",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "The gate needs a **reliable daily status for all clients** (batch) and a **fresh answer at the moment of submission** (request and reply on demand). The nightly batch is the primary pattern.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Nightly status feed plus an on-demand refresh button (Apex → Named Credential → gateway)",
+      "middleware": "Bank API gateway",
+      "frequencyVolume": "Nightly for all clients; on demand before credit submission",
+      "errorHandlingRetry": "If the on-demand call fails, the gate uses the nightly value and shows its age; stale values older than 48 hours block the gate.",
+      "securityAuth": "Integration user writes only KYC fields; RMs can trigger refresh but not edit status"
+    },
+    {
+      "name": "Credit application submission",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Loan origination system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Credit assessment is a long, separate process. **Fire and Forget** with status callbacks keeps Salesforce as the pipeline view without coupling to the LOS workflow.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform Event at Credit submission → gateway subscriber → LOS API; decision status via REST callback",
+      "middleware": "Bank API gateway",
+      "frequencyVolume": "Hundreds a week",
+      "errorHandlingRetry": "Idempotency key per opportunity; failed submissions alert the RM and credit operations; daily reconciliation.",
+      "securityAuth": "Event published only after the KYC gate passes; callback user limited to Credit_Application__c"
+    },
+    {
+      "name": "Product holdings",
+      "sourceSystem": "Core banking",
+      "targetSystem": "Salesforce (UI)",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Holdings and balances change constantly and are sensitive. **Data Virtualization** shows current values without copying them.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Salesforce Connect OData 4.0 → Product_Holding__x",
+      "middleware": "OData façade in the gateway",
+      "frequencyVolume": "On demand on the client page",
+      "errorHandlingRetry": "Read-only; errors shown inline.",
+      "securityAuth": "Per-user principal where supported, otherwise named principal plus object permissions"
+    },
+    {
+      "name": "Communications archive export",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Compliance archive",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Compliance needs a **complete, immutable record** in its own archive. A nightly **batch** extract is the standard approach.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Nightly extract of activities, notes and private-side access logs (Event Monitoring) via Bulk API and event log files",
+      "middleware": "Integration layer",
+      "frequencyVolume": "Nightly",
+      "errorHandlingRetry": "Control totals; failed exports block nothing operationally but alert Compliance.",
+      "securityAuth": "Read-only integration user; encrypted transfer"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Sales Cloud or Financial Services Cloud",
+      "context": "The bank already runs Sales Cloud for another division. Financial Services Cloud adds banking data models and features, including compliant data sharing for barriers [verify current capabilities].",
+      "decision": "Which product should the commercial division use?",
+      "optionsConsidered": [
+        "Financial Services Cloud",
+        "Sales Cloud with a banking extension of the data model",
+        "A separate org for the private side"
+      ],
+      "chosenOption": "Sales Cloud with a banking extension of the data model",
+      "rationale": "The scope is coverage, pipeline and specialist credit for business clients, which standard Sales Cloud handles well. Reusing the existing org and licences was faster and cheaper. The barrier is achievable in-org with the controls described, validated with Compliance.",
+      "tradeoffs": "- Banking-specific features (financial accounts, relationship groups, compliant data sharing) are built or done without.\n- FSC should be re-evaluated if retail or wealth divisions join the org.\n- A separate private-side org would give the strongest barrier but duplicate client data and break the single pipeline."
+    },
+    {
+      "title": "Information barrier design",
+      "context": "Private-side deal information must not reach public-side staff. Restriction rules don't support Opportunity [verify]. Compliance needs evidence of who accessed what.",
+      "decision": "How is the barrier enforced?",
+      "optionsConsidered": [
+        "Restriction rules on Opportunity",
+        "Separate role branch, no sharing into it, code names, Shield encryption and access monitoring",
+        "Separate org for private-side deals"
+      ],
+      "chosenOption": "Separate role branch, no sharing into it, code names, Shield encryption and access monitoring",
+      "rationale": "Access is never granted rather than hidden, which is robust. Code names reduce leakage through titles. Encryption and Event Monitoring provide evidence. Wall-crossing is a logged process that adds people to the opportunity team.",
+      "tradeoffs": "- Every sharing change needs a barrier review; negative tests are mandatory.\n- Admins with Modify All Data can still see records, so privileged access is restricted and monitored.\n- A separate org is stronger but much more costly to run."
+    },
+    {
+      "title": "Coverage model",
+      "context": "Coverage is relationship-based (named RMs per client group), not geographic. Specialists cover many RMs' clients.",
+      "decision": "How is coverage modelled?",
+      "optionsConsidered": [
+        "Sales Territories",
+        "Account teams with coverage roles and default teams",
+        "Ownership only, with sharing rules for specialists"
+      ],
+      "chosenOption": "Account teams with coverage roles and default teams",
+      "rationale": "Named coverage maps naturally to account teams. Roles drive access levels and reporting (who covers what), and default teams keep RM–specialist pairings consistent.",
+      "tradeoffs": "- Account team maintenance at scale needs tooling (bulk updates when RMs move).\n- No separate territory forecast hierarchy; forecasting uses the role hierarchy and product lines.\n- If coverage becomes rule-based (by segment and region), territories should be revisited."
+    },
+    {
+      "title": "KYC gate behaviour",
+      "context": "Deals reaching credit with expired KYC cause weeks of delay and client frustration.",
+      "decision": "Should expired KYC block, warn or be ignored?",
+      "optionsConsidered": [
+        "Warn only",
+        "Block progression to Credit submission until KYC is current",
+        "Block opportunity creation for clients with expired KYC"
+      ],
+      "chosenOption": "Block progression to Credit submission until KYC is current",
+      "rationale": "Blocking at the credit stage targets the actual delay without stopping early conversations. RMs see expiry dates early and start refreshes in time.",
+      "tradeoffs": "- Depends on fresh KYC data; stale data blocks wrongly, so the gate checks data age.\n- Needs an exception path (Compliance-approved) for urgent cases."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Swap in your own numbers and regulator.\n\n\"I designed the coverage and pipeline platform for a bank's commercial division. RMs owned clients, but product specialists ran separate spreadsheets, deals stalled on expired KYC, and private-side deals lived in an unaudited spreadsheet.\n\n**The design** used Sales Cloud with legal-entity hierarchies, **account teams** for coverage, one opportunity per product need with **overlay splits** for specialists, and core banking, KYC and loan origination kept as systems of record.\n\n**Three decisions mattered.** First, a **KYC gate** that blocks credit submission unless KYC is current, checking how fresh the data is. Second, an **information barrier** built by never granting access: a separate role branch, code names, Shield encryption and Event Monitoring, with a logged wall-crossing process. Third, we chose **Sales Cloud over FSC** for this scope, documenting when FSC should be revisited.\n\n**The outcome** was one cross-product pipeline and a barrier Compliance could evidence. If I did it again, I'd write the negative sharing tests on day one.\"",
+    "starStory": "#### Situation\nDuring build, a test showed a public-side client owner could see a private-side opportunity on their client.\n\n#### Task\nClose the leak before UAT and prove to Compliance that the barrier held.\n\n#### Action\n- Traced it to **child-implicit sharing**: the client's account owner inherited access to opportunities on their account.\n- Changed ownership of private-side opportunities so client account owners never inherit them, and reviewed role settings for opportunity access.\n- Wrote **negative Apex tests** asserting that public-side users of every role can't query private-side opportunities, run on every deployment.\n- Added an Event Monitoring alert on any private-side record access by users outside the opportunity team.\n\n#### Result\nThe tests passed, Compliance accepted the evidence pack, and negative sharing tests became a release gate for the whole org.",
+    "whatIdDoDifferently": "- Start with **negative sharing tests** before building positive access.\n- Agree the **wall-crossing** process and evidence requirements with Compliance in discovery.\n- Put an owner on **KYC data freshness** before launching the gate.\n- Plan bulk tools for coverage changes (RM moves) from the start."
+  }
+}

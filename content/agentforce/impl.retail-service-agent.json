@@ -1,0 +1,167 @@
+{
+  "slug": "retail-service-agent",
+  "title": "Customer service agent for an online retailer across web, app and voice",
+  "summary": "A retailer deploys one service agent to web chat, the mobile app and phone for order status, delivery changes and returns, with verification, Data 360 context, carrier integrations, human hand-off, automated tests and cost optimisation.",
+  "industry": "Retail",
+  "scale": "Illustrative design parameters: 400,000 service contacts a month, 60% about orders and returns, 300 human service reps.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Most contacts were simple order questions, but customers waited in queues; reps spent time on lookups across three systems; after-hours coverage was poor.",
+  "businessContext": "An online retailer with Service Cloud, Data 360 unified profiles, an order management system, two delivery carriers, a returns provider and a contact centre.",
+  "solution": "- **One agent** with subagents: order status and delivery, returns and refunds, product questions, out of scope.\n- **Hybrid reasoning**: Agent Script enforces verification before order actions and policy checks before refunds.\n- **Actions**: verify customer (one-time code), get orders (data graph), change delivery (carrier API), create return (returns provider API), refund under threshold (Flow).\n- **Grounding**: real-time data graph for orders and loyalty; retriever over policy articles with citations.\n- **Channels**: web and app messaging (session identity in app), voice with shorter responses.\n- **Hand-off** to Omni-Channel queues with a summary.\n- **Testing and observability** gates, plus **consumption** tuning.",
+  "landscapeDiagramMermaid": "flowchart LR\n  WEB[Web chat] --> AG[Service agent]\n  APP[App chat] --> AG\n  PH[Phone] --> AG\n  AG --> DG[Data 360 order graph]\n  AG --> KB[Policy retriever]\n  AG -->|API| CAR[Carriers]\n  AG -->|API| RET[Returns provider]\n  AG -->|Flow| REF[Refund flow]\n  AG -->|hand-off| OMNI[Omni-Channel queues]",
+  "dataModelDiagramMermaid": "erDiagram\n  MESSAGING_SESSION ||--o| CASE : \"escalates to\"\n  CONTACT ||--o{ MESSAGING_SESSION : has\n  CONTACT ||--o{ ORDER_SUMMARY : places\n  ORDER_SUMMARY ||--o{ RETURN_ORDER : \"returned via\"\n  CASE ||--o{ AGENT_SUMMARY : includes",
+  "securityAndSharing": "- Agent user can read order and return objects and call specific flows; no broad record access.\n- Web chat requires a one-time code before any order data; the app uses session identity.\n- Actions take order numbers only within the verified customer's orders.\n- Policy retriever limited to customer-facing articles.",
+  "ldvAndPerformance": "- Data graph precomputes the last 10 orders to keep latency low, especially for voice.\n- Combined \"order and tracking\" action reduces calls per conversation.\n- Peak sale periods load tested with simulated conversations.",
+  "governanceAndDevOps": "Agent Script, flows and prompt templates in Git; 700-test suite runs on every deployment; versioned activation with rollback; weekly review of observability metrics and Optimizer findings.",
+  "outcomesMetrics": "Measured: verified resolution rate, escalation reasons, repeat contacts within 7 days, satisfaction, average handle time for escalated contacts, and credits per resolved conversation.",
+  "lessonsLearned": "Measuring verified resolution instead of deflection changed priorities. Voice needed separate response styles and faster actions.",
+  "tags": [
+    "agentforce",
+    "agent-design",
+    "data-360",
+    "voice"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "MessagingSession",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Channel",
+        "Status",
+        "Escalated"
+      ],
+      "relationships": "Related to contact and case.",
+      "purpose": "Each chat or voice session."
+    },
+    {
+      "objectName": "OrderSummary",
+      "kind": "STANDARD",
+      "keyFields": [
+        "OrderNumber",
+        "Status",
+        "DeliveryDate"
+      ],
+      "relationships": "Related to account and contact.",
+      "purpose": "Orders surfaced to the agent [verify object depends on order management product]."
+    },
+    {
+      "objectName": "ReturnOrder",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Reason",
+        "RefundAmount"
+      ],
+      "relationships": "Related to order.",
+      "purpose": "Returns created by the agent."
+    },
+    {
+      "objectName": "Case",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Origin",
+        "Agent_Summary__c"
+      ],
+      "relationships": "Created on hand-off.",
+      "purpose": "Escalated work with summary."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Delivery change",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Carrier APIs",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Customers need instant confirmation of the new date.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST via Apex action",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Timeouts return a friendly message and offer hand-off.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Return creation",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Returns provider",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Return label must be issued in the conversation.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST via Flow HTTP callout",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Retries with idempotency key; failure creates a case.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Order context",
+      "sourceSystem": "Data 360",
+      "targetSystem": "Agent",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Fast access to orders and loyalty for verified customers.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Real-time data graph lookup",
+      "middleware": null,
+      "frequencyVolume": "Per conversation.",
+      "errorHandlingRetry": "Fallback to order management API.",
+      "securityAuth": "Runs as the agent user with least-privilege permission sets."
+    },
+    {
+      "name": "Order updates",
+      "sourceSystem": "Order management system",
+      "targetSystem": "Salesforce and Data 360",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Order status changes must be current for the agent.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Platform events and streaming ingestion",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Continuous.",
+      "errorHandlingRetry": "Replay and reconciliation.",
+      "securityAuth": "Integration user via External Client App."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "One agent or several",
+      "context": "Order, returns and product questions overlap in conversations.",
+      "decision": "One agent with four subagents.",
+      "optionsConsidered": [
+        "Separate agents per domain",
+        "One agent with subagents"
+      ],
+      "chosenOption": "One agent with subagents",
+      "rationale": "Seamless conversations and simpler routing.",
+      "tradeoffs": "Larger agent to test; subagent overlap must be managed."
+    },
+    {
+      "title": "Verification approach",
+      "context": "Web chat users are anonymous.",
+      "decision": "Deterministic one-time code verification in Agent Script before order actions.",
+      "optionsConsidered": [
+        "Instruction-based verification",
+        "Scripted verification"
+      ],
+      "chosenOption": "Scripted verification",
+      "rationale": "Enforced every time; resistant to manipulation.",
+      "tradeoffs": "Adds a step for web users."
+    },
+    {
+      "title": "Order data access",
+      "context": "Agents needed fast order context.",
+      "decision": "Real-time data graph with fallback to the order API.",
+      "optionsConsidered": [
+        "Query order system each time",
+        "Data graph with fallback"
+      ],
+      "chosenOption": "Data graph with fallback",
+      "rationale": "Lower latency and fewer actions.",
+      "tradeoffs": "Data 360 consumption and graph maintenance."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A retailer launched one service agent across web, app and voice for orders, delivery changes and returns. Agent Script enforces verification and policy checks; actions call carriers and the returns provider; a real-time data graph supplies order context; hand-offs go to Omni-Channel with summaries; a 700-test suite gates every release.",
+    "starStory": "Situation: escalations spiked during a sale. Task: find why. Action: observability traces showed order numbers with spaces failing lookups; we normalised inputs in the action, added tests and redeployed. Result: escalations returned to normal within a day.",
+    "whatIdDoDifferently": "Define verified resolution as the main KPI from day one, and design voice responses separately from chat."
+  }
+}

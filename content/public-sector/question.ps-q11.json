@@ -1,0 +1,36 @@
+{
+  "slug": "ps-q11",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "Grantmaking or the Grants Management package?",
+  "summary": "Grantmaking is the platform-native model shared with Nonprofit Cloud; Grants Management is an older managed package on the Outbound Funds Module.",
+  "modelAnswer": "- **Grantmaking:** integrated objects (`FundingOpportunity`, `FundingAward`, `FundingAwardRequirement`, `FundingDisbursement`, `Budget`, application reviews) in Public Sector Solutions and Nonprofit Cloud, with ongoing investment; Spring '26 added an Application Form-based variant.\n- **Grants Management:** a managed package built on the Outbound Funds Module data model.\n\n**For new builds,** use Grantmaking unless there's a specific reason [verify current guidance]. For existing package customers, plan migration carefully (data mapping, automations, portals).",
+  "keyPointsToHit": [
+    "Platform-native vs package",
+    "Key Grantmaking objects",
+    "Application model variants",
+    "Migration considerations"
+  ],
+  "redFlagAnswers": [
+    "Mixing the two models",
+    "Assuming community examples for the package apply"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which application model would you choose for a new grants build?",
+      "answer": "Check which features support each; prefer the newer Application Form model if your required features support it, otherwise Individual Application [verify]."
+    },
+    {
+      "followUp": "What drives migration effort from the package?",
+      "answer": "Custom objects and fields, automations, portal pages, reports and integrations built on package objects."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "grants"
+  ],
+  "implementation": null,
+  "concept": "grantmaking"
+}

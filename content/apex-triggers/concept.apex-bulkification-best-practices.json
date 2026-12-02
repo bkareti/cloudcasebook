@@ -1,0 +1,36 @@
+{
+  "slug": "apex-bulkification-best-practices",
+  "title": "Apex best practices: bulkification, security, errors and configuration",
+  "summary": "The habits that make Apex survive production: set-based logic, user-mode data access, no hardcoded IDs, deliberate error handling, and configuration in custom metadata.",
+  "theme": "Design and best practices",
+  "order": 2,
+  "simpleExplanation": "**1. Bulkify everything.** Collect IDs into sets, query once, put results in maps, and do one DML per object type. Never query or DML inside a loop.\n\n**2. Respect the user's access.** Apex runs in system mode by default, so be explicit:\n- Classes declare `with sharing` (or `inherited sharing` for utilities). Use `without sharing` only for a documented reason.\n- Queries use `WITH USER_MODE`, and DML uses `insert as user` / `Database.insert(records, AccessLevel.USER_MODE)`, which enforce object and field permissions as well as sharing.\n- Dynamic SOQL uses **bind variables**, never string concatenation of user input.\n\n**3. Handle errors deliberately.** Catch only what you can handle. Use `Database.insert(records, false)` for partial success and report the failures. Rethrow or log the rest. Don't swallow exceptions with an empty catch.\n\n**4. No hardcoded IDs or values.** Look up record types by developer name, queues by name, and keep thresholds, endpoints and feature switches in **custom metadata types** (deployable, cached) or custom settings.\n\n**5. One responsibility per class.** Triggers delegate to handlers, handlers to services. Code is testable without the UI.\n\n**6. Write tests that assert behaviour**, with bulk data and different users. The 75% coverage rule is a floor, not a goal.",
+  "analogy": "Bulkification is the difference between a **waiter who takes one order, walks to the kitchen, comes back and takes the next order**, and one who takes the whole table's order and makes one trip. Both work for a table of one. Only the second survives a table of 200.",
+  "example": "A service that closes cases for a set of accounts, bulk-safe and in user mode:\n\n```apex\npublic with sharing class CaseClosureService {\n\n    public class ClosureResult {\n        public Integer closed = 0;\n        public List<String> errors = new List<String>();\n    }\n\n    public static ClosureResult closeOpenCases(Set<Id> accountIds, String resolution) {\n        ClosureResult result = new ClosureResult();\n        if (accountIds == null || accountIds.isEmpty()) {\n            return result;\n        }\n\n        List<Case> toClose = new List<Case>();\n        for (Case c : [\n            SELECT Id FROM Case\n            WHERE AccountId IN :accountIds AND IsClosed = false\n            WITH USER_MODE\n        ]) {\n            toClose.add(new Case(Id = c.Id, Status = 'Closed', Resolution__c = resolution));\n        }\n\n        // Partial success: one bad record doesn't block the others.\n        List<Database.SaveResult> saves = Database.update(toClose, false, AccessLevel.USER_MODE);\n        for (Integer i = 0; i < saves.size(); i++) {\n            if (saves[i].isSuccess()) {\n                result.closed++;\n            } else {\n                for (Database.Error e : saves[i].getErrors()) {\n                    result.errors.add(toClose[i].Id + ': ' + e.getMessage());\n                }\n            }\n        }\n        return result;\n    }\n}\n```\n\nConfiguration from custom metadata instead of a hardcoded value:\n\n```apex\nIntegration_Setting__mdt setting = Integration_Setting__mdt.getInstance('Billing');\nInteger timeoutMs = Integer.valueOf(setting.Timeout_Ms__c);\n```",
+  "diagramMermaid": "flowchart LR\n  A[Records in] --> B[Collect IDs into sets]\n  B --> C[\"One query per object (WITH USER_MODE)\"]\n  C --> D[Maps for lookups]\n  D --> E[Build lists of changes]\n  E --> F[\"One DML per object (as user, partial success)\"]\n  F --> G[Report or log failures]",
+  "keyPoints": [
+    "**Sets → one query → maps → one DML per object.** No SOQL or DML in loops.",
+    "`with sharing` by default; `WITH USER_MODE` and `as user` DML enforce CRUD, FLS and sharing.",
+    "Bind variables in dynamic SOQL; never concatenate user input.",
+    "Partial-success DML (`allOrNone = false`) with explicit error reporting.",
+    "No hardcoded IDs; configuration in **custom metadata types**.",
+    "Small classes with one responsibility; tests that assert behaviour with bulk data and different users."
+  ],
+  "limitsAndGotchas": "- `with sharing` enforces **record sharing only**, not object or field permissions. Use user mode (or `Security.stripInaccessible`) for CRUD and FLS.\n- `WITH SECURITY_ENFORCED` is the older option: it throws on the first inaccessible field. `WITH USER_MODE` is preferred for new code.\n- **Partial success** means the transaction still commits the successful rows. Make sure that's acceptable for the business process.\n- **Custom metadata** reads with `getInstance`/`getAll` are cached and don't use SOQL. SOQL queries on custom metadata generally don't count against the query limit either, with exceptions such as long text area fields [verify current behaviour].\n- Catching `Exception` broadly hides limit exceptions you can't recover from (`LimitException` can't be caught at all).",
+  "interviewAngle": "Expect \"review this trigger\" or \"what's wrong with this code?\". Name the bulkification issue first, then security (system mode, FLS), then maintainability (hardcoded IDs, logic in the trigger). Show the corrected version briefly.",
+  "tags": [
+    "apex",
+    "governor-limits",
+    "security"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the difference between `with sharing`, `without sharing` and `inherited sharing`?",
+      "answer": "`with sharing` enforces the running user's record sharing. `without sharing` ignores it. `inherited sharing` takes the caller's mode, and runs as `with sharing` when it's the entry point. None of them enforce object or field permissions; use user mode for that."
+    },
+    {
+      "followUp": "How do you make dynamic SOQL safe?",
+      "answer": "Use bind variables (`:name`, or `Database.queryWithBinds` with a map), whitelist field and object names against the schema describe, and run the query in user mode. Never concatenate raw user input into the query string."
+    }
+  ]
+}

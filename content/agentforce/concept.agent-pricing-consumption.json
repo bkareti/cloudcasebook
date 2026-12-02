@@ -1,0 +1,34 @@
+{
+  "slug": "agent-pricing-consumption",
+  "title": "Pricing and consumption: Flex Credits, conversations and licences",
+  "summary": "Agentforce buying models (Flex Credits per action, per-conversation pricing, per-user licences and editions), how actions, prompts and voice consume credits, Data 360 costs on top, the Digital Wallet, and designing for predictable cost.",
+  "theme": "Run it well",
+  "order": 16,
+  "simpleExplanation": "**Buying models** (check the current price list [verify])\n| Model | How it charges | Fits |\n|---|---|---|\n| **Flex Credits** | Credits per action, prompt, voice action and other usage types | Variable usage, mixed agents |\n| **Conversations** | Price per conversation | Simple customer-facing volumes |\n| **Per-user licences and add-ons / editions** | Per user per month, some with unmetered employee usage or included credits | Employee use cases, predictable budgets |\n| **Agentforce Coworker licence** | Per user per month | AI teammate in Lightning |\n\nAt the time of writing, public pricing listed Flex Credits at **US$500 per 100,000 credits**, with a standard action consuming **20 credits** (about US$0.10), and voice actions more. Conversations were listed at **US$2** each.\n\n**Other costs**: **Data 360** consumption (retrieval, graphs, unstructured processing), Speech Foundations for voice, and sandbox usage.\n\n**Design levers**\n- **Fewer, better actions** per conversation (combine lookups).\n- **Precomputed context** (data graphs) instead of many queries.\n- **Deterministic steps** where an LLM call isn't needed.\n- Right **model** per task.\n- **Monitor** in the **Digital Wallet** with threshold alerts.",
+  "analogy": "Flex Credits are a **prepaid travel card**: every journey (action) deducts a fare, longer journeys (voice) cost more, and you can see your balance in the app (Digital Wallet).",
+  "example": "A self-service \"where is my order\" flow needed three actions per conversation (verify, get order, get tracking). Combining order and tracking into one action cut credits per conversation by a third; at 100,000 conversations a month that change paid for the redesign quickly.",
+  "diagramMermaid": "flowchart LR\n  CONV[Conversation] --> A1[Action: 20 credits]\n  CONV --> A2[Action: 20 credits]\n  CONV --> P[Prompt usage]\n  CONV --> D360[Data 360 retrieval]\n  A1 --> WAL[Digital Wallet]\n  A2 --> WAL\n  P --> WAL\n  D360 --> WAL",
+  "keyPoints": [
+    "Models: **Flex Credits, conversations, per-user licences and editions**.",
+    "**Actions consume credits**; voice costs more.",
+    "Add **Data 360** and voice costs to estimates.",
+    "Reduce cost with **fewer actions, precomputed context, deterministic steps**.",
+    "Track in the **Digital Wallet**."
+  ],
+  "limitsAndGotchas": "- Prices and multipliers change; always use the current rate card [verify].\n- Test runs and sandboxes consume credits too (with their own multipliers).\n- Cost per conversation varies widely; estimate with realistic conversation paths.",
+  "interviewAngle": "Do a **quick estimate**: conversations × actions × credits, plus Data 360. Then name **two levers**.",
+  "tags": [
+    "agentforce",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "Flex Credits or per-conversation pricing for a public website agent?",
+      "answer": "Model both: per-conversation is simple and predictable for short conversations; Flex Credits can be cheaper if most conversations need few actions."
+    },
+    {
+      "followUp": "What drives unexpected agent costs?",
+      "answer": "Many actions per conversation, retries, long voice calls, heavy retrieval and test runs."
+    }
+  ]
+}

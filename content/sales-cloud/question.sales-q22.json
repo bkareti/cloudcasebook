@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q22",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 22,
+  "question": "Design Sales Cloud for a medical device company: hospital territories, capital equipment deals, consumables forecasting and HCP spend compliance.",
+  "summary": "Account hierarchy for hospital groups, territories with overlays, long capital processes, consumables run-rate forecasting, and HCP spend capture.",
+  "modelAnswer": "**Accounts:** hospital groups → hospitals → departments as an **account hierarchy**. Purchasing groups and contracts are linked so contract prices apply. Healthcare professionals (HCPs) are contacts, often enriched from **licensed HCP data**.\n\n**Coverage:** **territories** by geography for core reps, with **overlays** for clinical specialists and capital equipment. Opportunity territory assignment follows the deal type.\n\n**Capital equipment** (long, committee-driven): its own **sales process** with stages such as clinical evaluation, value analysis committee, budget approval and tender. **Contact roles** for the buying committee (clinician, procurement, finance, biomedical engineering). Contracts and tenders as related records.\n\n**Consumables** (recurring, not deal-based): don't create an opportunity per order. Forecast **run-rate** separately. For example, load monthly **sales actuals** from ERP and forecast against quota with a product-family forecast or a planning tool. Use opportunities only for **new business** (a new hospital or a conversion from a competitor).\n\n**HCP spend compliance:** meals, travel, honoraria and samples given to HCPs must be captured for **transparency reporting** (for example the US Open Payments programme). Capture spend against the HCP contact with a dedicated object, validate it at entry, and send it in batches to the reporting system [verify jurisdiction-specific rules].\n\n**Integrations:** ERP actuals (batch), contract prices from the purchasing-group system (batch), HCP master data (licensed batch feed), and spend to the transparency system (batch).",
+  "keyPointsToHit": [
+    "Hospital group hierarchy and purchasing groups",
+    "Territories with clinical and capital overlays",
+    "Committee-driven capital process with contact roles",
+    "Consumables as run-rate, not opportunities per order",
+    "HCP spend capture for transparency reporting",
+    "Batch integrations with clear systems of record"
+  ],
+  "redFlagAnswers": [
+    "An opportunity for every consumables order",
+    "Ignoring HCP transparency obligations",
+    "One sales process for capital and consumables"
+  ],
+  "followUps": [
+    {
+      "followUp": "Would you consider an industry cloud?",
+      "answer": "Yes. Health or life-sciences data models (for example for HCPs, provider networks and compliance) may fit better than building on plain Sales Cloud. Compare data model fit, licensing and roadmap [verify current product packaging]."
+    },
+    {
+      "followUp": "How do you stop reps logging spend late or not at all?",
+      "answer": "Make capture easy on mobile at the event, require it before expense claims are approved (an integration with the expense tool), and report missing or late entries to managers."
+    }
+  ],
+  "tags": [
+    "territories",
+    "forecasting",
+    "regulated"
+  ],
+  "implementation": "meddevice-territory-sales",
+  "concept": null
+}

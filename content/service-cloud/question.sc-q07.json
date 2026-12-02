@@ -1,0 +1,39 @@
+{
+  "slug": "sc-q07",
+  "type": "CONCEPTUAL",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "Tab-based vs status-based capacity: when does status-based capacity matter?",
+  "summary": "Long-running work (email cases waiting on customers, async messaging) shouldn't block an agent's capacity.",
+  "modelAnswer": "- **Tab-based capacity:** a work item uses capacity from acceptance until the agent **closes the tab**. It's simple and good for short, synchronous work like calls and real-time chat.\n- **Status-based capacity:** capacity is released (or, in Enhanced Omni-Channel, **paused**) according to the **record's status**, mapped on the service channel. The agent keeps ownership but frees capacity while the case waits.\n\n**When it matters:**\n- Email or back-office cases that wait on customers or third parties for days.\n- Asynchronous messaging sessions that idle.\n- Long-running investigations where an agent owns many items but actively works few.\n\n**Design points:** map statuses carefully (completed, in progress, paused), and decide whether reopened or resumed items take capacity again. Monitor *owned but paused* backlog per agent so work doesn't get forgotten.",
+  "keyPointsToHit": [
+    "Tab-based: held until tab close",
+    "Status-based: driven by mapped status values",
+    "Paused work in Enhanced Omni-Channel",
+    "Fits long-running and async work",
+    "Status mapping and backlog monitoring"
+  ],
+  "redFlagAnswers": [
+    "'Capacity is just the number of tabs open'",
+    "Using tab-based for multi-day email cases",
+    "Not mapping statuses, so capacity never frees"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the risk with status-based capacity?",
+      "answer": "Agents can accumulate many owned-but-paused items and lose track, and a wrong status mapping can block or over-free capacity. Mitigate with supervisor views of paused backlog, ageing alerts and status-design reviews."
+    },
+    {
+      "followUp": "Would you use status-based capacity for voice?",
+      "answer": "No. Calls are synchronous and short. Tab or interruptible capacity models suit voice and real-time chat better. Status-based suits work that waits."
+    }
+  ],
+  "tags": [
+    "routing",
+    "omni-channel",
+    "capacity"
+  ],
+  "implementation": null,
+  "concept": "omni-channel"
+}

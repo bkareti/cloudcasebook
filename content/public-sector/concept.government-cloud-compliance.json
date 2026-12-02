@@ -1,0 +1,36 @@
+{
+  "slug": "government-cloud-compliance",
+  "title": "Government Cloud, compliance and data protection",
+  "summary": "Where government orgs run (Government Cloud Plus tiers in the US, data residency elsewhere), feature availability, Shield encryption and monitoring, records retention, and designing for audits.",
+  "theme": "Trust, channels and AI",
+  "order": 12,
+  "simpleExplanation": "**United States: Government Cloud**\n| Environment | Typical authorisations (from Salesforce's published material) |\n|---|---|\n| **Government Cloud Plus** | FedRAMP High, IRS 1075, HIPAA |\n| **Government Cloud Plus – Defense** | DoD IL5, physically isolated; CAC required for MFA |\n| **Government Cloud Plus – Premium** | Top Secret, air-gapped |\n\nIn June 2025 Salesforce announced FedRAMP High authorisation for **Agentforce**, Data Cloud, Marketing Cloud and Tableau Next. Not every product or feature is available in every environment: **check availability per feature** before committing scope [verify].\n\n**Outside the US:** agencies usually need **data residency** in-country (Hyperforce regions) and national security standards; check local certifications [verify for your country].\n\n**Data protection toolkit**\n- **Shield Platform Encryption** for sensitive fields and files; key management options.\n- **Event Monitoring** and **Field Audit Trail** for who saw or changed what.\n- **Field-level security, restriction rules, permission set groups** for least privilege.\n- **Data classification** metadata on fields; retention and archiving policies.\n- **Sandbox data masking** so production personal data doesn't leak into test environments.",
+  "analogy": "Choosing the environment is like choosing a **bank vault grade**: a safe-deposit box, a secure vault or a bunker. Pick the grade the regulations require, then check every item you want to store actually fits inside it.",
+  "example": "A state tax agency handling federal tax information must meet IRS 1075, so it runs in Government Cloud Plus, encrypts taxpayer identifiers with Shield, keeps Event Monitoring logs for its audit period, masks sandboxes, and confirms that the OmniStudio and agent features in scope are available there before design sign-off.",
+  "diagramMermaid": "flowchart TB\n  REQ[Agency obligations] --> ENV{Hosting environment}\n  ENV --> GCP[Government Cloud Plus]\n  ENV --> DEF[Plus Defense]\n  ENV --> REG[Regional data residency]\n  GCP --> CHK[Check feature availability]\n  DEF --> CHK\n  REG --> CHK\n  CHK --> CTRL[Shield, monitoring, FLS, retention, masking]",
+  "keyPoints": [
+    "Pick the **environment** from the agency's **obligations** (FedRAMP, IRS 1075, IL5, residency).",
+    "**Verify feature availability** in that environment before scoping.",
+    "**Shield encryption, Event Monitoring, Field Audit Trail** for sensitive data.",
+    "**Least privilege** with permission set groups and restriction rules.",
+    "**Mask sandboxes** and define **retention**."
+  ],
+  "limitsAndGotchas": "- Some AppExchange apps and external services can't be used in authorised environments, or only if they're also authorised.\n- Encryption affects search, filtering, formulas and some features; test before encrypting fields.\n- Agency security teams often require their own reviews (for example an authority to operate); plan the time.\n- AI features may send data to model providers; confirm where models run and what the trust layer guarantees in your environment [verify].",
+  "interviewAngle": "Start from **obligations**, choose the **environment**, **verify feature availability**, then layer **controls**. Saying \"we checked feature availability for Government Cloud Plus first\" signals real experience.",
+  "tags": [
+    "public-sector",
+    "compliance",
+    "security",
+    "regulated"
+  ],
+  "followUps": [
+    {
+      "followUp": "Your design needs an AppExchange e-signature app. The agency runs in Government Cloud Plus. What do you check?",
+      "answer": "Whether the app and its back-end service are authorised for that environment, where data goes, and whether a native or already-authorised alternative exists."
+    },
+    {
+      "followUp": "What do you lose when you encrypt a field with Shield?",
+      "answer": "Depending on the scheme, some filtering, sorting, formulas, reports and search behave differently; deterministic encryption keeps exact-match filtering. Test each encrypted field's uses."
+    }
+  ]
+}

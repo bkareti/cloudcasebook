@@ -1,0 +1,35 @@
+{
+  "slug": "af-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 2,
+  "question": "What is an AI agent, and how is Agentforce different from a chatbot or a flow?",
+  "summary": "An agent reasons about a goal and chooses actions; chatbots follow scripts; flows follow fixed steps. Agentforce combines LLM reasoning with deterministic Agent Script.",
+  "modelAnswer": "- **Chatbot:** fixed dialogue trees or intents; brittle with unexpected phrasing.\n- **Flow:** fixed steps triggered by events or users; no natural language understanding.\n- **Agent:** understands natural language, **reasons** about what to do, **chooses actions**, uses **grounded context**, and responds or hands over.\n- **Agentforce** adds **hybrid reasoning** (Agent Script for must-happen steps), **subagents**, **actions** from Flow, Apex, prompts, APIs and MCP, the **Trust Layer**, and **testing and observability**.",
+  "keyPointsToHit": [
+    "Reasoning and action selection",
+    "Natural language",
+    "Hybrid reasoning",
+    "Trust, testing, observability"
+  ],
+  "redFlagAnswers": [
+    "'It's a chatbot with an LLM'",
+    "Ignoring deterministic control"
+  ],
+  "followUps": [
+    {
+      "followUp": "When is a flow better?",
+      "answer": "When inputs are structured and steps fixed; it's cheaper and easier to test."
+    },
+    {
+      "followUp": "What are subagents?",
+      "answer": "The renamed topics: areas of work with scope, instructions and actions."
+    }
+  ],
+  "tags": [
+    "agentforce"
+  ],
+  "implementation": null,
+  "concept": "agentforce-fundamentals"
+}

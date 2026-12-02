@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q16",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "Product-usage data for a SaaS sales team: copy it into Salesforce, use Data 360, or show it live from the warehouse?",
+  "summary": "Volume, freshness, who acts on it, AI and segmentation needs, storage cost; summarised signals vs raw events.",
+  "modelAnswer": "**First separate raw events from signals.** Reps and agents need **signals** (active users trend, feature adoption, usage against licence, expansion or churn risk), not billions of raw events.\n\n| Option | Good for | Costs and risks |\n|---|---|---|\n| **Copy summarised signals** onto Account or a custom object (batch, daily) | Reports, list views, assignment and Flow, simple AI grounding | Storage if granular; latency of a day; the pipeline must be maintained |\n| **Data 360** (formerly Data Cloud): ingest usage, build calculated insights, act on segments | Unified profiles, segmentation, triggers on thresholds, grounding Agentforce on rich data | Licensing and consumption cost; another platform to govern |\n| **Virtualise** (show live from the warehouse, or zero-copy access) | Large, fast-changing detail people view occasionally | Not reportable alongside CRM; depends on the warehouse's availability and performance |\n\n**What I usually recommend:** keep raw events in the warehouse or Data 360. Compute **signals** there. Write a **small set of signals** back to the Account daily for reps, reports and routing. Use Data 360 when segmentation, real-time triggers or agent grounding justify it.\n\n**Design details:** idempotent upserts keyed on account external ID; field history only where it adds value; and a clear owner for each signal's definition.",
+  "keyPointsToHit": [
+    "Raw events vs signals",
+    "Copy small summaries for reports and automation",
+    "Data 360 for unified profiles, segments and AI grounding",
+    "Virtualise large, occasionally viewed detail",
+    "Cost, freshness and ownership",
+    "Idempotent upserts by external ID"
+  ],
+  "redFlagAnswers": [
+    "Loading raw usage events into standard objects",
+    "Live callouts on every account page load to a slow warehouse",
+    "No owner for the definition of 'active user'"
+  ],
+  "followUps": [
+    {
+      "followUp": "Sales wants an alert when usage drops 30% in a month. Where does that logic live?",
+      "answer": "Compute the change where the data lives (warehouse or Data 360 calculated insight). Then either push a signal to Salesforce that triggers a Flow (task or Slack alert) or use a Data 360 action. Avoid recalculating from raw data in Apex."
+    },
+    {
+      "followUp": "How do agents use usage data?",
+      "answer": "Ground them on the signals (on the account or through Data 360 retrieval), so meeting briefs and engagement emails can mention adoption. Make sure the agent user can only see the fields it needs."
+    }
+  ],
+  "tags": [
+    "integration",
+    "data-model",
+    "ai"
+  ],
+  "implementation": "saas-inbound-velocity",
+  "concept": null
+}

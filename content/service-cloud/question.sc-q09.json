@@ -1,0 +1,38 @@
+{
+  "slug": "sc-q09",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "Assignment rules, escalation rules, Omni-Channel and Flow all route work. How do you stop them fighting each other?",
+  "summary": "One routing owner per channel; a documented order of execution; escalation rules as a backstop, not the SLA.",
+  "modelAnswer": "1. **Inventory** every component that sets `OwnerId` or routes work: assignment rules, Omni-Channel (queues, skills, Flow), record-triggered flows, Apex, escalation rules and integrations.\n2. **Choose one owner per channel:**\n   - Email or web: assignment rules → queue → Omni-Channel.\n   - Messaging and voice: Omni-Channel Flow end to end.\n   - Back office: queue-based Omni-Channel.\n3. **Separate concerns:** classification (Flow or AI) sets attributes, routing uses them, entitlements measure the SLA, and escalation rules act as a safety net that moves stale work.\n4. **Document the order of execution** (save-order triggers, before/after flows, assignment rules, escalation timing) and test it with realistic data.\n5. **Guard rails:** a \"routing source\" field for observability, and validation preventing ownership changes while an `AgentWork` is pending.",
+  "keyPointsToHit": [
+    "Inventory of everything that changes owner",
+    "One routing owner per channel",
+    "Classification vs routing vs SLA separation",
+    "Order of execution",
+    "Observability (routing source)"
+  ],
+  "redFlagAnswers": [
+    "'Just turn off assignment rules'",
+    "No awareness of save order or execution order",
+    "Letting Flow and assignment rules both set the owner on create"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where do assignment rules still make sense with Omni-Channel?",
+      "answer": "As coarse sorting on create for Email-to-Case and Web-to-Case: put the case in the right queue, then let queue-based Omni-Channel push it to agents. Avoid also routing those cases in an Omni-Channel Flow."
+    },
+    {
+      "followUp": "How do you prove the routing design works?",
+      "answer": "Use a test matrix of representative cases per channel and attribute combination, automated where possible (Apex tests for flows and triggers), plus a UAT routing load test with real presence patterns. Observe routing-source and time-to-route metrics after go-live."
+    }
+  ],
+  "tags": [
+    "routing",
+    "lifecycle"
+  ],
+  "implementation": null,
+  "concept": "rules-assignment-escalation"
+}

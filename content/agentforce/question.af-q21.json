@@ -1,0 +1,38 @@
+{
+  "slug": "af-q21",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 21,
+  "question": "An agent's answers became worse after a knowledge base reorganisation. How do you investigate?",
+  "summary": "Check retrieval traces and citations, index status, chunking and metadata, retriever filters, rerun evaluation sets, fix and retest.",
+  "modelAnswer": "- **Observability:** look at citations in failing sessions; are wrong or no chunks retrieved?\n- **Index:** reindexed completely? Old articles retired?\n- **Metadata and filters:** did categories or audience fields change, breaking retriever filters?\n- **Chunking:** new article formats split badly?\n- **Evaluation set:** rerun to quantify; fix filters, reindex, adjust chunking; retest; add regression cases.",
+  "keyPointsToHit": [
+    "Use traces and citations",
+    "Index status",
+    "Filters and metadata",
+    "Chunking",
+    "Evaluation and regression"
+  ],
+  "redFlagAnswers": [
+    "Rewriting instructions first",
+    "Switching model blindly"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you prevent this next time?",
+      "answer": "Treat knowledge changes as releases with evaluation runs and owner sign-off."
+    },
+    {
+      "followUp": "Who owns content quality?",
+      "answer": "Named content owners per area with review cycles."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "rag",
+    "observability"
+  ],
+  "implementation": null,
+  "concept": "grounding-context"
+}

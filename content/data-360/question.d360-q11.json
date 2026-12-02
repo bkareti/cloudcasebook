@@ -1,0 +1,36 @@
+{
+  "slug": "d360-q11",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "What are data spaces and when do you use them?",
+  "summary": "Logical partitions of data, metadata and processes inside one instance, for brands, regions or business units, controlled by permission sets.",
+  "modelAnswer": "- Data spaces **separate data, metadata and processes** (streams, mappings, identity rulesets, segments) within one Data 360 instance.\n- Access through **permission sets**; users work only in their spaces.\n- Used for **brands, regions, business units**, and to share metadata with **companion orgs**.\n- Choose them for **administrative and access separation** without separate instances; choose separate instances for legal or physical separation.",
+  "keyPointsToHit": [
+    "Partition data, metadata, processes",
+    "Permission-based access",
+    "Brands and regions",
+    "vs separate instances"
+  ],
+  "redFlagAnswers": [
+    "Treating data spaces as a security boundary for regulated residency without checking",
+    "Ignoring identity implications"
+  ],
+  "followUps": [
+    {
+      "followUp": "Does identity resolution span data spaces?",
+      "answer": "Rulesets are defined per data space; plan whether profiles must be shared across spaces [verify current options]."
+    },
+    {
+      "followUp": "Can you move objects between data spaces later?",
+      "answer": "Local data kits help replicate configurations, but redesign is costly; plan up front."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "governance"
+  ],
+  "implementation": "multi-brand-hospitality",
+  "concept": "provisioning-org-strategy"
+}

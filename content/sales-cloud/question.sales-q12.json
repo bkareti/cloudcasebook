@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q12",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 12,
+  "question": "Leads arrive from web forms, events, partners and purchased lists, and duplicates are everywhere. What's your strategy?",
+  "summary": "Prevent at capture, match across leads and contacts, merge with survivorship rules, enrich, and govern sources.",
+  "modelAnswer": "**1. Prevent at the point of capture**\n- **Matching rules** (fuzzy where useful) plus **duplicate rules** on Lead, checking against **leads and contacts** (and accounts for company names).\n- **Enrichment at capture** (request-reply to an enrichment provider) standardises company names and domains, which makes matching work.\n- Marketing automation de-duplicates before syncing to Salesforce.\n\n**2. Decide the action per source**\n- Web forms: **allow and flag**. Never lose a hot lead. Route the duplicate to the existing owner.\n- Purchased lists: **block or pre-clean** before import, matching on email and domain.\n- Partners: deal registration has its own conflict checks.\n\n**3. Clean up the backlog**\n- Merge leads (up to 3 at a time in the UI) or use a data quality tool for bulk merges, with **survivorship rules** for which values win [verify current merge limits].\n- Convert duplicates of existing customers to **contacts on the right account** instead of new opportunities.\n\n**4. Govern:** a lead source taxonomy, duplicate reports with owners, and duplicate rate as a data quality KPI.\n\n**Watch out:** some API and import paths need explicit duplicate handling, and blocking rules can break integrations that don't handle the error [verify per path].",
+  "keyPointsToHit": [
+    "Matching and duplicate rules across lead and contact",
+    "Enrichment improves matching",
+    "Allow-and-flag vs block by source",
+    "Merge with survivorship rules",
+    "Route duplicates to existing owners",
+    "Integrations must handle duplicate errors"
+  ],
+  "redFlagAnswers": [
+    "Blocking all duplicates, including web leads",
+    "Matching only lead to lead",
+    "One-off clean-up with no prevention"
+  ],
+  "followUps": [
+    {
+      "followUp": "A hot web lead matches an existing open opportunity's contact. What should happen?",
+      "answer": "Don't create a new opportunity. Attach the activity or campaign response to the existing contact, alert the opportunity owner, and record the response for attribution."
+    },
+    {
+      "followUp": "Who owns data quality?",
+      "answer": "Sales Ops or a data steward owns the rules and reports. Marketing owns source quality. The architect designs the controls, and a monthly duplicate-rate review keeps it honest."
+    }
+  ],
+  "tags": [
+    "leads",
+    "data-model",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "lead-management"
+}

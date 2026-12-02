@@ -1,0 +1,164 @@
+{
+  "slug": "media-subscriptions",
+  "title": "Digital subscriptions with self-service and billing for a media company",
+  "summary": "A media company sells evergreen digital subscriptions through its website and app and corporate licences through sales, with one catalog and pricing engine, billing, payment retries and collections.",
+  "industry": "Media",
+  "scale": "Illustrative design parameters: 900,000 consumer subscribers, 2,000 corporate accounts, millions of monthly payments.",
+  "isComposite": true,
+  "order": 4,
+  "problemStatement": "Web and sales used different price lists; failed card payments caused involuntary churn; corporate licences were invoiced manually.",
+  "businessContext": "A media company with a web and app subscription flow, Sales Cloud for corporate sales, a payment gateway and an ERP.",
+  "solution": "- **One catalog**: consumer plans (evergreen monthly or annual), corporate licences (term-defined with seat counts).\n- **Web and app** call product discovery and Place Sales Transaction APIs; same pricing procedures and promotions.\n- **Assets** for subscriptions; upgrades, downgrades and pauses via amendments; suspend billing on pause.\n- **Billing** in advance; **payment retries** for failed cards; **collections** for corporate invoices.\n- **ERP** gets accounting summaries.",
+  "landscapeDiagramMermaid": "flowchart LR\n  WEB[Website and app] -->|business APIs| RM[Revenue Management]\n  REP[Corporate sales] --> RM\n  RM --> GW[Payment gateway]\n  GW -->|webhooks| RM\n  RM -->|accounting summaries| ERP[(ERP)]",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ ASSET : subscribes\n  ASSET ||--o{ BILLING_SCHEDULE : bills\n  BILLING_SCHEDULE }o--|| INVOICE_LINE : \"invoiced on\"\n  INVOICE ||--o{ PAYMENT_LINE_INVOICE : \"paid by\"",
+  "securityAndSharing": "Consumer data restricted to customer service and billing roles; corporate account teams see their accounts; payment data tokenised.",
+  "ldvAndPerformance": "- Consumer volumes require batch-friendly invoice runs and payment processing windows.\n- Person accounts and assets at high volume; archiving of old invoices and payments.\n- APIs load tested for campaign peaks.",
+  "governanceAndDevOps": "Promotions configured as pricing elements with start and end dates; marketing and finance approve; regression tests for promotional pricing.",
+  "outcomesMetrics": "Measured: involuntary churn from failed payments, recovery rate after retries, price consistency across channels, corporate invoice cycle time, and checkout conversion.",
+  "lessonsLearned": "Payment retry timing aligned with pay days recovered more payments. Consumer volume testing revealed invoice run scheduling needs.",
+  "tags": [
+    "revenue",
+    "ldv"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Asset (subscription)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Plan",
+        "Status",
+        "Paused"
+      ],
+      "relationships": "Asset actions for changes.",
+      "purpose": "Consumer and corporate subscriptions."
+    },
+    {
+      "objectName": "BillingSchedule",
+      "kind": "STANDARD",
+      "keyFields": [
+        "NextChargeFromDate",
+        "Status"
+      ],
+      "relationships": "From order items.",
+      "purpose": "Monthly and annual billing."
+    },
+    {
+      "objectName": "Invoice",
+      "kind": "STANDARD",
+      "keyFields": [
+        "TotalAmount",
+        "Status"
+      ],
+      "relationships": "Paid by payments.",
+      "purpose": "Consumer and corporate invoices."
+    },
+    {
+      "objectName": "Payment",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Amount",
+        "Status",
+        "GatewayReference"
+      ],
+      "relationships": "Applied to invoices.",
+      "purpose": "Payments and retries."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Checkout",
+      "sourceSystem": "Website and app",
+      "targetSystem": "Revenue Management",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Same pricing and promotions as sales.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Business APIs",
+      "middleware": null,
+      "frequencyVolume": "Peaks of thousands a minute during campaigns.",
+      "errorHandlingRetry": "Graceful errors; retry on client.",
+      "securityAuth": "Connected app via External Client App."
+    },
+    {
+      "name": "Card payments",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Payment gateway",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Charge tokenised cards on billing.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Gateway API",
+      "middleware": null,
+      "frequencyVolume": "Millions a month.",
+      "errorHandlingRetry": "Retry rules by decline reason.",
+      "securityAuth": "Tokens only."
+    },
+    {
+      "name": "Payment webhooks",
+      "sourceSystem": "Payment gateway",
+      "targetSystem": "Salesforce",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Asynchronous results and disputes.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Webhooks via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Continuous.",
+      "errorHandlingRetry": "Idempotent processing.",
+      "securityAuth": "Signed webhooks."
+    },
+    {
+      "name": "Accounting summaries",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "ERP",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Ledger needs daily summaries, not every payment.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Batch file",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Daily.",
+      "errorHandlingRetry": "Reconciliation.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Channel pricing",
+      "context": "Web and sales prices diverged.",
+      "decision": "Web and app call Revenue Management APIs.",
+      "optionsConsidered": [
+        "Separate web pricing",
+        "Shared APIs"
+      ],
+      "chosenOption": "Shared APIs",
+      "rationale": "One source of truth for prices and promotions.",
+      "tradeoffs": "Web team integrates with new APIs."
+    },
+    {
+      "title": "Pause handling",
+      "context": "Customers wanted to pause subscriptions.",
+      "decision": "Suspend billing via amendment rather than cancel.",
+      "optionsConsidered": [
+        "Cancel and resubscribe",
+        "Suspend billing"
+      ],
+      "chosenOption": "Suspend billing",
+      "rationale": "Retains customers and history.",
+      "tradeoffs": "Additional lifecycle states to test."
+    },
+    {
+      "title": "Retry strategy",
+      "context": "High involuntary churn.",
+      "decision": "Retry by decline reason and timing aligned with pay cycles.",
+      "optionsConsidered": [
+        "Fixed retries",
+        "Smart retry schedule"
+      ],
+      "chosenOption": "Smart retry schedule",
+      "rationale": "Recovers more failed payments.",
+      "tradeoffs": "Needs monitoring and tuning."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A media company unified consumer and corporate subscriptions in Revenue Management: one catalog and pricing via APIs for web and sales, asset-based upgrades and pauses, billing in advance, smart payment retries and collections.",
+    "starStory": "Situation: involuntary churn was high. Task: recover failed payments. Action: retry schedules by decline reason aligned with common pay days, plus reminder emails. Result: recovered payments increased noticeably over the first quarter.",
+    "whatIdDoDifferently": "Load test invoice runs and payments at consumer volumes before launch."
+  }
+}

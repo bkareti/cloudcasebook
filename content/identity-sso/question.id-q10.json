@@ -1,0 +1,39 @@
+{
+  "slug": "id-q10",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 10,
+  "question": "A security review finds admins without MFA, an integration on a sysadmin account, and huge report exports. What's your remediation plan?",
+  "summary": "MFA at IdP and Salesforce, break-glass, integration user redesign, export controls, monitoring, governance.",
+  "modelAnswer": "**Immediate (days)**\n- Enforce **MFA** for all direct logins; for SSO users, confirm MFA at the **IdP**. Restrict admin logins with **login IP ranges** and require **high-assurance** sessions for Setup.\n- Move the integration off the sysadmin account: new **integration user** (API-only, least privilege) with an **External Client App** and JWT bearer; rotate the old credentials and **freeze** the old access.\n- Limit **report export** permission to approved users; add a **Transaction Security** policy (where licensed) to block or challenge large exports.\n\n**Short term (weeks)**\n- **Event Monitoring:** stream login, API and report export events to the SIEM, with alerts.\n- Review all admins and permission sets with *Modify All Data* / *View All Data*; reduce.\n- Document **break-glass** accounts and test them.\n\n**Ongoing**\n- Quarterly access reviews, an integration-user register (owner, scopes, certificate expiry), and a security baseline (for example the org's Health Check score) tracked over time.",
+  "keyPointsToHit": [
+    "MFA and admin network restrictions",
+    "Integration user redesign",
+    "Export controls",
+    "Monitoring and alerting",
+    "Privilege reduction",
+    "Ongoing governance"
+  ],
+  "redFlagAnswers": [
+    "Only sending a reminder email to admins",
+    "Leaving the sysadmin integration 'for now'"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you migrate the integration without downtime?",
+      "answer": "Create the new user and ECA, test in a sandbox, configure the client with the new flow, switch in a planned window with both paths briefly available, then revoke the old credentials."
+    },
+    {
+      "followUp": "What's Health Check?",
+      "answer": "A Setup tool that compares the org's security settings with a baseline and gives a score with recommendations. It's a good start, not a full review."
+    }
+  ],
+  "tags": [
+    "identity",
+    "security",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "mfa-session-security"
+}

@@ -1,0 +1,36 @@
+{
+  "slug": "af-q03",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "What would you make deterministic with Agent Script and what would you leave to LLM reasoning?",
+  "summary": "Deterministic: verification, eligibility, required order, compliance wording, limits. LLM: understanding, choosing questions, explaining, tone.",
+  "modelAnswer": "| Deterministic (Agent Script) | LLM reasoning |\n|---|---|\n| Identity verification before account actions | Interpreting how the user asked |\n| Eligibility and policy checks | Choosing the next clarifying question |\n| Required sequence of steps | Summarising and explaining |\n| Approval thresholds and limits | Empathy and tone |\n| Mandatory compliance wording | Handling small talk and off-topic politely |\n\n**Principle:** anything that **must** happen every time, or that has legal or financial impact, is scripted; everything that benefits from flexibility stays with the model. Over-scripting makes a rigid bot.",
+  "keyPointsToHit": [
+    "Must-happen steps scripted",
+    "Flexible language with LLM",
+    "Examples",
+    "Avoid over-scripting"
+  ],
+  "redFlagAnswers": [
+    "'Instructions are enough for verification'",
+    "Scripting everything"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you enforce a refund limit?",
+      "answer": "Script a condition on the amount before the refund action is available; above it, hand off."
+    },
+    {
+      "followUp": "Why not prompt 'always verify first'?",
+      "answer": "Prompts are probabilistic and can be manipulated; scripts are enforced."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "agent-design"
+  ],
+  "implementation": null,
+  "concept": "hybrid-reasoning-agent-script"
+}

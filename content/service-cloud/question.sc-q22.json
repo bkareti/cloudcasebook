@@ -1,0 +1,39 @@
+{
+  "slug": "sc-q22",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 22,
+  "question": "How do you protect regulated case data: encryption, monitoring and audit?",
+  "summary": "Shield Platform Encryption (probabilistic vs deterministic), Event Monitoring and Transaction Security, Field Audit Trail, plus classic controls.",
+  "modelAnswer": "**Classic controls first:**\n- Private OWDs and least-privilege permission sets.\n- Field-level security.\n- SSO and MFA, login IP ranges and session policies.\n- Data classification on fields.\n\n**Shield:**\n- **Platform Encryption** at rest for sensitive fields and files.\n  - *Probabilistic* by default (strongest).\n  - *Deterministic* only where exact-match filtering or matching is required; it reveals equality.\n  - Test feature compatibility per field.\n  - Manage keys (rotation, BYOK if required).\n- **Event Monitoring:** logins, report exports, API usage, page views. **Transaction Security policies** block or alert on risky actions (large exports by certain profiles).\n- **Field Audit Trail:** keeps field change history beyond standard history tracking (standard is 20 fields with 18–24 months; FAT retains much longer, up to 200 fields per object).\n\n**Plus:**\n- Data residency (Hyperforce region).\n- Data masking in sandboxes.\n- Backup and restore.\n- Retention and deletion policies.\n- Evidence for auditors (control tests, access reviews).",
+  "keyPointsToHit": [
+    "Classic access controls first",
+    "Probabilistic vs deterministic encryption",
+    "Feature compatibility testing",
+    "Event Monitoring + Transaction Security",
+    "Field Audit Trail retention",
+    "Residency, sandbox masking, backup"
+  ],
+  "redFlagAnswers": [
+    "'Encrypt every field deterministically'",
+    "Shield as a substitute for a sharing model",
+    "No key management process"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not encrypt everything?",
+      "answer": "Encryption limits some features on encrypted fields (certain sorting, formulas, search behaviours) and adds key-management overhead. Classify the data, encrypt what regulation or risk requires, and test functionality per field."
+    },
+    {
+      "followUp": "How do you stop a BPO agent exporting customer data?",
+      "answer": "Remove the export permission (Export Reports) and restrict report folders. Add Event Monitoring with a Transaction Security policy that blocks or alerts on large report exports or API data extraction by those profiles, and review the logs regularly."
+    }
+  ],
+  "tags": [
+    "security",
+    "regulated"
+  ],
+  "implementation": "bank-complaints",
+  "concept": null
+}

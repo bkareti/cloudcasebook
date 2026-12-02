@@ -1,0 +1,35 @@
+{
+  "slug": "auto-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "What are the main Flow types?",
+  "summary": "Screen, record-triggered (before/after, scheduled and async paths), schedule-triggered, autolaunched, platform-event-triggered, orchestration.",
+  "modelAnswer": "- **Screen flows:** user-facing guided processes.\n- **Record-triggered flows:** run on create, update or delete; **before-save** (same-record updates) or **after-save** (related work), with **scheduled** and **asynchronous** paths.\n- **Schedule-triggered flows:** run on a schedule over a set of records.\n- **Autolaunched flows:** started by Apex, APIs, buttons or other flows; used as **subflows**.\n- **Platform-event-triggered flows:** react to platform events.\n- **Orchestrations:** multi-stage, multi-user processes, including **Flow approval processes**.",
+  "keyPointsToHit": [
+    "All main types",
+    "Before vs after save",
+    "Paths",
+    "Subflows",
+    "Orchestration and approvals"
+  ],
+  "redFlagAnswers": [
+    "Listing Process Builder as a current option"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which flow type would run nightly cleanup?",
+      "answer": "A schedule-triggered flow for moderate volumes, or Batch Apex for very large volumes or complex logic."
+    },
+    {
+      "followUp": "How do you reuse logic across flows?",
+      "answer": "Autolaunched subflows, and invocable Apex actions for complex steps."
+    }
+  ],
+  "tags": [
+    "automation"
+  ],
+  "implementation": null,
+  "concept": "flow-types"
+}

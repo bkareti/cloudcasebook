@@ -1,0 +1,33 @@
+{
+  "slug": "service-analytics",
+  "title": "Service analytics",
+  "summary": "Operational vs strategic metrics (AHT, FCR, backlog, SLA attainment, CSAT, deflection): standard reports, Omni-Channel report types, Omni Supervisor, CRM Analytics, history tracking.",
+  "theme": "Operate and scale",
+  "order": 13,
+  "simpleExplanation": "Service analytics answers two kinds of question:\n\n- **Operational (right now)**: queue backlog, agents online, wait time, SLA breaches coming up. Tools: **Omni Supervisor**, real-time dashboards, wallboards.\n- **Performance and strategic (over time)**: AHT, FCR, transfer rate, SLA attainment, CSAT/NPS, contact reasons, deflection rate, cost per contact. Tools: **reports and dashboards**, **reporting snapshots** for trends, **CRM Analytics** (prebuilt service analytics apps), and **Data 360** when data spans systems.\n\nThe data comes from:\n\n- `Case` and its history.\n- `CaseMilestone` for SLAs.\n- `AgentWork` and the presence objects for Omni-Channel.\n- `VoiceCall` and `MessagingSession` for channels.\n- Survey responses.\n- Knowledge usage.",
+  "analogy": "A **car's dashboard and its service log**. The dashboard (Omni Supervisor) tells you your speed and fuel now. The service log (reports, snapshots, CRM Analytics) shows how performance has changed over months and what keeps going wrong.",
+  "example": "**A weekly ops review pack.**\n\n| KPI | Source |\n|---|---|\n| AHT by channel | `AgentWork` handle time, `VoiceCall` duration |\n| FCR | Cases closed without reopen or repeat contact within 7 days (calculated field + report) |\n| SLA attainment | `CaseMilestone` (violated vs completed on time), by entitlement |\n| Backlog ageing | Reporting snapshot of open cases by age band, daily |\n| Deflection | Help-centre deflection events ÷ (deflections + cases created) |\n\n**Live**: Omni Supervisor shows backlog by queue and skill, with alerts when the oldest work item passes 10 minutes.",
+  "diagramMermaid": "flowchart LR\n  subgraph Sources\n    C[Case and history]\n    M[CaseMilestone]\n    AW[AgentWork and presence]\n    VC[VoiceCall and MessagingSession]\n    SV[Survey responses]\n  end\n  Sources --> RD[Reports and dashboards]\n  Sources --> SNAP[Reporting snapshots<br/>trend history]\n  Sources --> CRMA[CRM Analytics apps]\n  AW --> OS[Omni Supervisor<br/>real time]\n  EXT[External systems] --> D360[Data 360] --> CRMA",
+  "keyPoints": [
+    "Separate real-time operations (Omni Supervisor) from performance trends (reports, snapshots, CRM Analytics).",
+    "Define KPIs precisely: FCR and deflection have many definitions, so agree yours.",
+    "Omni-Channel data (`AgentWork`, presence) powers handle-time and utilisation metrics.",
+    "Field history tracking: **20 fields per object, 18 months in the UI, about 24 via API**. **Field Audit Trail** extends this (up to 200 fields, retention until deleted, stored in `FieldHistoryArchive`).",
+    "Use reporting snapshots or an analytics store for trend history that live reports can't reconstruct."
+  ],
+  "limitsAndGotchas": "- Live reports on very large case tables need **selective filters** (date ranges, indexed fields), or they time out.\n- Historical trends (backlog over time) **can't be rebuilt after the fact** without snapshots or history. Plan them on day one.\n- Handle-time definitions vary: wrap-up, holds and transfers count differently by channel.\n- Field Audit Trail data is queryable via API or SOQL on the big object, not standard reports.",
+  "interviewAngle": "> \"I start by agreeing KPI definitions with ops (FCR, deflection, AHT) because each has several meanings. Then I separate real-time management in Omni Supervisor from trend reporting, set up snapshots or an analytics store on day one because history can't be reconstructed later, and keep large-volume reports selective.\"",
+  "tags": [
+    "analytics"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you measure first-contact resolution?",
+      "answer": "Agree a definition first. A robust one is: case resolved on the first interaction, with no reopen and no new case from the same customer on the same topic within N days. Implement it with a flag set by automation (first interaction closed) plus a repeat-contact check (scheduled job or report on contact and topic within the window). Report by channel and contact reason."
+    },
+    {
+      "followUp": "Auditors want 7 years of field change history on cases. Standard tracking keeps 18–24 months. What do you do?",
+      "answer": "Use **Field Audit Trail** (part of Shield, or licensed separately). Define a retention policy so history is archived to `FieldHistoryArchive` and kept per policy (current documentation says retention until deleted, up to 200 fields per object). Query it via API or SOQL for audits. An alternative is streaming changes (CDC) to an external audit store, which you then have to secure and govern yourself."
+    }
+  ]
+}

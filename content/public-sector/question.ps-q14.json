@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q14",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "Design identity for a benefits portal: sign-in, matching to existing constituents, and authorised representatives.",
+  "summary": "Government IdP via OIDC or SAML, proofing matched to risk, safe account linking, scoped representative relationships.",
+  "modelAnswer": "**Sign-in:** OIDC with the state or national digital identity (or Salesforce external identity with MFA if none); identity proofing level matched to risk.\n\n**Linking:** on first login, match verified attributes plus a reference (case number or one-time code to known contact details) to the person account; uncertain matches go to staff.\n\n**Representatives:** relationship with **scope** (view notices, upload documents, apply), **expiry**, **evidence** (power of attorney), and revocation; enforced in sharing and Apex `with sharing` / user mode.\n\n**Security:** step-up MFA for bank detail changes; session timeouts with warnings; audit of representative actions.",
+  "keyPointsToHit": [
+    "Government identity provider",
+    "Proofing by risk",
+    "Safe linking",
+    "Scoped, expiring representatives",
+    "Step-up and audit"
+  ],
+  "redFlagAnswers": [
+    "Auto-linking by name and date of birth only",
+    "Representatives with full access forever"
+  ],
+  "followUps": [
+    {
+      "followUp": "A representative's authority is revoked. What happens?",
+      "answer": "End-date the relationship, remove access immediately, log it and notify both parties."
+    },
+    {
+      "followUp": "What if the IdP returns no date of birth?",
+      "answer": "Fall back to reference-number and one-time-code matching, or staff verification."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "identity",
+    "portal"
+  ],
+  "implementation": null,
+  "concept": "constituent-portals-identity"
+}

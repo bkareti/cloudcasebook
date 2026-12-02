@@ -1,0 +1,35 @@
+{
+  "slug": "async-apex-choosing",
+  "title": "Choosing asynchronous Apex: future, queueable, batch, scheduled, cursors and events",
+  "summary": "Why work goes async, what each async option is good at, and a decision table you can defend in an interview.",
+  "theme": "Asynchronous Apex",
+  "order": 4,
+  "simpleExplanation": "**Work goes async** when it would be too slow or too heavy for the user's transaction: callouts after DML, large data volumes, work that can wait, or work that must be isolated from the user's save.\n\n| Option | Best for | Key traits |\n|---|---|---|\n| **Future method** (`@future`) | Legacy fire-and-forget: a callout or mixed-DML fix | Primitive parameters only, no job ID, no chaining. Salesforce recommends Queueable instead. |\n| **Queueable** | Most new async work: callouts, chaining steps, passing objects | Job ID, complex parameters, chaining, **Finalizers**, delay and duplicate control via `AsyncOptions` |\n| **Batch Apex** | Processing large record sets in chunks (up to 50 million rows from a QueryLocator) | `start`/`execute`/`finish`, scope up to 2,000, `Database.Stateful`, only **5 active jobs** at once (more wait in the flex queue) |\n| **Queueable + Apex Cursor** | Large data processing without using batch slots | A cursor over up to 50 million rows, fetched in chunks by a self-chaining queueable |\n| **Scheduled Apex** | Run at a time or on a recurring schedule | Cron expression; usually starts a batch or queueable |\n| **Platform Events** (`EventBus.publish`) | Decoupling: publish now, process in a separate subscriber transaction | Publish-after-commit or immediately; subscribers are triggers or flows with their own limits and retries |\n\n**Rules of thumb:** default to **Queueable**; use **Batch** (or **Cursor + Queueable**) for large volumes; use **Scheduled** only to start other work; use **Platform Events** when the producer shouldn't know or wait for the consumer.",
+  "analogy": "Think of a **post office**. A future method is a postcard: cheap, no tracking. A queueable is a tracked parcel: you get a tracking number, it can carry anything, and the next parcel can be sent when it arrives. Batch Apex is a freight train for bulk goods, with only five tracks in the station. Scheduled Apex is the timetable. A platform event is a public announcement: whoever is subscribed acts on it.",
+  "example": "An opportunity is closed-won, and an order must be created in ERP. The trigger can't call out after DML, and the rep shouldn't wait, so it enqueues a Queueable:\n\n```apex\npublic with sharing class OpportunityAfterUpdateHandler {\n    public static void handle(List<Opportunity> newList, Map<Id, Opportunity> oldMap) {\n        Set<Id> wonIds = new Set<Id>();\n        for (Opportunity opp : newList) {\n            Opportunity before = oldMap.get(opp.Id);\n            if (opp.IsWon && !before.IsWon) {\n                wonIds.add(opp.Id);\n            }\n        }\n        if (!wonIds.isEmpty()) {\n            // One job for the whole chunk, never one per record.\n            System.enqueueJob(new ErpOrderSubmissionJob(wonIds));\n        }\n    }\n}\n```",
+  "diagramMermaid": "flowchart TD\n  Q{What do you need?} -->|Callout, chaining, objects as input| QU[Queueable]\n  Q -->|Millions of records in chunks| V{Batch slots busy or need flexibility?}\n  V -->|No| BA[Batch Apex]\n  V -->|Yes| CU[Cursor + chained Queueable]\n  Q -->|Run at a time or recurring| SC[Scheduled Apex starts batch or queueable]\n  Q -->|Producer must not wait for consumer| PE[Platform Event + subscriber]\n  Q -->|Tiny legacy fire-and-forget| FU[\"@future (prefer Queueable)\"]",
+  "keyPoints": [
+    "Go async for **callouts after DML, heavy volume, deferrable work or isolation**.",
+    "**Queueable** is the default for new async code: job ID, objects as input, chaining, Finalizers, `AsyncOptions`.",
+    "**Batch Apex** for chunked processing of large sets; only **5 active** batch jobs, others wait in the **flex queue**.",
+    "**Apex Cursors + Queueable** are a documented alternative to batch for large volumes.",
+    "**Scheduled Apex** starts work on a timetable; keep its own logic minimal.",
+    "**Platform Events** decouple producer and consumer, with separate transactions and retries."
+  ],
+  "limitsAndGotchas": "- Async jobs enqueued in a transaction that **rolls back are never run**.\n- From a synchronous transaction you can enqueue up to **50** queueable jobs; from a queueable, only **one** child job.\n- Future methods **can't** be called from batch or future contexts, and can't take sObjects as parameters.\n- Async execution has an **org-wide daily limit** (historically the greater of 250,000 or user licences × 200) [verify].\n- Async work runs **in system context as the user who enqueued it**. Sharing and user mode still matter in the async class.",
+  "interviewAngle": "The classic question is \"future vs queueable vs batch\". Answer with the decision table, then add one modern point (Finalizers, `AsyncOptions` or Apex Cursors) to show you're current, and one operational point (monitoring `AsyncApexJob`, retries).",
+  "tags": [
+    "apex",
+    "async-apex"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why can't you call out directly from a trigger?",
+      "answer": "A trigger runs inside the save transaction with uncommitted DML, and callouts aren't allowed with pending DML. It would also make the user wait on an external system. Enqueue a Queueable (with `Database.AllowsCallouts`) or publish a platform event instead."
+    },
+    {
+      "followUp": "How do you monitor async jobs in production?",
+      "answer": "Query `AsyncApexJob` (status, errors, items processed), use Finalizers or the batch `finish` method to log outcomes, raise platform events on failure, and alert on failed or long-running jobs. Apex Jobs and Flex Queue in Setup help for manual checks."
+    }
+  ]
+}

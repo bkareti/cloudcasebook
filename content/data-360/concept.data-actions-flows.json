@@ -1,0 +1,35 @@
+{
+  "slug": "data-actions-flows",
+  "title": "Real-time action: data actions, data-triggered flows and CRM enrichment",
+  "summary": "Reacting to changes in Data 360: data actions to platform events, webhooks and Marketing Cloud, Data 360-triggered flows, streaming insight thresholds, and writing selected values back to CRM.",
+  "theme": "Act and ground AI",
+  "order": 10,
+  "simpleExplanation": "| Mechanism | Fires when | Targets |\n|---|---|---|\n| **Data action** | A DMO or insight changes and meets conditions | **Platform event**, **webhook**, **Marketing Cloud** |\n| **Data 360-triggered flow** | A Data 360 record changes | Flow logic in the org: create cases, tasks, update records, call agents |\n| **Streaming insight + data action** | A time-window threshold is crossed | Alerts and real-time journeys |\n| **CRM enrichment** | Copy fields and related lists | Values shown on or copied to CRM records |\n\n**Patterns**\n- **Next-best action**: cart abandonment → data action → journey or agent outreach.\n- **Service alert**: three failed payments → triggered flow → case with context.\n- **Sales signal**: high intent score → task for the account owner.\n\n**Design rules**\n- Make downstream handlers **idempotent** (events can repeat).\n- **Throttle** actions so customers aren't spammed.\n- Keep heavy work out of the trigger: hand off to queues or async processing.",
+  "analogy": "Data actions are **motion-sensor lights**: something happens in the data, a light (event, webhook, flow) switches on somewhere else, without anyone checking manually.",
+  "example": "When a customer's streaming insight shows three failed card payments in 24 hours, a data action publishes a platform event; a flow creates a proactive case, and the service agent offers to update the card at the next contact.",
+  "diagramMermaid": "flowchart LR\n  CH[Data change or insight threshold] --> DA[Data action]\n  CH --> TF[Data 360-triggered flow]\n  DA --> PE[Platform event]\n  DA --> WH[Webhook]\n  DA --> MC[Marketing Cloud]\n  TF --> CASE[Case or task in CRM]",
+  "keyPoints": [
+    "**Data actions** push to platform events, webhooks, Marketing Cloud.",
+    "**Triggered flows** act inside the org.",
+    "**Streaming insights** provide real-time thresholds.",
+    "Handlers must be **idempotent** and **throttled**.",
+    "Use **enrichment** for CRM visibility."
+  ],
+  "limitsAndGotchas": "- Near real time isn't instant; set expectations.\n- Flood risk: one bulk load can trigger thousands of actions; add conditions and guards.\n- Webhook targets need signing and retry handling.\n- Writing too much back to CRM duplicates data and costs storage.",
+  "interviewAngle": "Show an **end-to-end real-time path** and the safeguards: idempotency, throttling, bulk-load protection.",
+  "tags": [
+    "data-360",
+    "automation",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "A nightly backfill triggers 200,000 data actions. How do you prevent it?",
+      "answer": "Filter actions on event time or a flag, pause or scope actions during backfills, and design handlers to ignore historical changes."
+    },
+    {
+      "followUp": "Webhook or platform event?",
+      "answer": "Platform events for consumers in Salesforce or connected via Pub/Sub; webhooks for external systems that accept HTTP calls, with signing and retries."
+    }
+  ]
+}

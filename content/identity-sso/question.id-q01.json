@@ -1,0 +1,39 @@
+{
+  "slug": "id-q01",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Which OAuth flow would you use for: a mobile app, a middleware integration, a CLI tool, and a single-page web app?",
+  "summary": "Classify the client, then pick the flow: web server + PKCE, JWT bearer or client credentials, device flow, web server + PKCE.",
+  "modelAnswer": "| Client | Flow | Why |\n|---|---|---|\n| **Mobile app** (user present, public client) | **Web server (authorization code) with PKCE** + refresh token | The user logs in at Salesforce (SSO or MFA); no secret in the app; PKCE protects the code |\n| **Middleware** (server-to-server) | **JWT bearer** (or client credentials) | No user interaction; certificate-based trust; dedicated integration user |\n| **CLI tool** on a developer machine | **Device flow** (or web server with a local callback) | Limited input; user approves in a browser |\n| **Single-page web app** | **Web server with PKCE** (not implicit) | Tokens don't appear in URLs; PKCE for public clients |\n\n**Always add:** minimal **scopes**, **External Client App** registration with admin-approved users where appropriate, token lifetime policies, and the fact that the **username-password flow** is blocked by default in newer orgs and not supported in ECAs.",
+  "keyPointsToHit": [
+    "Classify the client first",
+    "Web server + PKCE for user-facing apps",
+    "JWT bearer or client credentials for systems",
+    "Device flow for limited input",
+    "Scopes and app policies",
+    "Username-password retirement"
+  ],
+  "redFlagAnswers": [
+    "Username-password flow for the middleware",
+    "Implicit flow for a new SPA",
+    "Embedding a client secret in a mobile app"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where does the client secret live in a mobile app?",
+      "answer": "Nowhere: mobile apps are public clients. They use PKCE instead of a secret. Secrets belong only in confidential server-side clients."
+    },
+    {
+      "followUp": "How long should access tokens live?",
+      "answer": "Short (minutes to hours, per session policy), with refresh tokens governed by policy (expiry if unused, rotation). Server-to-server flows simply request a new token when it expires."
+    }
+  ],
+  "tags": [
+    "identity",
+    "oauth"
+  ],
+  "implementation": null,
+  "concept": "oauth-flows"
+}

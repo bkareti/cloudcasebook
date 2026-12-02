@@ -1,0 +1,37 @@
+{
+  "slug": "int-q08",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "An agent's console must show live warnings when a customer's payment fails in the billing system. Design it.",
+  "summary": "Billing publishes, middleware maps, platform event in Salesforce, LWC with empApi, persistence, and fallbacks.",
+  "modelAnswer": "**Pattern:** UI update based on data changes.\n\n1. **Billing** emits a *payment failed* event (or webhook) to middleware.\n2. **Middleware** maps the billing customer to the Salesforce account (external ID) and publishes `Payment_Failed__e` through the **Pub/Sub API** (or REST).\n3. A **platform event trigger** (or flow) in Salesforce **persists** a Payment Alert record on the account, so the warning survives page reloads and appears in reports.\n4. An **LWC** on the console subscribes with `lightning/empApi` and shows a banner immediately if the agent has that customer open; it also reads open alerts on load.\n5. **Security:** the event carries no sensitive card data; the integration user can publish only that event.\n6. **Resilience:** replay IDs in middleware for retries; if real-time delivery fails, the persisted alert still appears on the next load.",
+  "keyPointsToHit": [
+    "Pattern named",
+    "Middleware maps IDs and publishes",
+    "Persist an alert record",
+    "LWC with empApi plus load-time query",
+    "No sensitive data in events",
+    "Replay and fallback"
+  ],
+  "redFlagAnswers": [
+    "Polling the billing API every few seconds from the browser",
+    "Showing alerts only via events, so they vanish on reload"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why persist the alert as well as publishing the event?",
+      "answer": "Events are transient and only reach subscribers connected at the time. A record gives history, reporting, and a reliable display when the agent opens the customer later."
+    },
+    {
+      "followUp": "How many users can subscribe to events in LWC?",
+      "answer": "There are allocations for event delivery to CometD/empApi clients; for large contact centres, check the allocation and keep event payloads small [verify current limits]."
+    }
+  ],
+  "tags": [
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "event-driven-integration"
+}

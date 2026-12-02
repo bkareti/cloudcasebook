@@ -1,0 +1,35 @@
+{
+  "slug": "data-360-devops",
+  "title": "DevOps for Data 360: sandboxes, data kits and testing",
+  "summary": "Data 360 sandboxes, DevOps data kits versus standard data kits, dependency order, deploying streams, mappings, rulesets, insights and segments safely, and testing identity resolution without touching live profiles.",
+  "theme": "Run it well",
+  "order": 14,
+  "simpleExplanation": "**Data 360 sandboxes**\n- Provision Data 360 in a sandbox to test **ingestion, mappings, transforms, identity resolution and insights** without affecting live profiles.\n- Behaviour is the same regardless of core sandbox type once provisioned.\n\n**Data kits**\n| Type | Purpose | Audience |\n|---|---|---|\n| **DevOps data kit** | Internal promotion between environments (dev → test → prod), audited | Enterprise architects and DevOps |\n| **Standard data kit** | Package solutions for distribution (for example on AgentExchange) or local deployment between data spaces | Partners, ISVs |\n\n**Practices**\n- Respect **dependency order** (streams → mappings → transforms → rulesets → insights → segments → activations).\n- Keep configuration in **source control** alongside org metadata.\n- Use **test data sets** that cover identity edge cases (shared emails, typos).\n- Schedule production deployments to avoid re-running heavy jobs at peak.",
+  "analogy": "A data kit is a **flat-pack furniture box**: all the parts and the assembly order in one package, so the cupboard built in the showroom (sandbox) looks the same in your house (production).",
+  "example": "A team changes identity resolution rules for a loyalty programme. They test in a Data 360 sandbox with sample data containing shared family emails, compare profile counts before and after, then promote the ruleset, mappings and dependent segments to production in one DevOps data kit.",
+  "diagramMermaid": "flowchart LR\n  DEV[Developer sandbox with Data 360] --> KIT[DevOps data kit]\n  KIT --> UAT[UAT sandbox]\n  UAT --> KIT2[DevOps data kit]\n  KIT2 --> PROD[Production]",
+  "keyPoints": [
+    "Use **Data 360 sandboxes** for safe testing.",
+    "**DevOps data kits** for internal promotion; **standard kits** for distribution.",
+    "Deploy in **dependency order**.",
+    "Test **identity edge cases** with realistic data.",
+    "Version configuration in **source control**."
+  ],
+  "limitsAndGotchas": "- Not every component is supported by every data kit type; check the readiness matrix [verify].\n- Sandbox usage consumes credits (often at different multipliers).\n- Production data volumes differ from test; plan performance checks.",
+  "interviewAngle": "Show a **promotion path** and how you **test identity resolution** safely; mention dependency order and credits in sandboxes.",
+  "tags": [
+    "data-360",
+    "governance",
+    "testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not configure directly in production?",
+      "answer": "Identity and mapping changes affect live profiles and activations; mistakes are expensive and hard to roll back."
+    },
+    {
+      "followUp": "What do you include in an identity test data set?",
+      "answer": "Shared emails, typos, different formats of phone numbers, anonymous to known transitions, and records that must not merge."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "slug": "sc-q17",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 17,
+  "question": "Show order status and return eligibility from an ERP in the console. Design the integration.",
+  "summary": "Request and Reply via an Experience API with cache and timeout, vs virtualisation vs replication; fallbacks.",
+  "modelAnswer": "**Options:**\n| Option | Fit |\n|---|---|\n| **Request and Reply** (LWC → Apex → Named Credential → middleware Experience API) | Current, orchestrated data (order + shipment + return eligibility). Best fit |\n| **Data Virtualization** (Salesforce Connect external objects) | Simple row reads with little orchestration; limited logic |\n| **Replication** (batch or CDC into custom objects) | Needed for reporting or sharing in Salesforce; adds storage and staleness |\n\n**Chosen:** Request and Reply through an **Experience API** that composes OMS, shipping and returns rules, with a short-TTL **cache** and **rate limiting**.\n\n**Salesforce side:**\n- Named Credential with an External Credential (OAuth client credentials).\n- Apex with a sensible timeout.\n- Platform Cache per session.\n\n**Resilience:** timeouts show the last cached status with its timestamp. A circuit breaker in middleware. The console never blocks case work.\n\n**Security:** the API enforces that orders belong to the case's customer, and only the needed fields are returned.\n\n**Reuse:** the same API serves the AI agent and the mobile app.",
+  "keyPointsToHit": [
+    "Pattern comparison",
+    "Experience API composition",
+    "Named Credential and External Credential",
+    "Cache and timeouts",
+    "Fallback UX",
+    "Security scoping",
+    "Reuse across channels"
+  ],
+  "redFlagAnswers": [
+    "Direct callouts to the ERP from every component",
+    "No timeout or fallback",
+    "Replicating all orders by default"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you replicate instead?",
+      "answer": "When Salesforce needs to report on orders natively, apply sharing (portal users seeing their orders via sharing sets), run automation on order changes, or work offline. Then replicate a minimal read model through events or batch, and keep the ERP as the system of record."
+    },
+    {
+      "followUp": "What timeout would you set?",
+      "answer": "Short enough to keep the console responsive: a few seconds for a UI-blocking call, with an async refresh. The Apex maximum is much higher (120 s), but a user shouldn't wait that long. Combine it with caching and a 'refresh' affordance."
+    }
+  ],
+  "tags": [
+    "integration"
+  ],
+  "implementation": "d2c-retail-omnichannel",
+  "concept": null
+}

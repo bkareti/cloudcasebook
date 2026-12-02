@@ -1,0 +1,39 @@
+{
+  "slug": "af-q18",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "Design a voice agent for first notice of loss at an insurer.",
+  "summary": "Safety first, scripted verification, incident capture, coverage check, claim creation, async partner bookings, vulnerability hand-off, voice-specific design.",
+  "modelAnswer": "- **Script order:** safety check → verification → incident details → coverage check → claim creation → next steps.\n- **Hand-off:** distress or vulnerability signals → immediate human; complex claims → adjuster with summary.\n- **Actions:** verify policyholder, coverage (policy system), create claim (Flow), towing (partner API, async), SMS summary.\n- **Voice design:** short turns, read-back confirmations, latency budget, async for slow partners.\n- **Security and compliance:** masking, recordings retention, approved scripts.\n- **Testing:** recorded realistic scenarios; **observability** with voice quality monitoring.",
+  "keyPointsToHit": [
+    "Safety-first script",
+    "Verification",
+    "Vulnerability hand-off",
+    "Async slow actions",
+    "Voice design",
+    "Testing with recordings"
+  ],
+  "redFlagAnswers": [
+    "Long chat-style responses on voice",
+    "No vulnerability handling"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you detect distress?",
+      "answer": "Signals from language and explicit statements, plus a scripted question; err on the side of hand-off."
+    },
+    {
+      "followUp": "What if the policy system is down?",
+      "answer": "Create the claim as pending coverage and confirm later."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "voice",
+    "regulated"
+  ],
+  "implementation": "insurance-fnol-voice-agent",
+  "concept": "channels-deployment"
+}

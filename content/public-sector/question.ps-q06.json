@@ -1,0 +1,37 @@
+{
+  "slug": "ps-q06",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "Income limits change on 1 October. Applications from September are still undecided. How does your design handle it?",
+  "summary": "Effective-dated rule versions selected by the application's relevant date, stored with the decision.",
+  "modelAnswer": "- Create a **new decision matrix or expression set version** with start date 1 October; the old version ends 30 September.\n- The application stores the **relevant date** (usually submission date, or as policy defines) and the expression set call uses it to pick the version.\n- Store **rule version, inputs and explanation** with the decision for appeals.\n- Run **both versions' test packs** before 1 October.\n- Communicate to caseworkers which applications are under which rules; reports by rule version.",
+  "keyPointsToHit": [
+    "Effective-dated versions",
+    "Policy-defined relevant date",
+    "Stored version and explanation",
+    "Testing both versions"
+  ],
+  "redFlagAnswers": [
+    "Updating the matrix in place",
+    "Recalculating everything manually"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if policy says applications pending on 1 October get the new, higher limits?",
+      "answer": "Then the relevant date is the decision date for those cases; implement it as a policy parameter, not a code change."
+    },
+    {
+      "followUp": "How do you handle an appeal from a decision made under the old rules?",
+      "answer": "Show the stored version, inputs and explanation; rerun that version if needed."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "business-rules",
+    "benefits"
+  ],
+  "implementation": "state-benefits-modernisation",
+  "concept": "business-rules-engine"
+}

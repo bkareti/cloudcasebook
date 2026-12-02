@@ -1,0 +1,180 @@
+{
+  "slug": "county-food-inspections",
+  "title": "Risk-based food safety inspections for a county health department",
+  "summary": "A county health department schedules restaurant inspections by risk, performs them offline on tablets, records violations against the food code, manages complaints and enforcement, and publishes inspection results.",
+  "industry": "Public health",
+  "scale": "Illustrative design parameters: about 6,000 food establishments, 15,000 inspections a year, 40 inspectors, a few thousand public complaints a year.",
+  "isComposite": true,
+  "order": 4,
+  "problemStatement": "Inspections were scheduled by calendar rather than risk; inspectors wrote reports at night from paper notes; complaints arrived by phone and email with no grouping; the public results website was updated manually and late.",
+  "businessContext": "A county environmental health department issuing food permits, with a state food code, a public results page required by local ordinance, and an older inspection database.",
+  "solution": "- **Food permits** as authorisation types with annual renewals and fees.\n- **Inspection templates** (routine, follow-up, complaint) as action plan templates with indicators linked to food code sections and violation types.\n- **Risk scoring** (rules engine) from establishment type, violation history and complaints sets inspection frequency.\n- **Field Service** schedules and routes visits; inspectors complete inspections **offline** with photos and signatures.\n- **Public complaints** via portal, phone and an agent; similar complaints grouped and linked to inspections.\n- **Enforcement** actions (re-inspection, fines, closure) tracked to resolution.\n- **Public results** published automatically after supervisor approval with redaction rules.",
+  "landscapeDiagramMermaid": "flowchart LR\n  PUB[Public] --> SITE[Complaints and results site]\n  OPS[Food businesses] --> PORT[Permit portal]\n  SITE --> PSS[Public Sector Solutions]\n  PORT --> PSS\n  INSP[Inspectors offline] --> FSL[Field Service mobile]\n  FSL --> PSS\n  PSS --> BRE[Risk scoring rules]\n  PSS -->|publish| RES[(Public results page)]\n  OLD[(Legacy inspection DB)] -->|history migration| PSS",
+  "dataModelDiagramMermaid": "erDiagram\n  BUSINESS_LICENSE ||--o{ VISIT : \"inspected in\"\n  VISIT ||--o{ ASSESSMENT_TASK : includes\n  ASSESSMENT_TASK }o--|| ASSESSMENT_INDICATOR_DEFINITION : answers\n  ASSESSMENT_INDICATOR_DEFINITION }o--o{ REGULATORY_CODE : \"linked to\"\n  VISIT ||--o{ REGULATORY_CODE_VIOLATION : records\n  REGULATORY_CODE_VIOLATION ||--o{ VIOLATION_ENFORCEMENT_ACTION : \"enforced by\"\n  PUBLIC_COMPLAINT }o--o{ VISIT : triggers",
+  "securityAndSharing": "- Inspectors see establishments and visits in their district; supervisors across districts.\n- Complainant identity visible only to intake staff and supervisors, never to the establishment or on public results.\n- Food businesses see their own permits, inspection reports and violations on the portal.\n- Public results show establishment, date, score and summarised violations only.",
+  "ldvAndPerformance": "- Assessment task answers grow by roughly 40 per inspection; older inspections beyond the retention period are archived with summary results kept.\n- Offline briefcase limited to the inspector's scheduled visits plus history for those establishments.\n- Photos compressed on device; large attachments uploaded on Wi-Fi.",
+  "governanceAndDevOps": "Food code updates handled as new template and indicator versions with an effective date; completed inspections keep their original version. Field pilots before each release that affects mobile.",
+  "outcomesMetrics": "Measured: high-risk establishments inspected on schedule, report completion time after inspection, repeat violations, complaint-to-inspection time, and public results freshness.",
+  "lessonsLearned": "Offline photo handling and device storage caused the most issues; test with real volumes. Agree redaction rules for public results with legal before build.",
+  "tags": [
+    "public-sector",
+    "inspections",
+    "field-service",
+    "compliance"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Visit",
+      "kind": "STANDARD",
+      "keyFields": [
+        "PlannedVisitStartTime",
+        "Visit_Type__c",
+        "Score__c",
+        "Approved_For_Publication__c"
+      ],
+      "relationships": "Lookup to account, place and licence; action plan.",
+      "purpose": "Each inspection."
+    },
+    {
+      "objectName": "AssessmentIndicatorDefinition",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "DataType",
+        "Food_Code_Section__c"
+      ],
+      "relationships": "Linked to regulatory codes and violation types.",
+      "purpose": "Each checklist question."
+    },
+    {
+      "objectName": "RegulatoryCodeViolation",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Severity__c",
+        "Corrected_On_Site__c"
+      ],
+      "relationships": "Lookups to visit, regulatory code and violation type.",
+      "purpose": "Violations found."
+    },
+    {
+      "objectName": "ViolationEnforcementAction",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Action_Type__c",
+        "Due_Date__c",
+        "Status"
+      ],
+      "relationships": "Master-detail to violation.",
+      "purpose": "Re-inspections, fines, closures."
+    },
+    {
+      "objectName": "PublicComplaint",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Category",
+        "Status",
+        "Grouping_Key__c"
+      ],
+      "relationships": "Linked to cases and visits.",
+      "purpose": "Complaints from the public."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Public results publication",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "County website",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Results must be published after approval without manual work.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event to integration layer, which updates the website's data store",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 15,000 a year.",
+      "errorHandlingRetry": "Retries; nightly full reconciliation of published results.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Inspection history migration",
+      "sourceSystem": "Legacy inspection DB",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Risk scoring needs violation history.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "One-time load of five years of history.",
+      "errorHandlingRetry": "Error files reprocessed; record counts reconciled.",
+      "securityAuth": "Integration layer calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Permit fee payments",
+      "sourceSystem": "Salesforce (portal)",
+      "targetSystem": "Payment provider",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Businesses pay renewal fees online.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Hosted payment page with callback",
+      "middleware": null,
+      "frequencyVolume": "Peaks at renewal season.",
+      "errorHandlingRetry": "Idempotent callbacks and daily reconciliation.",
+      "securityAuth": "Signed callbacks; no card data stored."
+    },
+    {
+      "name": "Address and parcel validation",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "County GIS",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Accurate locations for routing and district assignment.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST map service",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "On new establishments and changes.",
+      "errorHandlingRetry": "Fallback to manual validation.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Mobile approach",
+      "context": "Inspectors work in basements and rural areas with poor signal.",
+      "decision": "Field Service mobile with offline briefcase.",
+      "optionsConsidered": [
+        "Online-only mobile app",
+        "Field Service mobile offline"
+      ],
+      "chosenOption": "Field Service mobile offline",
+      "rationale": "Reliable offline capture, scheduling and routing.",
+      "tradeoffs": "Device management and offline testing effort."
+    },
+    {
+      "title": "Risk scoring location",
+      "context": "Scores depend on history and complaints; policy sets weights.",
+      "decision": "Business Rules Engine expression set run nightly in batch.",
+      "optionsConsidered": [
+        "Apex formula code",
+        "Business Rules Engine"
+      ],
+      "chosenOption": "Business Rules Engine",
+      "rationale": "Policy staff can adjust weights with versioning.",
+      "tradeoffs": "Batch orchestration still needed."
+    },
+    {
+      "title": "Public results",
+      "context": "Ordinance requires publication within days.",
+      "decision": "Automated publication after supervisor approval.",
+      "optionsConsidered": [
+        "Manual website updates",
+        "Automated publication after approval"
+      ],
+      "chosenOption": "Automated publication after approval",
+      "rationale": "Timely and consistent; approval step controls quality.",
+      "tradeoffs": "Redaction rules must be precise."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A county health department moved food inspections to Public Sector Solutions: risk-based scheduling with the rules engine, Field Service offline inspections with checklists linked to the food code, violations and enforcement, complaint grouping, and automatic publication of approved results.",
+    "starStory": "Situation: inspectors lost work when tablets ran out of storage with photos. Task: make offline capture reliable. Action: on-device compression, smaller briefcases, Wi-Fi-only upload for large files and a storage warning. Result: no more lost inspections in the pilot districts.",
+    "whatIdDoDifferently": "Run a field pilot with real devices before finishing the build, and settle publication redaction rules in discovery."
+  }
+}

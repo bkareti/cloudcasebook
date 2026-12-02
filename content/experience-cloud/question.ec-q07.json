@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q07",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "Design self-registration for an existing customer base so that new portal users link to their existing records.",
+  "summary": "Verification with identifier + one-time code, matching to person account or contact, duplicate prevention, licence and profile assignment.",
+  "modelAnswer": "1. **Collect an identifier** the customer knows (customer number, policy number) and send a **one-time code** to the phone or email already on file.\n2. **Verify** the code; on success, find the existing **person account or contact**.\n3. **Create the user** on that contact with the right **licence and profile/permission set group**; set username conventions.\n4. **No match:** offer a manual verification path (support case) rather than creating a duplicate.\n5. **Protect against abuse:** rate limiting, CAPTCHA, lockouts after failed attempts.\n6. **Social sign-on** links through the same matching logic in a registration handler.",
+  "keyPointsToHit": [
+    "Identifier + one-time code to known channel",
+    "Match, don't create",
+    "Licence and permission assignment",
+    "Fallback without duplicates",
+    "Abuse protection"
+  ],
+  "redFlagAnswers": [
+    "Creating new accounts on every registration",
+    "Verification by email typed in the form"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why send the code to the existing channel instead of the one typed in?",
+      "answer": "So an attacker who knows a customer number can't register with their own email and take over the account."
+    },
+    {
+      "followUp": "What about customers without contact details on file?",
+      "answer": "A manual verification process (documents, call-back) handled by support, then an invitation."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "identity"
+  ],
+  "implementation": null,
+  "concept": "site-identity"
+}

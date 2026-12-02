@@ -1,0 +1,40 @@
+{
+  "slug": "sc-q16",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "Design automatic case creation from IoT asset alerts without creating case storms.",
+  "summary": "Correlate upstream, high-volume Platform Events, idempotent upsert on an incident key, case-per-incident, cascade handling.",
+  "modelAnswer": "1. **Don't send raw telemetry to Salesforce.** Detect anomalies and **correlate upstream** in the IoT or stream platform: windowing per asset and fault, plus fleet-level cascade detection.\n2. **Publish incidents** as a **high-volume Platform Event** through the Pub/Sub API, with an incident key, asset serial, fault code, severity and timestamps.\n3. **Subscribe idempotently:** an Apex trigger (batch processing) **upserts** a Case on `Incident_Key__c`. Repeat alerts increment a counter and update last-seen instead of creating cases.\n4. **Enrich:** link the Asset and the entitlement from the service contract, set priority from severity and contract, and route via Omni-Channel.\n5. **Cascades:** a fleet-wide fault creates one **parent** incident with child cases per affected customer.\n6. **Resilience:** replay from the stored replay ID after subscriber outages, monitor publishing and delivery allocations [verify], and dead-letter logging for poison events.\n7. **Next steps:** remote diagnosis, then a work order into Field Service if on-site work is needed.",
+  "keyPointsToHit": [
+    "Upstream correlation",
+    "Platform Events for decoupling and replay",
+    "Idempotent upsert on an incident key",
+    "Case-per-incident with alert counter",
+    "Fleet cascade parent case",
+    "Allocations and monitoring"
+  ],
+  "redFlagAnswers": [
+    "One case per raw alert",
+    "Synchronous REST inserts from devices",
+    "No idempotency (duplicates on replay)",
+    "Correlation logic inside Flow at telemetry scale"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why Platform Events over direct REST inserts?",
+      "answer": "Events decouple the publisher from Salesforce transaction limits and availability, allow replay after an outage, let several consumers react to one event, and are processed in batches by triggers. Direct inserts couple the IoT platform to Salesforce latency and limits, and lose messages during outages unless the publisher queues them."
+    },
+    {
+      "followUp": "What happens if the subscriber fails for an hour?",
+      "answer": "Events are retained for a limited window (high-volume events are kept for a period such as 72 hours [verify]). The subscriber resumes from its last replay ID, and idempotent processing makes reprocessing safe. Monitor subscriber health and alert on lag."
+    }
+  ],
+  "tags": [
+    "integration",
+    "field-service"
+  ],
+  "implementation": "utilities-asset-service",
+  "concept": null
+}

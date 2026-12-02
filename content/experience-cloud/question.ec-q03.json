@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q03",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 3,
+  "question": "LWR or Aura for a new customer site?",
+  "summary": "LWR for performance, publish-time delivery, clean URLs and LWC; Aura only if a needed template or component is Aura-only.",
+  "modelAnswer": "- **LWR:** components frozen at **publish** and served statically (fast, CDN), **custom URL paths**, Lightning Web Security, LWC only. Where new features land.\n- **Aura:** more prebuilt templates and Aura components, slower pages, `/s/` URLs.\n\n**Decision:** default to **LWR**; check that every required standard component, template feature and AppExchange component exists for LWR. If something critical is Aura-only, consider building it in LWC or accept Aura with a migration plan.\n\nRemember the **publishing** step in releases and that Aura → LWR is a rebuild.",
+  "keyPointsToHit": [
+    "LWR publishing model",
+    "Clean URLs, LWS",
+    "Component coverage check",
+    "Aura trade-offs",
+    "Release impact"
+  ],
+  "redFlagAnswers": [
+    "Choosing Aura by habit",
+    "Not knowing about publishing"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you migrate an Aura site to LWR?",
+      "answer": "Rebuild on an LWR template, replace Aura components with LWCs, recreate navigation and SEO redirects, run both briefly and switch the domain."
+    },
+    {
+      "followUp": "Why are LWR sites faster?",
+      "answer": "Pages and components are generated at publish time and cached, including on a CDN, and LWC is lighter than Aura."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "lwr"
+  ],
+  "implementation": null,
+  "concept": "lwr-vs-aura-sites"
+}

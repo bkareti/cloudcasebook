@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "tags": [
+    {
+      "slug": "portal",
+      "label": "Self-service portal"
+    },
+    {
+      "slug": "sharing",
+      "label": "Sharing"
+    },
+    {
+      "slug": "security",
+      "label": "Security"
+    },
+    {
+      "slug": "architecture",
+      "label": "Architecture"
+    },
+    {
+      "slug": "integration",
+      "label": "Integration"
+    },
+    {
+      "slug": "experience-cloud",
+      "label": "Experience Cloud"
+    },
+    {
+      "slug": "lwr",
+      "label": "LWR sites"
+    }
+  ],
+  "clouds": [
+    {
+      "cloud": {
+        "slug": "sample-cloud",
+        "name": "Sample Cloud (template)",
+        "summary": "Portals and sites for customers and partners: licensing, external sharing, LWR vs Aura, guest security, identity and scale.",
+        "status": "PLANNED",
+        "kind": "PRODUCT",
+        "accent": "sky",
+        "order": 99,
+        "introduction": "### In one sentence\n\n**Experience Cloud lets you build branded sites and portals where customers, partners and the public work with your Salesforce data and processes.**\n\n> **Interview one-liner:** \"Experience Cloud is how Salesforce opens a controlled window to people outside the company: the same data and processes, with external identity, licences and sharing designed for scale.\"\n\n### An analogy: a hotel's public areas and guest rooms\n\n| Hotel | Experience Cloud |\n|---|---|\n| The lobby anyone can walk into | **Public pages** for guest (unauthenticated) users |\n| A room key for registered guests | **Customer logins** with access to their own records |\n| Staff-only areas for contractors | **Partner** portals with partner roles |\n\n### Same idea, explained to four audiences\n\n| Audience | Say it like this |\n|---|---|\n| **Business sponsor** | \"Customers and partners serve themselves around the clock, using the same data our teams use.\" |\n| **Developer** | \"LWR sites with Lightning Web Components, Apex with sharing and user mode, and guest access kept minimal.\" |\n\n### When you need it (and when you don't)\n\n- You need **authenticated self-service** on Salesforce data (cases, orders, deals, applications).\n- A purely marketing website with no Salesforce data is better served by a CMS.",
+        "conceptMapMermaid": "mindmap\n  root(Experience Cloud)\n    Sites and templates\n      LWR vs Aura\n      Branding and CMS\n    Access\n      Licences\n      External sharing\n      Guest security\n    Identity\n      Login and registration\n      SSO and social sign-on\n    Scale\n      Performance and caching"
+      },
+      "concepts": [
+        {
+          "slug": "sample-lwr-vs-aura-sites",
+          "title": "LWR vs Aura sites",
+          "summary": "The two site runtimes: Lightning Web Runtime (fast, LWC-only, publish-time caching) and Aura (older, more prebuilt templates and components), and how to choose.",
+          "theme": "Sites and templates",
+          "order": 1,
+          "simpleExplanation": "Experience Cloud sites run on one of two runtimes.\n\n| | **LWR (Lightning Web Runtime)** | **Aura** |\n|---|---|---|\n| Components | Lightning Web Components only | Aura and LWC |\n| Performance | Fast; pages are cached and served from a CDN after publishing | Slower page loads |\n| Templates | Build Your Own (LWR), Microsite and newer templates | Customer Service, Partner Central and other prebuilt templates |\n| Direction | Where Salesforce invests for new sites | Mature, still supported |\n\n**Choose LWR** for new, performance-sensitive sites built with LWC. **Choose Aura** when you need a prebuilt template or component that LWR doesn't offer yet [verify current feature parity].",
+          "analogy": "LWR is a **modern prefabricated house**: fast to deliver and efficient, but you build it from newer parts. Aura is an **older, fully furnished house**: more ready-made rooms, but slower and harder to renovate.",
+          "example": "A utility's customer portal is built on **LWR** for speed on mobile. Account and billing pages use custom LWCs calling Apex with `WITH USER_MODE`. The team checked that every standard component they needed was available in LWR before deciding.",
+          "diagramMermaid": "flowchart TD\n  Q{New site?} -->|yes| P{Needs a component only Aura has?}\n  P -->|no| LWR[LWR site]\n  P -->|yes| AURA[Aura site]\n  Q -->|existing Aura site| M[Plan migration when LWR covers the needs]",
+          "keyPoints": [
+            "Two runtimes: **LWR** (LWC-only, fast, cached) and **Aura** (older, more prebuilt templates).",
+            "Default to **LWR** for new sites; check component and template coverage first.",
+            "LWR changes are visible to users after **publishing** because pages are cached."
+          ],
+          "limitsAndGotchas": "- Aura components can't run on LWR sites.\n- Publishing is needed for many LWR changes to reach users.\n- Feature parity between templates changes by release [verify].",
+          "interviewAngle": "Expect \"which template and runtime would you choose?\". Answer with performance, component availability and the team's LWC skills, then mention guest security.",
+          "tags": [
+            "experience-cloud",
+            "lwr",
+            "portal"
+          ],
+          "followUps": [
+            {
+              "followUp": "Can you migrate an Aura site to LWR?",
+              "answer": "There's no automatic conversion: you rebuild the site on an LWR template and replace Aura components with LWCs. Plan it as a project."
+            },
+            {
+              "followUp": "Why does LWR feel faster?",
+              "answer": "Pages are generated at publish time and cached (including on a CDN), and LWC is lighter than Aura."
+            }
+          ]
+        }
+      ],
+      "implementations": [
+        {
+          "slug": "sample-utility-portal",
+          "title": "Customer self-service portal for a utility",
+          "summary": "Two million residential customers view bills, report faults and manage move-in and move-out on an LWR site, with billing data from SAP.",
+          "industry": "Utilities",
+          "scale": "Illustrative design parameters: about 2 million customer logins, peaks after bill runs.",
+          "isComposite": true,
+          "order": 1,
+          "problemStatement": "Customers phoned the contact centre for routine requests (bill copies, meter readings, moving home), driving cost and long waits.",
+          "businessContext": "A regulated utility with SAP billing and an existing Service Cloud org for agents.",
+          "solution": "An **LWR** customer site on Experience Cloud with Customer Community login licences. Customers see their accounts, bills and cases through sharing sets, submit service requests through screen flows, and see bills retrieved live from SAP.",
+          "landscapeDiagramMermaid": "flowchart LR\n  C[Customers] --> S[LWR customer site]\n  S --> SF[Salesforce: cases, accounts]\n  SF --> MW[Middleware]\n  MW --> SAP[(SAP billing)]",
+          "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ CASE : raises\n  ACCOUNT ||--o{ SERVICE_POINT : has",
+          "securityAndSharing": "External OWD Private; sharing sets give each customer their own account's records; guest users only see public pages and a fault-report form.",
+          "ldvAndPerformance": "Two million users spread across person accounts; bills are not stored in Salesforce but fetched on demand.",
+          "governanceAndDevOps": "Site metadata in source control and deployed through the pipeline; publishing is part of the release checklist.",
+          "outcomesMetrics": "Measured: share of requests completed online, contact centre call volume for routine requests, and site response times.",
+          "lessonsLearned": "Decide licensing (login vs member) early, because it shapes sharing and cost.",
+          "tags": [
+            "experience-cloud",
+            "portal",
+            "integration"
+          ],
+          "dataEntities": [
+            {
+              "objectName": "Service_Point__c",
+              "kind": "CUSTOM",
+              "keyFields": [
+                "Meter_Number__c",
+                "Address__c",
+                "Account__c"
+              ],
+              "relationships": "Lookup to Account (the customer).",
+              "purpose": "The supply address and meter a customer is billed for."
+            }
+          ],
+          "integrations": [
+            {
+              "name": "Bill retrieval from SAP",
+              "sourceSystem": "Salesforce (customer site)",
+              "targetSystem": "SAP billing",
+              "pattern": "REQUEST_REPLY",
+              "patternRationale": "The customer needs to see the bill now, and bills are mastered in SAP.",
+              "direction": "OUTBOUND",
+              "protocolOrApi": "REST via middleware (system API)",
+              "middleware": "MuleSoft",
+              "frequencyVolume": "On demand; peaks after monthly bill runs.",
+              "errorHandlingRetry": "5-second timeout; friendly error with retry; cached last bill shown if SAP is slow.",
+              "securityAuth": "Named Credential with External Credential (OAuth client credentials) to middleware."
+            }
+          ],
+          "decisions": [
+            {
+              "title": "Site runtime",
+              "context": "A new, high-traffic, mobile-heavy customer site.",
+              "decision": "Build on LWR.",
+              "optionsConsidered": [
+                "LWR",
+                "Aura"
+              ],
+              "chosenOption": "LWR",
+              "rationale": "Page speed on mobile and the platform's investment direction; all needed components were available.",
+              "tradeoffs": "Some changes only reach users after publishing, and Aura-only components can't be reused."
+            }
+          ],
+          "talkTrack": {
+            "twoMinutePitch": "A utility wanted routine requests online. We built an LWR portal for two million customers with sharing sets, live bills from SAP via middleware, and screen flows for service requests.",
+            "starStory": "Situation: bill-run peaks overloaded SAP lookups. Task: keep the portal responsive. Action: added caching of the last bill and timeouts in middleware. Result: the portal stayed usable during peaks.",
+            "whatIdDoDifferently": "Load-test the bill lookups with production-like peaks earlier."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "slug": "sample-q01",
+          "type": "DESIGN",
+          "difficulty": "INTERMEDIATE",
+          "mustPrepare": false,
+          "order": 1,
+          "question": "Design the access model for a customer portal where each customer sees only their own bills, cases and service points.",
+          "summary": "Licence choice, external OWD Private, sharing sets by account, guest limits, and Apex with sharing.",
+          "modelAnswer": "- **Licence:** Customer Community (login-based for occasional users).\n- **External OWD:** Private for Account, Case and Service Point.\n- **Sharing sets:** grant access to records whose Account matches the user's account.\n- **Guest users:** public pages and a fault-report form only; no personal data.\n- **Code:** Apex controllers `with sharing` and `WITH USER_MODE`; never trust IDs from the browser.",
+          "keyPointsToHit": [
+            "Licence choice",
+            "External OWD Private",
+            "Sharing sets",
+            "Guest limits",
+            "Secure Apex"
+          ],
+          "redFlagAnswers": [
+            "Public external OWD",
+            "Guest access to customer data"
+          ],
+          "followUps": [
+            {
+              "followUp": "A customer has two properties on different accounts. How do they see both?",
+              "answer": "Use a sharing approach that covers both accounts (for example a relationship object driving Apex sharing, or Customer Community Plus with roles) and test it carefully."
+            },
+            {
+              "followUp": "How do you protect guest-accessible Apex?",
+              "answer": "Keep it minimal, run with sharing, validate every input and return only non-sensitive data."
+            }
+          ],
+          "tags": [
+            "experience-cloud",
+            "sharing",
+            "security"
+          ],
+          "implementation": "sample-utility-portal",
+          "concept": "sample-lwr-vs-aura-sites"
+        }
+      ]
+    }
+  ]
+}

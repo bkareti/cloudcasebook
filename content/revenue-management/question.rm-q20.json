@@ -1,0 +1,36 @@
+{
+  "slug": "rm-q20",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 20,
+  "question": "What role do agents play in Revenue Management, and what guardrails do they need?",
+  "summary": "Agents can generate quotes, recommend products, manage renewals, monitor consumption, explain invoices and prioritise collections; they must use the same pricing and approval paths.",
+  "modelAnswer": "**Uses:** quote generation from natural language, product recommendations, renewal preparation, consumption monitoring and alerts, invoice explanations, collections prioritisation.\n\n**Guardrails:**\n- Use the **same APIs** for pricing and transactions; no side doors.\n- Respect **approvals** and discount limits.\n- **Verify** customer identity in customer-facing agents.\n- **Audit** agent actions.\n- Test agents with pricing edge cases.",
+  "keyPointsToHit": [
+    "Use cases",
+    "Same APIs",
+    "Approvals respected",
+    "Verification and audit",
+    "Testing"
+  ],
+  "redFlagAnswers": [
+    "Agents applying discounts directly"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would an agent explain an invoice?",
+      "answer": "Ground in invoice lines, rating waterfall and asset changes, citing each charge."
+    },
+    {
+      "followUp": "Can an agent renew a contract?",
+      "answer": "It can prepare renewal quotes; approval and acceptance follow normal rules."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "agentforce"
+  ],
+  "implementation": null,
+  "concept": "revenue-agents-devops"
+}

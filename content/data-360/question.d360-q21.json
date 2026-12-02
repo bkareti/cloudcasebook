@@ -1,0 +1,38 @@
+{
+  "slug": "d360-q21",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 21,
+  "question": "Design proactive service from IoT telemetry with Data 360.",
+  "summary": "Aggregate at the edge, stream summaries, streaming insights for faults, data actions to cases and work orders, idempotency and throttling.",
+  "modelAnswer": "1. **Edge aggregation** of raw readings into fault and summary events.\n2. **Streaming Ingestion API** into an engagement DLO/DMO linked to assets.\n3. **Streaming insight**: fault count per asset in a window.\n4. **Data action → platform event → flow** creates a case and work order with context.\n5. **Idempotency** per asset and window; **throttling** during outages.\n6. Agent and technician see telemetry context in a data graph.",
+  "keyPointsToHit": [
+    "Edge aggregation",
+    "Streaming ingestion",
+    "Streaming insights",
+    "Actions to cases and work orders",
+    "Idempotency and throttling"
+  ],
+  "redFlagAnswers": [
+    "Streaming raw sensor data",
+    "No duplicate protection"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where do you keep raw telemetry?",
+      "answer": "In the IoT platform or lakehouse; federate if needed for analysis."
+    },
+    {
+      "followUp": "How do you avoid duplicate cases?",
+      "answer": "Key by asset and fault window; update an open case instead of creating new ones."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "field-service",
+    "automation"
+  ],
+  "implementation": "manufacturer-service-knowledge",
+  "concept": "data-actions-flows"
+}

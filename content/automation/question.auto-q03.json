@@ -1,0 +1,36 @@
+{
+  "slug": "auto-q03",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 3,
+  "question": "Classic approval process or Flow approval process for a new requirement?",
+  "summary": "Classic: simple, mature, delegation and manual next approver; Flow: dynamic routing, parallel stages, background steps, Approvals app; check gaps.",
+  "modelAnswer": "| Choose classic when | Choose a Flow approval process when |\n|---|---|\n| Simple, linear approval with fixed steps | Approvers are **calculated dynamically** |\n| You rely on **delegated approvers** or **manual next-approver selection** | You need **parallel** stages or several groups |\n| The team knows it and it already exists | Approvals must trigger **other systems** (background steps) |\n| | You want everything in Flow Builder and the **Approvals** app |\n\nCheck the current **migration considerations** for features Flow approvals handle differently [verify]. Classic approvals remain supported, so there's no need to rewrite working ones urgently; prefer Flow approvals for new, complex processes.",
+  "keyPointsToHit": [
+    "Decision criteria",
+    "Classic strengths",
+    "Flow approval strengths",
+    "Feature gaps",
+    "No urgent rewrite needed"
+  ],
+  "redFlagAnswers": [
+    "'Classic approvals are retired'",
+    "Choosing without checking gaps"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do Flow approvals pick approvers dynamically?",
+      "answer": "Flow logic (decisions, lookups, formulas) determines the user, queue or group for each approval step at runtime, for example based on amount, region or product."
+    },
+    {
+      "followUp": "Where do approvers act on requests?",
+      "answer": "In the Approvals app and related record components, with recall and reassignment for admins."
+    }
+  ],
+  "tags": [
+    "automation"
+  ],
+  "implementation": null,
+  "concept": "approval-processes"
+}

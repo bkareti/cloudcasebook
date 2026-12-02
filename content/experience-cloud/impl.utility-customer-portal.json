@@ -1,0 +1,169 @@
+{
+  "slug": "utility-customer-portal",
+  "title": "Customer self-service portal for an energy utility",
+  "summary": "Two million residential customers view bills, submit meter readings, report faults and move home on an LWR site, with billing in SAP and an AI agent for common questions.",
+  "industry": "Utilities",
+  "scale": "Illustrative design parameters: about 2 million customers, roughly 1 million logins a month, peaks of several times normal traffic after monthly bill runs.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Most contact-centre calls were routine: bill copies, meter readings, moving home and outage questions. Waiting times were long and cost per contact high.",
+  "businessContext": "A regulated energy supplier with SAP for billing and metering, a Service Cloud org for agents, and an outage management system. Customers expect mobile-first self-service.",
+  "solution": "- **LWR customer site** with passwordless login and MFA for payments; person accounts for customers.\n- **Self-service:** bills (live from SAP), meter reading submission, payment plans, move-in and move-out (screen flows), outage map.\n- **Knowledge** help centre for guests with suggested articles on the contact form.\n- **AI service agent** on the site for tariff, outage and bill questions; hand-off to agents through Omni-Channel.\n- **Cases** raised online land in Service Cloud queues with full context.",
+  "landscapeDiagramMermaid": "flowchart LR\n  C[Customers] --> S[LWR customer site]\n  S --> SF[Salesforce: person accounts, cases, service points]\n  SF -->|request-reply| MW[MuleSoft]\n  MW --> SAP[(SAP billing and metering)]\n  OMS[(Outage management)] -->|events| MW -->|platform events| SF\n  SF --> AG[AI service agent + Omni-Channel]",
+  "dataModelDiagramMermaid": "erDiagram\n  PERSON_ACCOUNT ||--o{ SERVICE_POINT : \"supplied at\"\n  SERVICE_POINT ||--o{ METER_READING : records\n  PERSON_ACCOUNT ||--o{ CASE : raises\n  PERSON_ACCOUNT ||--o{ MOVE_REQUEST : submits",
+  "securityAndSharing": "- Customer Community login licences; external OWD **Private**.\n- **Sharing sets:** service points, readings, move requests and cases where the account is the user's person account.\n- Guest users: Knowledge, outage map and a fault-report form only; guest-created cases owned by a default user.\n- Apex controllers `with sharing` and user mode; bills fetched through middleware, never stored.",
+  "ldvAndPerformance": "- 2 million person accounts and users; sharing sets avoid role growth.\n- Meter readings: only the last 24 months stored; older history virtualised from SAP.\n- LWR publishing and CDN; bill lookups cached in middleware for 15 minutes; load-tested for bill-run peaks.",
+  "governanceAndDevOps": "Site metadata in source control, fortnightly releases with a publish step and accessibility checks; CMS and Knowledge managed by the digital content team with approvals.",
+  "outcomesMetrics": "Measured: share of routine requests completed online, AI agent containment rate, calls per 1,000 customers, site response time at peak, and customer satisfaction.",
+  "lessonsLearned": "Registration matching (customer number plus a one-time code) was harder than expected; involve data quality early. Load test bill-run peaks before go-live.",
+  "tags": [
+    "experience-cloud",
+    "portal",
+    "lwr",
+    "integration"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account (person account)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "PersonEmail",
+        "Customer_Number__c",
+        "Preferred_Contact_Channel__c"
+      ],
+      "relationships": "Parent of service points, cases and move requests; one user per person account.",
+      "purpose": "The customer and their portal identity."
+    },
+    {
+      "objectName": "Service_Point__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Meter_Number__c",
+        "Address__c",
+        "Tariff__c"
+      ],
+      "relationships": "Lookup to Account.",
+      "purpose": "Supply address and meter billed to the customer."
+    },
+    {
+      "objectName": "Meter_Reading__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Reading_Date__c",
+        "Value__c",
+        "Source__c"
+      ],
+      "relationships": "Master-detail to Service Point.",
+      "purpose": "Customer and smart-meter readings (last 24 months)."
+    },
+    {
+      "objectName": "Move_Request__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Move_Date__c",
+        "New_Address__c",
+        "Status__c"
+      ],
+      "relationships": "Lookup to Account.",
+      "purpose": "Move-in and move-out requests handled by back office."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Bill retrieval",
+      "sourceSystem": "Salesforce (site)",
+      "targetSystem": "SAP billing",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Customers need the current bill now; bills are mastered in SAP.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST system API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "On demand; peaks after bill runs.",
+      "errorHandlingRetry": "5-second timeout, cached last bill in middleware, friendly error with retry.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Meter reading submission",
+      "sourceSystem": "Salesforce (site)",
+      "targetSystem": "SAP metering",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "The customer only needs confirmation of receipt; validation happens in SAP.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event consumed by middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 300,000 readings a month.",
+      "errorHandlingRetry": "Idempotency key per reading; status written back; rejected readings create a task.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Customer and service point sync",
+      "sourceSystem": "SAP",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Daily changes to customers, addresses and tariffs; volume suits bulk.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 upsert by external ID",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly delta of about 20,000 records.",
+      "errorHandlingRetry": "Failed rows reprocessed next run; reconciliation report.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Outage alerts",
+      "sourceSystem": "Outage management system",
+      "targetSystem": "Salesforce",
+      "pattern": "UI_UPDATE",
+      "patternRationale": "Customers and agents must see outages as soon as they're declared.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Platform events via Pub/Sub API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Bursty during storms.",
+      "errorHandlingRetry": "Replay from last replay ID; outage records persisted for display.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Site runtime",
+      "context": "New, high-traffic, mobile-heavy customer site.",
+      "decision": "Build on LWR.",
+      "optionsConsidered": [
+        "LWR",
+        "Aura"
+      ],
+      "chosenOption": "LWR",
+      "rationale": "Performance under peak load, clean URLs and the platform's investment direction; required components were available.",
+      "tradeoffs": "Changes need publishing; Aura-only components can't be reused."
+    },
+    {
+      "title": "Licence model",
+      "context": "2 million customers logging in about once a month on average.",
+      "decision": "Customer Community login-based licences.",
+      "optionsConsidered": [
+        "Customer Community login-based",
+        "Customer Community member-based",
+        "Customer Community Plus"
+      ],
+      "chosenOption": "Customer Community login-based",
+      "rationale": "Low average login frequency makes login-based cheaper; no roles or reports needed.",
+      "tradeoffs": "Cost rises if usage grows; usage reviewed quarterly."
+    },
+    {
+      "title": "Bills: store or fetch",
+      "context": "Bills are PDFs and line items mastered in SAP.",
+      "decision": "Fetch on demand through middleware.",
+      "optionsConsidered": [
+        "Copy bills into Salesforce",
+        "Fetch on demand"
+      ],
+      "chosenOption": "Fetch on demand",
+      "rationale": "No storage growth and always current; customers view bills a few times a month.",
+      "tradeoffs": "Dependent on SAP availability; mitigated with caching."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An energy utility wanted routine contacts online. We built an LWR site for two million customers with passwordless login, sharing sets, live bills from SAP, meter readings via events, an outage feed and an AI agent with human hand-off. Three decisions mattered: LWR for performance, login-based licences for cost, and fetching bills rather than copying them.",
+    "starStory": "Situation: bill-run peaks slowed bill lookups. Task: keep the site fast. Action: middleware caching, a 5-second timeout with friendly fallback, and load tests at peak. Result: response times stayed within target during peaks.",
+    "whatIdDoDifferently": "Start registration matching and data quality work in the first sprint, and load test earlier."
+  }
+}

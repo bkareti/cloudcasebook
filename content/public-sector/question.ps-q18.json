@@ -1,0 +1,37 @@
+{
+  "slug": "ps-q18",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "Big-bang or phased migration from a legacy permitting system?",
+  "summary": "Usually phased by permit family with clear ownership, coexistence sync and planned decommissioning.",
+  "modelAnswer": "| Approach | Pros | Cons |\n|---|---|---|\n| **Big bang** | One cutover, no coexistence | High risk, long freeze, massive testing |\n| **Phased by permit family** | Lower risk, early value, learning | Coexistence period, sync, two systems for staff |\n\n**Recommendation:** phase by permit family or department, **assign ownership per family**, keep non-owned records **read-only**, sync legacy records into Salesforce for unified search and public lookup, and **decommission** on a date agreed with records management.",
+  "keyPointsToHit": [
+    "Risk comparison",
+    "Ownership during coexistence",
+    "Read-only sync",
+    "Decommissioning plan"
+  ],
+  "redFlagAnswers": [
+    "Two-way editing in both systems",
+    "No decommissioning date"
+  ],
+  "followUps": [
+    {
+      "followUp": "What do you migrate first?",
+      "answer": "Active records for the first permit family: open applications, active permits, pending inspections; history as needed."
+    },
+    {
+      "followUp": "How do staff know which system to use?",
+      "answer": "Clear rules by permit family, banners in both systems, and training."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "integration",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "public-sector-integration-modernisation"
+}

@@ -1,0 +1,179 @@
+{
+  "slug": "manufacturer-service-knowledge",
+  "title": "Grounding service agents in manuals and telemetry for an equipment manufacturer",
+  "summary": "A manufacturer indexes manuals, bulletins and resolved cases for retrieval, streams equipment telemetry for proactive service, unifies accounts across dealers and direct customers, and powers a service agent and partner portal answers.",
+  "industry": "Manufacturing",
+  "scale": "Illustrative design parameters: 12,000 documents, 400,000 historical cases, 60,000 connected machines sending telemetry, 1,500 dealers.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Technicians searched shared drives for bulletins; answers to the same question differed by region; failures were discovered only when customers called.",
+  "businessContext": "An industrial equipment manufacturer selling direct and through dealers, with Service Cloud, an Experience Cloud partner portal, a document management system, an IoT platform and Field Service.",
+  "solution": "- **Unstructured ingestion** of manuals, bulletins and knowledge articles; **hybrid search index** so part and error codes match exactly.\n- **Custom retrievers** filter by product line, model year and audience (internal or partner).\n- **Resolved cases** (long text fields) indexed separately for \"similar issue\" retrieval.\n- **Telemetry** streamed from the IoT platform; **streaming insights** detect fault patterns; **data actions** create proactive cases and work orders.\n- **Unified accounts** across dealer and direct records.\n- **Service agent** and partner portal agent ground answers with citations.",
+  "landscapeDiagramMermaid": "flowchart LR\n  DMS[(Document management)] --> D360[Data 360]\n  KB[Knowledge and cases] --> D360\n  IOT[IoT platform] -->|streaming| D360\n  D360 --> IDX[Hybrid search indexes]\n  IDX --> RET[Retrievers]\n  RET --> AGT[Service and partner agents]\n  D360 -->|data actions| FS[Proactive cases and work orders]",
+  "dataModelDiagramMermaid": "erDiagram\n  UNIFIED_ACCOUNT ||--o{ ACCOUNT : links\n  ACCOUNT ||--o{ ASSET : owns\n  ASSET ||--o{ TELEMETRY_EVENT : emits\n  DOCUMENT_UDMO ||--o{ DOCUMENT_CHUNK : \"chunked into\"\n  ASSET ||--o{ CASE : \"serviced in\"",
+  "securityAndSharing": "- Separate indexes or retriever filters for internal-only bulletins vs partner-visible documents.\n- Partner agent retrieval filtered by audience and the dealer's product lines.\n- Telemetry visible to service and the owning account only.",
+  "ldvAndPerformance": "- Documents reindexed incrementally on change; full reindex only on chunking changes.\n- Telemetry aggregated at the edge to fault and summary events before streaming.\n- Retrieval latency tested with realistic question sets.",
+  "governanceAndDevOps": "Content owners certify documents before indexing; evaluation question sets per product line run on each index change; DevOps data kits for index and retriever promotion.",
+  "outcomesMetrics": "Measured: answer accuracy on evaluation sets, citation rate, first-time fix rate, proactive cases vs reactive, partner portal deflection, and unstructured processing credits.",
+  "lessonsLearned": "Document clean-up (duplicates, outdated bulletins) improved answers more than any tuning. Testing parsing with Intelligent Context revealed table issues early.",
+  "tags": [
+    "data-360",
+    "rag",
+    "field-service",
+    "agentforce"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Document UDMO",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Title",
+        "ProductLine",
+        "Audience",
+        "Version"
+      ],
+      "relationships": "Chunks and embeddings in the search index.",
+      "purpose": "Manuals and bulletins."
+    },
+    {
+      "objectName": "Case (long text)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Subject",
+        "Resolution",
+        "Product"
+      ],
+      "relationships": "Indexed via hybrid search.",
+      "purpose": "Similar-issue retrieval."
+    },
+    {
+      "objectName": "Telemetry DLO/DMO",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "AssetId",
+        "EventTime",
+        "FaultCode",
+        "Reading"
+      ],
+      "relationships": "Related to asset.",
+      "purpose": "Machine events for streaming insights."
+    },
+    {
+      "objectName": "UnifiedAccount",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "Dealer flag"
+      ],
+      "relationships": "Links dealer and direct records.",
+      "purpose": "One account view."
+    },
+    {
+      "objectName": "Fault streaming insight",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "FaultCount24h",
+        "LastFaultCode"
+      ],
+      "relationships": "Per asset.",
+      "purpose": "Triggers proactive service."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Document ingestion",
+      "sourceSystem": "Document management system",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Only certified documents should be indexed, on change.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Cloud storage or connector with incremental sync",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hundreds of changes a week.",
+      "errorHandlingRetry": "Failed parses reported to content owners.",
+      "securityAuth": "Read-only service account."
+    },
+    {
+      "name": "Telemetry",
+      "sourceSystem": "IoT platform",
+      "targetSystem": "Data 360",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Faults must trigger action within minutes.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Ingestion API (streaming)",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Millions of summary events a day.",
+      "errorHandlingRetry": "Buffering and replay in middleware.",
+      "securityAuth": "Ingestion API via an External Client App (OAuth client credentials or JWT) scoped to the Data 360 ingestion permissions."
+    },
+    {
+      "name": "Proactive service",
+      "sourceSystem": "Data 360",
+      "targetSystem": "Service and Field Service",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Faults above threshold become cases and work orders.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Data action to platform event and flow",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Idempotent per asset and fault window.",
+      "securityAuth": "Internal platform event."
+    },
+    {
+      "name": "Dealer accounts",
+      "sourceSystem": "Dealer management system",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Dealer customer records need unification with direct accounts.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk Ingestion API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly.",
+      "errorHandlingRetry": "Reconciliation reports.",
+      "securityAuth": "Ingestion API via an External Client App (OAuth client credentials or JWT) scoped to the Data 360 ingestion permissions."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Search type",
+      "context": "Questions often include part numbers and error codes.",
+      "decision": "Hybrid search.",
+      "optionsConsidered": [
+        "Vector search",
+        "Hybrid search"
+      ],
+      "chosenOption": "Hybrid search",
+      "rationale": "Keyword similarity catches exact codes semantic search misses.",
+      "tradeoffs": "Slightly more configuration and tuning."
+    },
+    {
+      "title": "Audience separation",
+      "context": "Some bulletins are internal only.",
+      "decision": "Retriever filters on audience plus separate partner index for sensitive lines.",
+      "optionsConsidered": [
+        "One index without filters",
+        "Filters and separate indexes"
+      ],
+      "chosenOption": "Filters and separate indexes",
+      "rationale": "Prevents internal content reaching partners.",
+      "tradeoffs": "More indexes to maintain."
+    },
+    {
+      "title": "Telemetry granularity",
+      "context": "Raw sensor data is huge.",
+      "decision": "Edge aggregation to fault and summary events.",
+      "optionsConsidered": [
+        "Stream raw readings",
+        "Stream aggregated events"
+      ],
+      "chosenOption": "Stream aggregated events",
+      "rationale": "Controls volume and credits while keeping actionable signals.",
+      "tradeoffs": "Fine-grained analysis stays in the IoT platform."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An equipment manufacturer grounded service agents in manuals, bulletins and resolved cases using hybrid search with audience-filtered retrievers, and streamed aggregated telemetry for streaming insights that create proactive cases and work orders.",
+    "starStory": "Situation: the partner agent once cited an internal-only bulletin in testing. Task: guarantee separation. Action: added audience metadata, separate partner indexes for sensitive product lines and automated tests that try to retrieve restricted content. Result: zero leaks in subsequent test cycles and sign-off from legal.",
+    "whatIdDoDifferently": "Clean and certify content before indexing, and build retrieval tests for restricted content from the start."
+  }
+}

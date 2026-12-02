@@ -1,0 +1,35 @@
+{
+  "slug": "interoperability",
+  "title": "Interoperability: MCP, A2A, AgentExchange and Agent Fabric",
+  "summary": "Connecting agents to external tools with the MCP client, exposing Salesforce to other AI hosts, agent-to-agent collaboration with A2A, AgentExchange, and governing a multi-vendor agent estate with Agent Fabric.",
+  "theme": "Reach and scale",
+  "order": 11,
+  "simpleExplanation": "| Option | Direction | Use when |\n|---|---|---|\n| **Classic API actions** | Agentforce → system | Stable, well-defined integrations with Named Credentials or MuleSoft |\n| **MCP client** | Agentforce → MCP server tools | Many tools exposed by an MCP server; admins pick which tools to allow |\n| **Agentforce as MCP server / headless toolkit** | External AI host → Salesforce | Claude, Slack or other hosts use Salesforce capabilities [verify product names] |\n| **Outbound A2A** | Agentforce → external agent | Delegate a task to a specialist agent on another platform |\n| **Inbound A2A** | External agent → Agentforce | Another platform asks your agent as an expert |\n\n**AgentExchange**: marketplace for agents, actions, MCP servers and templates.\n\n**Agent Fabric** (formerly MuleSoft Agent Fabric): discovery, governance, orchestration and observability across agents from several vendors; Dreamforce 2026 also announced **MCP Risk Scores** that flag risks such as prompt injection and tool poisoning when registering MCP servers [verify].\n\n**Decision guide**\n- One system, stable API → **API action**.\n- Many tools from one provider → **MCP**.\n- Another agent should own the task end to end → **A2A**.",
+  "analogy": "MCP is a **universal power adapter** for tools; A2A is **two departments emailing each other** to hand over work; Agent Fabric is the **facilities manager** keeping a register of every adapter and department and checking they're safe.",
+  "example": "A logistics company's service agent uses an MCP server from its warehouse management vendor for stock and dispatch tools, delegates customs questions to a partner's customs agent via A2A, and registers all agents and servers in Agent Fabric with policies on which tools each agent may use.",
+  "diagramMermaid": "flowchart LR\n  AF[Agentforce agent] -->|API action| SYS[(Core system)]\n  AF -->|MCP client| MCP[Vendor MCP server]\n  AF -->|outbound A2A| EXT[Partner agent]\n  HOST[External AI host] -->|MCP| AF\n  FAB[Agent Fabric] -.->|govern and observe| AF\n  FAB -.-> MCP\n  FAB -.-> EXT",
+  "keyPoints": [
+    "**API actions** for stable integrations, **MCP** for tool catalogues, **A2A** for agent delegation.",
+    "Salesforce can be an **MCP server** to other AI hosts.",
+    "**AgentExchange** for prebuilt agents, actions and servers.",
+    "**Agent Fabric** governs multi-vendor agents.",
+    "Vet MCP servers for **security risks**."
+  ],
+  "limitsAndGotchas": "- Some interoperability features were beta or pilot at points in 2025–2026; check current status [verify].\n- External tools expand the attack surface; restrict tools per agent and monitor.\n- Cross-platform observability needs correlation IDs and shared logging.",
+  "interviewAngle": "Use the **decision guide** and add **governance**: registry, allowed tools, risk checks, monitoring.",
+  "tags": [
+    "agentforce",
+    "interoperability",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not just use MCP for everything?",
+      "answer": "Stable, critical integrations often benefit from explicit API contracts, error handling and testing; MCP shines for broad tool catalogues and fast onboarding."
+    },
+    {
+      "followUp": "How do you trust a third-party MCP server?",
+      "answer": "Vet the provider, restrict exposed tools, review risk scores and permissions, test for injection, and monitor usage."
+    }
+  ]
+}

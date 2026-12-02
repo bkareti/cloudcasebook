@@ -1,0 +1,157 @@
+{
+  "slug": "cpq-migration-program",
+  "title": "Migrating an enterprise from Salesforce CPQ and Billing packages to Revenue Management",
+  "summary": "An enterprise with a heavily customised CPQ and Billing package implementation migrates to Revenue Management in phases by product line, simplifying pricing, migrating active subscriptions as assets, and running coexistence rules until renewals.",
+  "industry": "Technology hardware and services",
+  "scale": "Illustrative design parameters: 1,800 CPQ price rules, 400 product rules, 30,000 active subscriptions, 12 integrations on SBQQ objects.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "CPQ calculation was slow, QCP JavaScript was fragile, Billing package customisations broke on upgrades, and new subscription and usage models couldn't be supported.",
+  "businessContext": "A hardware and services company with Salesforce CPQ and the Billing managed package, an ERP, a partner portal and many reports and integrations built on SBQQ objects.",
+  "solution": "- **Assessment**: inventory of price rules, product rules, QCP code, templates, integrations and reports; usage analysis.\n- **Simplify**: retire unused rules; standardise discounts; redesign catalog with classifications and selling models.\n- **Phase 1**: services and software product lines in Revenue Management; hardware stays in CPQ.\n- **Data**: active subscriptions for phase-1 lines migrated as assets with state periods; history read-only.\n- **Coexistence rules**: amendments go to the system holding the asset; renewals of CPQ contracts migrate to Revenue Management.\n- **Rebuild integrations and reports** on standard objects.\n- **Phase 2**: hardware with constraint models; decommission CPQ.",
+  "landscapeDiagramMermaid": "flowchart LR\n  CPQ[CPQ and Billing packages] -->|active subscriptions| MIG[Migration]\n  MIG --> RM[Revenue Management]\n  CPQ -->|legacy contracts until renewal| COEX[Coexistence rules]\n  COEX --> RM\n  RM --> ERP[(ERP)]\n  RM --> PRM[Partner portal via APIs]",
+  "dataModelDiagramMermaid": "erDiagram\n  SBQQ_SUBSCRIPTION ||--o| ASSET : \"migrated to\"\n  ASSET ||--o{ ASSET_STATE_PERIOD : \"history\"\n  ASSET ||--o{ BILLING_SCHEDULE : bills\n  CONTRACT ||--o{ ASSET : covers",
+  "securityAndSharing": "Same sharing model as before for accounts and quotes; migration user audited; legacy CPQ objects read-only for migrated product lines.",
+  "ldvAndPerformance": "Migration in waves by renewal month; asset state period generation validated with reconciliation reports against CPQ subscriptions and billing.",
+  "governanceAndDevOps": "Migration factory with repeatable scripts, reconciliation checks and sign-off per wave; pricing regression comparing CPQ and Revenue Management prices on sample deals.",
+  "outcomesMetrics": "Measured: price parity on sample deals, migration reconciliation exceptions, quote calculation time, upgrade-related incidents, and number of active customisations retired.",
+  "lessonsLearned": "The assessment showed most complexity was unused; simplifying first halved the build. Price parity testing on real historical deals built sales trust.",
+  "tags": [
+    "revenue",
+    "migration"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "SBQQ__Subscription__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Product",
+        "Quantity",
+        "StartDate",
+        "EndDate"
+      ],
+      "relationships": "CPQ package object.",
+      "purpose": "Source for asset migration."
+    },
+    {
+      "objectName": "Asset / AssetStatePeriod",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Quantity",
+        "Price",
+        "Dates"
+      ],
+      "relationships": "Target of migration.",
+      "purpose": "Migrated subscriptions."
+    },
+    {
+      "objectName": "Migration_Reconciliation__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Source ID",
+        "Target ID",
+        "Status",
+        "Difference"
+      ],
+      "relationships": "Links source and target.",
+      "purpose": "Reconciliation results per record."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Subscription migration",
+      "sourceSystem": "CPQ objects",
+      "targetSystem": "Revenue Management",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Active subscriptions must become assets.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 with transformation",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "30,000 subscriptions in waves.",
+      "errorHandlingRetry": "Reconciliation per wave; rerun on exceptions.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "ERP orders and invoices",
+      "sourceSystem": "Revenue Management",
+      "targetSystem": "ERP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Integrations rebuilt on standard objects.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform events",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Dead-letter queue and reconciliation.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Partner quoting",
+      "sourceSystem": "Partner portal",
+      "targetSystem": "Revenue Management",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Partners quote phase-1 products via APIs.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Business APIs",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Portal error handling.",
+      "securityAuth": "Partner user context."
+    },
+    {
+      "name": "Legacy reporting feed",
+      "sourceSystem": "CPQ objects",
+      "targetSystem": "Data warehouse",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Historical reporting during coexistence.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Nightly extract",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly.",
+      "errorHandlingRetry": "Monitoring.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Migration approach",
+      "context": "Heavily customised CPQ, many product lines.",
+      "decision": "Phase by product line with coexistence.",
+      "optionsConsidered": [
+        "Big bang",
+        "Phased by product line"
+      ],
+      "chosenOption": "Phased by product line",
+      "rationale": "Lower risk and early value.",
+      "tradeoffs": "Two systems for a period; routing rules needed."
+    },
+    {
+      "title": "Handling existing contracts",
+      "context": "Multi-year contracts in CPQ.",
+      "decision": "Migrate active subscriptions as assets for phase-1 lines; others renew into Revenue Management.",
+      "optionsConsidered": [
+        "Leave all in CPQ until renewal",
+        "Migrate active as assets"
+      ],
+      "chosenOption": "Migrate active as assets",
+      "rationale": "Amendments work in the new system immediately.",
+      "tradeoffs": "Complex reconciliation of state periods."
+    },
+    {
+      "title": "Price rules",
+      "context": "1,800 price rules.",
+      "decision": "Assess usage, simplify, rebuild as pricing procedures.",
+      "optionsConsidered": [
+        "Rebuild all rules",
+        "Simplify then rebuild"
+      ],
+      "chosenOption": "Simplify then rebuild",
+      "rationale": "Maintainable pricing.",
+      "tradeoffs": "Business decisions needed on standardisation."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An enterprise migrated from heavily customised CPQ and Billing packages to Revenue Management in phases by product line: assessment and simplification, migration of active subscriptions as assets with reconciliation, coexistence rules for legacy contracts, and rebuilt integrations and reports on standard objects.",
+    "starStory": "Situation: sales didn't trust new prices. Task: prove parity. Action: repriced 2,000 historical deals in both systems and explained every difference, fixing real bugs and documenting intended changes. Result: sales sign-off and a smoother go-live.",
+    "whatIdDoDifferently": "Run price parity on real historical deals early, and staff a migration factory with reconciliation checks per wave."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "identity-resolution",
+  "title": "Identity resolution: match rules, reconciliation and unified profiles",
+  "summary": "Rulesets, deterministic and fuzzy match rules, party identification, reconciliation rules for field values, unified individuals and accounts with link objects, anonymous-to-known, real-time resolution, and avoiding over-matching.",
+  "theme": "Unify and analyse",
+  "order": 6,
+  "simpleExplanation": "**Ruleset**: the configuration that unifies records of one type (for example individuals) in a data space.\n\n**Match rules** decide which records belong together:\n- **Exact** and **normalised** matches on email, phone, address.\n- **Party identification** matches (loyalty ID, customer number).\n- **Fuzzy** matching on names combined with other criteria [verify supported fuzzy fields].\n- Multiple rules combine with OR; criteria within a rule combine with AND.\n\n**Reconciliation rules** decide which value wins for each unified field: **most recent**, **most frequent**, or **source priority**.\n\n**Outputs**\n- **Unified Individual** (and **Unified Account** for B2B) objects.\n- **Link objects** connecting each source record to its unified profile.\n- Unified contact points.\n\n**Timing**: scheduled runs; **real-time identity resolution** with real-time data graphs for web and app use cases, including **anonymous → known** when a visitor logs in.",
+  "analogy": "Identity resolution is a **family reunion organiser** checking guest lists from many invitations: same email or same membership number means same person; when two lists disagree on an address, the organiser trusts the most recent or most reliable list.",
+  "example": "A telco matches on (1) exact customer number, (2) normalised email, (3) normalised phone plus fuzzy first name and exact last name. Address uses source priority (billing system first), mobile number uses most recent. A website visitor who logs in is merged in real time with their known profile, so the next page shows their plan.",
+  "diagramMermaid": "flowchart LR\n  R1[CRM contact] --> MR{Match rules}\n  R2[Web visitor] --> MR\n  R3[Loyalty member] --> MR\n  MR --> UI[Unified Individual]\n  UI --> REC[Reconciliation rules pick field values]\n  UI --> LINK[Link objects to source records]",
+  "keyPoints": [
+    "**Match rules** decide who is the same; **reconciliation rules** decide which values win.",
+    "Prefer **deterministic** identifiers; add fuzzy matching carefully.",
+    "Outputs: **unified profiles** plus **link objects**.",
+    "**Real-time** resolution supports web and app personalisation.",
+    "Test for **over-matching** (shared emails, family phones)."
+  ],
+  "limitsAndGotchas": "- Over-matching merges different people (shared family email, company switchboard phone); under-matching leaves duplicates.\n- Ruleset counts per data space and run frequency are limited [verify current limits].\n- Identity resolution runs consume credits; schedule them to fit the use case.\n- Unified profiles aren't written back to CRM automatically; decide how CRM users see them (related lists, copy fields, components).",
+  "interviewAngle": "Explain **specific rules**, **why** each one, how you'd **test** for over- and under-matching, and how **reconciliation** affects what agents and marketers see.",
+  "tags": [
+    "data-360",
+    "identity-resolution"
+  ],
+  "followUps": [
+    {
+      "followUp": "Two customers share a household email. How do you avoid merging them?",
+      "answer": "Don't match on email alone; require email plus first name or a strong identifier, or exclude known shared addresses."
+    },
+    {
+      "followUp": "How do you measure identity resolution quality?",
+      "answer": "Consolidation rate, profile counts by source, sampling reviews for false merges, and business checks such as duplicate marketing sends."
+    }
+  ]
+}

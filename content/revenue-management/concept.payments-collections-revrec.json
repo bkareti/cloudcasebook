@@ -1,0 +1,34 @@
+{
+  "slug": "payments-collections-revrec",
+  "title": "Payments, collections and revenue recognition data",
+  "summary": "Taking payments through gateways and payment methods, payment schedules and retries, applying payments, collections and dunning with AI-based invoice risk scoring, and supplying accurate contract and billing data for ASC 606 and IFRS 15 revenue recognition in the ERP.",
+  "theme": "Bill and collect",
+  "order": 13,
+  "simpleExplanation": "**Payments**\n- Card and bank payments through **payment gateways** (Salesforce Payments or partners).\n- **Payment schedules** and **retry rules** for failed payments.\n- **Applying payments** to invoices; tracking balances.\n- Never store card data in Salesforce; use tokenised payment methods.\n\n**Collections**\n- **Dunning**: reminders and escalation by age and amount.\n- Collections work queues for agents.\n- Summer '26 added **AI scoring of invoice risk** to prioritise follow-ups, with Agentforce guidance.\n\n**Revenue recognition**\n- Revenue Management supports **ASC 606 / IFRS 15** compliance by providing accurate, consistent contract and billing data.\n- Most companies recognise revenue in the **ERP** or a revenue subledger; integrate performance obligations, allocations and billing data.",
+  "analogy": "Collections is a **polite but persistent reminder system**: a gentle email, then a call, then escalation, prioritised by who is most likely to pay late.",
+  "example": "Failed card payments retry on day 3 and 7; after 14 days, the account enters a collections queue ranked by AI risk score; agents call the highest-risk accounts first with suggested messages; payments are applied and posted to the ERP.",
+  "diagramMermaid": "flowchart LR\n  INV[Invoices] --> PAY[Payments via gateway]\n  PAY -->|failed| RETRY[Retry rules]\n  INV -->|overdue| DUN[Dunning and collections queue]\n  RISK[AI invoice risk score] --> DUN\n  PAY --> APPLY[Apply to invoices]\n  APPLY --> ERP[(ERP and revenue recognition)]",
+  "keyPoints": [
+    "**Gateways** and tokenised payment methods.",
+    "**Retry rules** and payment schedules.",
+    "**Collections** with dunning and **AI risk scoring**.",
+    "Supply **ASC 606 / IFRS 15** data accurately.",
+    "**ERP** typically owns the ledger and recognition."
+  ],
+  "limitsAndGotchas": "- Payment and collections regulations vary by country; check local rules.\n- Reconciliation between gateway, Salesforce and bank is essential.\n- Revenue recognition requirements need finance and audit sign-off.",
+  "interviewAngle": "Cover **payments, collections and the ERP boundary** for revenue recognition.",
+  "tags": [
+    "revenue",
+    "regulated"
+  ],
+  "followUps": [
+    {
+      "followUp": "Who owns revenue recognition?",
+      "answer": "Usually finance in the ERP or a revenue subledger; Salesforce provides accurate contract, asset and billing data."
+    },
+    {
+      "followUp": "How do you reconcile payments?",
+      "answer": "Daily reconciliation of gateway settlements against applied payments, with exceptions to a finance queue."
+    }
+  ]
+}

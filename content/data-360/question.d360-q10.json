@@ -1,0 +1,38 @@
+{
+  "slug": "d360-q10",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 10,
+  "question": "Credits are being consumed twice as fast as planned. What do you do?",
+  "summary": "Analyse usage types in the Digital Wallet, find the hot spots, apply design levers, add alerts and governance.",
+  "modelAnswer": "1. **Digital Wallet** by usage type, feature and data space; find the top consumers.\n2. Common culprits: **full refreshes**, **frequent heavy insights or segments**, **backfills**, **chatty Query API callers**, **unstructured reindexing**, **runaway data actions**.\n3. Levers: incremental refresh, fewer fields, federate history, right-size schedules, focused graphs and segments, filter actions.\n4. Add **threshold alerts** and a **change review** for new streams and schedules.\n5. Report credits **per use case** with business value.",
+  "keyPointsToHit": [
+    "Measure first",
+    "Typical hot spots",
+    "Design levers",
+    "Alerts and governance",
+    "Value per use case"
+  ],
+  "redFlagAnswers": [
+    "Asking for more credits without analysis",
+    "Turning features off blindly"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you estimate before building next time?",
+      "answer": "Per use case: rows × frequency × steps × consumers, using the current rate card, reviewed with finance."
+    },
+    {
+      "followUp": "Do sandboxes consume credits?",
+      "answer": "Yes, with their own multipliers [verify current rate card]."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "governance",
+    "ldv"
+  ],
+  "implementation": "telco-churn-prediction",
+  "concept": "consumption-performance"
+}

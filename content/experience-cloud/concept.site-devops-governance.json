@@ -1,0 +1,35 @@
+{
+  "slug": "site-devops-governance",
+  "title": "Site DevOps, moderation and governance",
+  "summary": "Deploying sites as metadata (DigitalExperienceBundle), environments and publishing, testing including accessibility and security, moderation and reputation, analytics, and operating model.",
+  "theme": "Build and scale",
+  "order": 14,
+  "simpleExplanation": "**Sites are metadata.** Site configuration and pages deploy as **DigitalExperienceBundle** / ExperienceBundle metadata (plus Network, CustomSite, guest profile and other related metadata) through the normal pipeline [verify metadata types for your template].\n\n**Release process**\n1. Build in a sandbox; commit site metadata to source control.\n2. Deploy with the pipeline; **publish** the site (required for LWR changes to be visible).\n3. Run regression, **accessibility** and **security** checks (guest access, CSP, clickjacking).\n\n**Content vs code:** CMS and Knowledge content follow editorial workflows, separate from code releases.\n\n**Community operations:** **moderation rules** (keywords, rate limits), reputation and badges, member management and delegated admins.\n\n**Analytics:** site usage, search terms with no results, deflection, login trends (and licence consumption).\n\n**Operating model:** a site owner, content owners, a support process for external users, and a release calendar shared with marketing.",
+  "analogy": "Running a site is like **running a public library branch**: the building (site metadata) is renovated in planned projects, books (content) are added daily by librarians, and staff watch the noticeboard (moderation) and visitor numbers (analytics).",
+  "example": "A partner portal team deploys site changes fortnightly through the pipeline, with a post-deploy **publish** step and automated accessibility checks. Marketing manages CMS banners independently with approval. Moderators review flagged Q&A posts daily; dashboards track registrations, login trends and deal registrations.",
+  "diagramMermaid": "flowchart LR\n  DEV[Sandbox build] --> SC[Source control: site metadata]\n  SC --> PIPE[Pipeline deploy]\n  PIPE --> PUB[Publish site]\n  PUB --> TEST[Regression, accessibility, security checks]\n  CMS[CMS and Knowledge editorial workflow] --> LIVE[Live site]\n  TEST --> LIVE\n  LIVE --> AN[Analytics and moderation]",
+  "keyPoints": [
+    "Sites deploy as **metadata** through the pipeline; then **publish**.",
+    "Separate **content workflows** from code releases.",
+    "Test **accessibility and security** every release.",
+    "**Moderation**, reputation, delegated admins.",
+    "**Analytics** for usage, search gaps, licences.",
+    "Clear **operating model** and owners."
+  ],
+  "limitsAndGotchas": "- Some site settings aren't fully covered by metadata and need manual post-deployment steps; document them [verify].\n- Guest profile changes deploy separately from the site bundle; easy to miss.\n- Forgetting to publish after deployment is a common cause of \"the fix isn't live\".",
+  "interviewAngle": "Show you treat sites like any other application: **source control, pipeline, publishing, testing, monitoring**, plus community-specific moderation and content operations.",
+  "tags": [
+    "experience-cloud",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why separate content from code releases?",
+      "answer": "Content changes daily and is owned by editors with their own approvals; tying it to code releases slows the business and adds deployment risk."
+    },
+    {
+      "followUp": "What do you check after every site deployment?",
+      "answer": "That the site is published, key journeys work for each persona, guest access hasn't widened, and accessibility checks pass."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "slug": "ps-q13",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "Which hosting environment would you recommend for a US state agency handling federal tax information, and what do you check?",
+  "summary": "Government Cloud Plus for IRS 1075 and FedRAMP High; verify feature availability; add Shield and controls.",
+  "modelAnswer": "- Federal tax information brings **IRS 1075**; Salesforce lists **Government Cloud Plus** as supporting FedRAMP High, IRS 1075 and HIPAA.\n- **Check** that every product and feature in scope (OmniStudio, Business Rules Engine, agents, AppExchange apps) is available in that environment [verify].\n- Add **Shield** (encryption, Event Monitoring, Field Audit Trail), **least privilege**, **sandbox masking** and **retention**.\n- Plan for the agency's **security authorisation process** (for example an authority to operate).",
+  "keyPointsToHit": [
+    "Obligation-driven environment choice",
+    "Feature availability checks",
+    "Shield and monitoring",
+    "Agency security process"
+  ],
+  "redFlagAnswers": [
+    "'Commercial cloud is fine'",
+    "Assuming every feature exists in Government Cloud"
+  ],
+  "followUps": [
+    {
+      "followUp": "What about AI features?",
+      "answer": "Confirm the agent features and model hosting are authorised in the environment; FedRAMP High authorisation for Agentforce was announced in June 2025 [verify for your environment]."
+    },
+    {
+      "followUp": "What's Government Cloud Plus – Defense for?",
+      "answer": "DoD Impact Level 5 workloads, physically isolated, with CAC for MFA."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "compliance",
+    "regulated"
+  ],
+  "implementation": null,
+  "concept": "government-cloud-compliance"
+}

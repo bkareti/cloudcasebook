@@ -1,0 +1,35 @@
+{
+  "slug": "licensing-permitting-data-model",
+  "title": "Licensing and permitting data model",
+  "summary": "Regulatory authorities, authorisation types and their dependencies, business and individual applications, issued licences, places and assets, fees, prerequisites like exams and training, and renewals.",
+  "theme": "Licensing, permitting and inspections",
+  "order": 5,
+  "simpleExplanation": "| Object | Meaning |\n|---|---|\n| **RegulatoryAuthority** | The body that issues the authorisation (for example the city's building department) |\n| **RegulatoryAuthorizationType** | A type of licence or permit, with its rules and fees |\n| **BusRegAuthorizationType** / **BusRegAuthTypeDependency** | Which authorisations a business activity needs, and which depend on others |\n| **BusinessType** | A category of activity (restaurant, salon, contractor) |\n| **BusinessLicenseApplication** | An application from a business |\n| **IndividualApplication** | An application from an individual (professional licence, residential permit, benefit) |\n| **BusinessProfile** | Details about the business on the application |\n| **BusinessLicense** | The issued authorisation, with status and validity dates |\n| **AuthApplicationPlace** / **AuthApplicationAsset** | The location or asset (vehicle, equipment) the application covers |\n| **RegulatoryTrxnFee** / **RegulatoryTrxnFeeItem** | Fees for applications, inspections or violations |\n| **Examination**, **PersonExamination**, **TrnCourse**, **PersonEducation** | Prerequisites for professional licences |\n| **PreliminaryApplicationRef** | Saved applications and prescreening forms |\n\n**Lifecycle**\nPrescreen → apply → pay → review (completeness, technical, inter-department) → inspect if needed → decide → issue → renew, amend or revoke.",
+  "analogy": "Authorisation types are the **catalogue of keys** the city can cut, each with its own requirements. An application is a **key request**, the issued licence is the **key**, and the fee table says what each cut costs.",
+  "example": "A food truck owner applies for a mobile vendor licence. The business type \"mobile food vendor\" requires a fire safety permit and a health permit first (dependencies). The application links the truck as an asset, calculates fees by vehicle size, and once inspections pass, a business licence valid for one year is issued with a renewal reminder 60 days before expiry.",
+  "diagramMermaid": "erDiagram\n  REGULATORY_AUTHORITY ||--o{ REGULATORY_AUTHORIZATION_TYPE : issues\n  REGULATORY_AUTHORIZATION_TYPE ||--o{ BUSINESS_LICENSE_APPLICATION : \"applied for by\"\n  BUSINESS_ACCOUNT ||--o{ BUSINESS_LICENSE_APPLICATION : submits\n  BUSINESS_LICENSE_APPLICATION ||--o{ REGULATORY_TRXN_FEE : charges\n  BUSINESS_LICENSE_APPLICATION ||--o| BUSINESS_LICENSE : \"results in\"\n  BUSINESS_LICENSE_APPLICATION ||--o{ AUTH_APPLICATION_PLACE : covers",
+  "keyPoints": [
+    "**Authorisation types** define what can be granted; **applications** request it; **licences** are granted.",
+    "Model **dependencies** between authorisations by business type.",
+    "Link **places and assets** to applications.",
+    "**Fees** are first-class objects for applications, inspections and violations.",
+    "Plan **renewals, amendments and revocations** as part of the lifecycle."
+  ],
+  "limitsAndGotchas": "- Agencies often have hundreds of permit types; resist building one OmniScript per type. Group types and drive differences from configuration.\n- Licence numbering, legal wording and certificate templates are frequently mandated by law; capture these requirements early.\n- Historic licences from legacy systems need careful migration of status and validity dates, or renewals will fire wrongly.\n- Payment processing usually goes through a third-party gateway or the agency's cashiering system [verify available payment options].",
+  "interviewAngle": "Walk through the **lifecycle with object names**. Then show judgement about scale: configuration-driven forms for many permit types, dependency modelling, and clean migration of active licences.",
+  "tags": [
+    "public-sector",
+    "permitting",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you handle 300 permit types without 300 forms?",
+      "answer": "Group by pattern (simple registration, permit with plan review, permit with inspection), drive questions from the Discovery Framework and fees from the rules engine by authorisation type, and keep a small set of reusable OmniScripts."
+    },
+    {
+      "followUp": "How do you model a permit that requires another permit first?",
+      "answer": "Use authorisation type dependencies by business activity, check them during prescreening and application, and block issuance until the prerequisite licence is active."
+    }
+  ]
+}

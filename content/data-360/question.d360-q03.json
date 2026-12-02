@@ -1,0 +1,37 @@
+{
+  "slug": "d360-q03",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "When do you ingest data into Data 360 and when do you use zero copy federation?",
+  "summary": "Decide per source on freshness, volume, cost, performance and governance; ingest real-time profile data, federate large governed history.",
+  "modelAnswer": "| Factor | Ingest | Federate |\n|---|---|---|\n| Freshness needed in seconds or minutes | ✓ (streaming) | Live query possible but source-dependent |\n| Very large history already governed elsewhere | Costly | ✓ |\n| Real-time features (real-time graphs, streaming insights) | ✓ | Check support [verify] |\n| Source compute cost on each query | None | Live query uses source compute; file federation doesn't |\n| Data team wants one copy | ✗ | ✓ |\n\n**Typical answer:** ingest CRM and behavioural events that drive real-time actions; **federate** warehouse transactions and history (cached acceleration or **file federation** for heavy use); **share** unified profiles back to the warehouse.",
+  "keyPointsToHit": [
+    "Per-source decision",
+    "Freshness and real-time support",
+    "Volume and governance",
+    "Credits and source compute",
+    "Data sharing back"
+  ],
+  "redFlagAnswers": [
+    "'Always ingest'",
+    "'Zero copy is free'"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's file federation's advantage?",
+      "answer": "It reads open-format files directly from storage without using the source platform's compute."
+    },
+    {
+      "followUp": "What would make you switch a federated source to ingestion?",
+      "answer": "A new real-time requirement or poor source performance for frequent queries."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "zero-copy"
+  ],
+  "implementation": null,
+  "concept": "zero-copy"
+}

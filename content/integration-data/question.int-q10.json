@@ -1,0 +1,39 @@
+{
+  "slug": "int-q10",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 10,
+  "question": "How do you call an external REST API securely from Salesforce?",
+  "summary": "Named Credential + External Credential + principal; timeouts; async after DML; no secrets in code; retries.",
+  "modelAnswer": "- Create an **External Credential** with the authentication protocol (for example OAuth 2.0 client credentials or JWT) and a **principal** (named for system calls, per-user if the target must know the user).\n- Create a **Named Credential** with the base URL that uses it.\n- Grant access with a **permission set** mapped to the principal.\n- In Apex, call `callout:My_API/path`; from Flow, use **External Services** generated from the OpenAPI spec.\n- Set **timeouts**; don't call out after uncommitted DML (use Queueable or platform events); retry only idempotent calls; log failures with correlation IDs.\n- No secrets in code, custom settings or custom metadata visible to users.",
+  "keyPointsToHit": [
+    "External Credential + principal",
+    "Named Credential endpoint",
+    "Permission set access",
+    "External Services for Flow",
+    "Timeouts, async, retries, logging",
+    "No secrets in code"
+  ],
+  "redFlagAnswers": [
+    "Storing tokens in custom settings",
+    "Hardcoding endpoints",
+    "Callouts in triggers"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the difference between named and per-user principals?",
+      "answer": "Named: one identity for all calls. Per-user: each user authenticates to the target, so actions and permissions are per person."
+    },
+    {
+      "followUp": "Do you still need Remote Site Settings?",
+      "answer": "Not when calling through Named Credentials."
+    }
+  ],
+  "tags": [
+    "integration",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "callouts-named-credentials-middleware"
+}

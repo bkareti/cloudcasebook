@@ -1,0 +1,38 @@
+{
+  "slug": "id-q09",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "How would customers sign in with Google to an Experience Cloud site?",
+  "summary": "Auth. Provider (Google/OIDC), registration handler, login page configuration, account linking by verified email.",
+  "modelAnswer": "- Configure an **Auth. Provider** of type Google (OIDC), with the client ID and secret from Google, and the callback URL Salesforce generates.\n- Write a **registration handler** (`Auth.RegistrationHandler`): `createUser` matches an existing customer by **verified email** or creates a person account or contact and an Experience Cloud user; `updateUser` keeps details in sync.\n- Add the provider to the **site's login page** (Experience Cloud administration → login and registration).\n- Consider **account linking** for customers who already have a password login, and duplicate prevention across providers.\n- Test the full journey in a sandbox with real provider accounts.",
+  "keyPointsToHit": [
+    "Auth. Provider setup",
+    "Registration handler create and update",
+    "Site login configuration",
+    "Verified email linking",
+    "Duplicate prevention"
+  ],
+  "redFlagAnswers": [
+    "Trusting unverified emails",
+    "Creating a new user on every login"
+  ],
+  "followUps": [
+    {
+      "followUp": "What happens on the second login?",
+      "answer": "Salesforce finds the existing link between the provider identity and the user, and calls `updateUser` instead of `createUser`."
+    },
+    {
+      "followUp": "Can the same customer use Google and a password?",
+      "answer": "Yes, if both identities link to the same user, which the registration handler and linking process must support."
+    }
+  ],
+  "tags": [
+    "identity",
+    "sso",
+    "portal"
+  ],
+  "implementation": null,
+  "concept": "openid-connect"
+}

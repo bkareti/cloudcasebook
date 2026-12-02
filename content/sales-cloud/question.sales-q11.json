@@ -1,0 +1,42 @@
+{
+  "slug": "sales-q11",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "Annual territory realignment last year locked the org up for a day and lost forecast history. How do you run it this year?",
+  "summary": "Plan in a planning model, freeze, out-of-hours activation, sharing recalculation, opportunity re-assignment, quota loads and history retention.",
+  "modelAnswer": "**What probably went wrong:** rules changed in the active model during business hours, sharing recalculation competed with users and integrations, open opportunities weren't re-assigned consistently, and quotas were reloaded over the old ones.\n\n**This year's runbook**\n1. **Design in a Planning model** with Sales Ops. Run the assignment rules there and review coverage gaps and conflicts before anyone is affected.\n2. **Agree policies:** do open opportunities follow the account or stay with their current owner until close? What happens to overlay coverage?\n3. **Freeze window:** announce it. Pause heavy integrations and batch jobs.\n4. **Activate out of hours.** Activation and rule runs are asynchronous and trigger **sharing recalculation**. Monitor until complete. In very large orgs, consider **deferring sharing calculations** around the change [verify availability for your org].\n5. **Re-run opportunity territory assignment** with the agreed filter logic.\n6. **Load quotas** for the new period and forecast types as a versioned import.\n7. **Keep history:** archive the old model rather than deleting it. Forecasts for closed periods remain tied to their data. Snapshot reports if Finance needs point-in-time views.\n8. **Validate** with a checklist: sample accounts per territory, user access tests, forecast roll-ups.\n9. **Communicate** the new coverage to reps, with a short support window.",
+  "keyPointsToHit": [
+    "Planning model first",
+    "Policy for open opportunities",
+    "Freeze and out-of-hours activation",
+    "Sharing recalculation monitoring; deferral for very large orgs",
+    "Re-run opportunity territory assignment",
+    "Versioned quota loads; keep the old model",
+    "Validation and communication"
+  ],
+  "redFlagAnswers": [
+    "Editing the active model's rules during the day",
+    "Deleting last year's model",
+    "No policy for open deals",
+    "Not pausing integrations during recalculation"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you test the realignment?",
+      "answer": "Run it end to end in a full-copy sandbox with production volumes. Time the activation and recalculation, test access with sample users from each role, and check forecast roll-ups. Use the timings to size the production window."
+    },
+    {
+      "followUp": "Can territory assignments be deployed like metadata?",
+      "answer": "Models, types, territories and rules are metadata. Account assignments, user assignments and quotas are data. Plan both in the runbook and script the data steps."
+    }
+  ],
+  "tags": [
+    "territories",
+    "sharing",
+    "ldv"
+  ],
+  "implementation": null,
+  "concept": "sales-scale-governance"
+}

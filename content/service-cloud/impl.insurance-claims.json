@@ -1,0 +1,218 @@
+{
+  "slug": "insurance-claims",
+  "title": "Insurance claims service",
+  "summary": "A policyholder portal on Experience Cloud handles first notice of loss (FNOL), claim status and document upload. MuleSoft connects Salesforce to the claims core, which stays the system of record, and documents go to the enterprise DMS.",
+  "industry": "Insurance",
+  "scale": "Illustrative design parameters: a general insurer (home and motor), around a million policyholders, contact centre plus self-service, with storm events driving sudden claim surges.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Most inbound calls are **\"what's happening with my claim?\"**. Policyholders can't see claim progress, documents arrive by email and post and are re-keyed, and every storm event overwhelms the contact centre.\n\nThe claims core system is solid but has no customer-facing layer, and agents switch between three screens to answer one question.",
+  "businessContext": "- **Drivers:** cost-to-serve, customer satisfaction during the claim journey (the moment of truth for an insurer), and storm-surge resilience.\n- **Constraints:** the claims core system and the policy administration system remain the systems of record. MuleSoft is the integration standard. Documents must live in the enterprise document management system (DMS) under its retention schedule.\n- **Stakeholders:** Claims Operations (sponsor), Digital, Claims IT, Records Management, Information Security, Fraud.",
+  "solution": "**Experience Cloud + Service Cloud as the engagement layer over the claims core.**\n\n- **Portal** (Customer Community, login-based licences):\n  - Register a claim (FNOL wizard).\n  - See claim status and a timeline.\n  - Upload photos and documents.\n  - Message the handler.\n  - Self-serve FAQs and an AI agent for \"how does the claims process work?\".\n- **Claim summary in Salesforce:** a lightweight `Claim_Summary__c`, kept current by events from the claims core, so the portal and the console show status without a callout on every page view. The claims core stays the system of record.\n- **Agent console:**\n  - Case for each customer enquiry, linked to the claim summary.\n  - Policy details through Salesforce Connect.\n  - Knowledge, plus macros for standard updates.\n- **Documents:** uploaded to Salesforce temporarily, malware-scanned and filed in the enterprise DMS by MuleSoft. Salesforce keeps only metadata and a link.\n- **Storm mode:** proactive messaging to affected postcodes, a portal banner, and extra skills-based routing capacity from a surge team.",
+  "landscapeDiagramMermaid": "flowchart LR\n  PH[Policyholder] --> PORTAL[Experience Cloud portal<br/>FNOL, status, uploads]\n  AGENT[Claims contact centre] --> SC[Service Cloud console]\n  PORTAL --> SF[(Salesforce<br/>Case, Claim_Summary, Claim_Document)]\n  SC --> SF\n  subgraph MS[MuleSoft Anypoint]\n    XAPI[Experience API]\n    PAPI[Process API: claims]\n    SAPI[System APIs]\n  end\n  SF <--> XAPI --> PAPI --> SAPI\n  SAPI <--> CLAIMS[(Claims core<br/>system of record)]\n  SAPI <--> PAS[(Policy administration)]\n  SAPI --> SCAN[Malware scanning] --> DMS[(Enterprise DMS)]\n  CLAIMS -->|status events| PAPI\n  PAPI -->|Pub/Sub API| SF\n  PAS -. OData .-> SC\n  ESIGN[E-signature service] -->|completion callback| SF",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ CLAIM_SUMMARY : \"has claims\"\n  ACCOUNT ||--o{ CASE : \"raises enquiries\"\n  CLAIM_SUMMARY ||--o{ CASE : \"enquiries about\"\n  CLAIM_SUMMARY ||--o{ CLAIM_DOCUMENT : \"evidence\"\n  ACCOUNT ||..o{ POLICY_X : \"read-only via Salesforce Connect\"\n  CLAIM_SUMMARY {\n    string Claim_Number\n    string Status\n    string Stage\n    date Loss_Date\n    string Handler_Name\n    datetime Last_Event_At\n  }\n  CLAIM_DOCUMENT {\n    string Type\n    string Dms_Id\n    string Scan_Status\n    string Dms_Url\n  }\n  CASE {\n    string CaseNumber\n    string Reason\n    string Origin\n  }\n  POLICY_X {\n    string Policy_Number\n    string Product\n    date Renewal_Date\n  }",
+  "securityAndSharing": "- **Portal access via sharing sets:** policyholders see Claim_Summary__c, Case and Claim_Document__c records related to their own (Person) Account. No roles are needed at this volume.\n- **Internal access:** claims handlers by role branch and queue. Fraud-flagged claims move to a restricted queue, and portal status shows a neutral message.\n- **Guest users** see public content only. FNOL requires login (identity matters for claims and fraud).\n- **Restriction rule** on `Claim_Document__c` (a custom object) hides fraud-investigation documents from general handlers.\n- **Files:** malware scanning before DMS filing. Salesforce copies are deleted after confirmation to minimise duplicate personal data.\n- **Integration users** have least-privilege permission sets per API, and every MuleSoft call is audited.",
+  "ldvAndPerformance": "- **Storm surge** multiplies FNOL and status traffic. The portal reads `Claim_Summary__c` from Salesforce (no callout per page view), and status updates arrive as events, so the claims core is protected from read storms.\n- **Event volumes** during surges are bursty: the high-volume Platform Event subscriber is an idempotent Apex trigger processing in batches [verify allocations for expected peak].\n- **Files**: storing only metadata and links keeps file storage flat. Temporary uploads are purged after DMS confirmation.\n- **Portal performance**: LWR template, cached public knowledge, and no expensive Apex on the home page.",
+  "governanceAndDevOps": "- **API contracts** (RAML/OAS) are versioned in Anypoint Exchange. Salesforce and the claims-core teams agree changes through the API catalogue.\n- **Joint release calendar** with the claims core, because event schema changes need coordinated deployments.\n- Portal UX changes go through accessibility testing (WCAG) before release.\n- Source-driven pipeline with Experience Cloud metadata in Git. A storm-mode feature flag is controlled by custom metadata, not code.",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| Status-enquiry call volume per open claim | Self-service status should remove these calls |\n| Portal FNOL share | Digital first notice reduces handling and errors |\n| Document re-keying effort | Uploads go straight to the DMS with metadata |\n| Time from FNOL to first contact | Claim journey experience |\n| Portal availability during storm events | Resilience under surge |",
+  "lessonsLearned": "- Don't make the portal call the claims core on every page view. Event-fed summaries survive storms.\n- Decide the system of record per *attribute*, not just per object: status from the core, communication preferences from Salesforce.\n- Malware scanning and retention for documents need Records Management involved from the start.\n- Fraud teams need a say in what the portal reveals about claim status.",
+  "tags": [
+    "portal",
+    "integration",
+    "sharing",
+    "intake"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account (Person Account)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Customer_Number__c (External ID)"
+      ],
+      "relationships": "Parent of Claim_Summary__c and Case; portal user's Contact",
+      "purpose": "Policyholder identity, and the anchor for sharing sets."
+    },
+    {
+      "objectName": "Claim_Summary__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Claim_Number__c (External ID, unique)",
+        "Status__c",
+        "Stage__c",
+        "Last_Event_At__c"
+      ],
+      "relationships": "Lookup to Account; parent of Claim_Document__c",
+      "purpose": "Event-fed read model of the claim for the portal and console. Not the system of record."
+    },
+    {
+      "objectName": "Claim_Document__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Type__c",
+        "Dms_Id__c",
+        "Scan_Status__c",
+        "Dms_Url__c"
+      ],
+      "relationships": "Lookup to Claim_Summary__c",
+      "purpose": "Document metadata and link. The binary lives in the DMS."
+    },
+    {
+      "objectName": "Case",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Reason",
+        "Origin",
+        "Claim_Summary__c"
+      ],
+      "relationships": "Account; lookup to Claim_Summary__c",
+      "purpose": "A customer enquiry or service request about a claim."
+    },
+    {
+      "objectName": "Policy__x",
+      "kind": "EXTERNAL_OBJECT",
+      "keyFields": [
+        "Policy_Number__c",
+        "Product__c",
+        "Renewal_Date__c"
+      ],
+      "relationships": "Indirect lookup to Account via Customer_Number__c",
+      "purpose": "Policy details for agents, read live from policy administration."
+    },
+    {
+      "objectName": "Claim_Status_Changed__e",
+      "kind": "PLATFORM_EVENT",
+      "keyFields": [
+        "Claim_Number__c",
+        "Status__c",
+        "Event_Id__c"
+      ],
+      "relationships": "Published by MuleSoft",
+      "purpose": "Drives the upsert of Claim_Summary__c."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "FNOL submission",
+      "sourceSystem": "Salesforce (portal)",
+      "targetSystem": "Claims core",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "The policyholder expects a **claim number on submit**, so it's **Request and Reply**. It degrades gracefully to queued submission so a core outage during a storm doesn't lose a claim.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "LWC → Apex → Named Credential → MuleSoft Experience API (REST) → claims Process API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Normally steady; multiplies during storms",
+      "errorHandlingRetry": "Synchronous with a timeout. If the core is unavailable, the FNOL is saved as 'Pending submission' and retried by a queueable job, and the customer gets a reference immediately.",
+      "securityAuth": "OAuth 2.0 client credentials; payload validated in the Experience API; portal user identity passed for audit"
+    },
+    {
+      "name": "Claim status events",
+      "sourceSystem": "Claims core",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "The claims core owns state changes and pushes them, so it's **Remote Call-In** via events. The portal reads a local summary, which protects the core from read storms.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Claims core business events → MuleSoft → Pub/Sub API publish Claim_Status_Changed__e → Apex trigger upserts Claim_Summary__c",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Each claim stage change; bursty after storms",
+      "errorHandlingRetry": "Idempotent upsert on Claim_Number__c with Event_Id__c de-duplication. Out-of-order events are ignored using Last_Event_At__c.",
+      "securityAuth": "Integration user with publish-only permission; Apex trigger runs as Automated Process"
+    },
+    {
+      "name": "Policy lookup",
+      "sourceSystem": "Policy administration",
+      "targetSystem": "Salesforce (console)",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Agents need current policy details occasionally. Copying the whole policy book would duplicate regulated data and go stale, so **Data Virtualization** fits.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Salesforce Connect OData 4.0 → Policy__x",
+      "middleware": "MuleSoft OData façade",
+      "frequencyVolume": "On demand in the console",
+      "errorHandlingRetry": "Read-only. An inline error if unavailable.",
+      "securityAuth": "Named principal; field-level security on Policy__x"
+    },
+    {
+      "name": "Documents to enterprise DMS",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Enterprise DMS",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Scanning and filing take time and the customer shouldn't wait, so it's **Fire and Forget** with a callback. Salesforce isn't the long-term document store, which keeps storage and retention with Records Management.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "ContentVersion insert → Platform Event → MuleSoft fetches the file via REST, scans it, files it in the DMS, then calls back with the DMS ID and URL",
+      "middleware": "MuleSoft + malware scanning service",
+      "frequencyVolume": "Several per claim; peaks after storms",
+      "errorHandlingRetry": "Infected or failed files are flagged on Claim_Document__c and the customer is asked to re-upload. Salesforce copies are deleted only after the DMS confirms filing.",
+      "securityAuth": "Integration user with read on ContentVersion; DMS links require SSO"
+    },
+    {
+      "name": "E-signature completion",
+      "sourceSystem": "E-signature service",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "The external service knows when signing completes, so it calls in. That's **Remote Call-In**, and Salesforce never polls.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Webhook → MuleSoft → REST API update of Claim_Document__c and Case",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Per settlement or acceptance form",
+      "errorHandlingRetry": "Webhook retries; idempotent on envelope ID",
+      "securityAuth": "Webhook signature verified in MuleSoft; integration user"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "System of record for claims",
+      "context": "The claims core is mature. The business wanted portal and console speed, and some suggested moving claims handling into Salesforce.",
+      "decision": "Where does the claim live?",
+      "optionsConsidered": [
+        "Move claims handling into Salesforce",
+        "Claims core stays system of record; Salesforce holds an event-fed claim summary",
+        "Pure virtualisation of claims into Salesforce"
+      ],
+      "chosenOption": "Claims core stays system of record; Salesforce holds an event-fed claim summary",
+      "rationale": "Claims processing (reserves, payments, fraud rules) stays where it's strongest. The summary gives fast portal and console reads and supports sharing sets for portal users. Virtualised external objects can't be shared that way [verify Experience Cloud external object access options].",
+      "tradeoffs": "- Eventual consistency: status can lag by seconds or minutes.\n- Two places to look for claim attributes, so attribute-level ownership is documented.\n- Event contract versioning is a joint responsibility."
+    },
+    {
+      "title": "Document storage",
+      "context": "Thousands of photos and documents per day during surges. Records Management owns retention in the DMS.",
+      "decision": "Where do uploaded documents live?",
+      "optionsConsidered": [
+        "Salesforce Files permanently",
+        "External DMS with metadata and a link in Salesforce",
+        "Files Connect to the DMS for direct browsing"
+      ],
+      "chosenOption": "External DMS with metadata and a link in Salesforce",
+      "rationale": "Retention, legal hold and storage cost stay in the DMS. Salesforce keeps only what agents and the portal need to display.",
+      "tradeoffs": "- An asynchronous scan-and-file step, and the customer sees 'processing' briefly.\n- Agents open documents in the DMS viewer, which is a context switch.\n- Temporary Salesforce copies must be reliably purged."
+    },
+    {
+      "title": "Portal licence",
+      "context": "About a million policyholders, most logging in a few times a year, needing access only to their own records.",
+      "decision": "Which Experience Cloud licence?",
+      "optionsConsidered": [
+        "Customer Community (login-based)",
+        "Customer Community Plus (member-based)",
+        "Guest-only with magic links"
+      ],
+      "chosenOption": "Customer Community (login-based)",
+      "rationale": "'See my own claims' is exactly what sharing sets on Account do. No roles are needed. Login-based licensing suits infrequent visits.",
+      "tradeoffs": "- No native reports for portal users (not needed).\n- Data owned by high-volume users needs share groups to expose it to internal users.\n- Guest-only would be cheaper but weak for identity and fraud."
+    },
+    {
+      "title": "Integration style",
+      "context": "Several teams wanted direct point-to-point calls from Salesforce to the claims core to go faster.",
+      "decision": "Point-to-point or API-led?",
+      "optionsConsidered": [
+        "Point-to-point Apex callouts to each backend",
+        "API-led connectivity (Experience → Process → System APIs) on MuleSoft"
+      ],
+      "chosenOption": "API-led connectivity (Experience → Process → System APIs) on MuleSoft",
+      "rationale": "The claims Process API is reused by the portal, the console, the broker channel and the mobile app. System APIs insulate consumers from core upgrades, and MuleSoft handles retries, throttling and monitoring.",
+      "tradeoffs": "- More layers to build and run, which slows the first release.\n- Needs API governance (catalogue, versioning) to stay valuable."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Adapt it to your claims platform.\n\n\"For a general insurer, I designed a claims self-service and contact-centre solution where the claims core stayed the system of record. Most calls were 'where's my claim?', and storms overwhelmed the contact centre.\n\n**The landscape:** an Experience Cloud portal and the Service Cloud console on top, MuleSoft API-led integration to the claims core and policy administration, and the enterprise DMS for documents.\n\n**Key decisions:** First, Salesforce holds an **event-fed claim summary** rather than taking over claims processing or calling the core on every page view, which also lets portal users get access through sharing sets. Second, **documents go to the DMS** after malware scanning, with Salesforce keeping only metadata. Third, **Customer Community login-based** licences, because policyholders only need their own records.\n\n**The result** was status self-service that held up during storm surges. Next time I'd agree attribute-level system-of-record ownership in the first workshop.\"",
+    "starStory": "#### Situation\nIn the first storm after launch, portal traffic spiked and the claims core started throttling, but only for the FNOL submission API.\n\n#### Task\nKeep claims being accepted without overloading the core.\n\n#### Action\n- Switched FNOL to **queued submission** mode (already designed as a fallback): the claim is saved as 'Pending submission' with a customer reference, and a queueable job submits it at a controlled rate.\n- Turned on **storm mode** via custom metadata: a portal banner, proactive messages to affected postcodes, and surge-team skills added to routing.\n- Worked with the MuleSoft team to raise rate limits for FNOL only, while status traffic stayed on Salesforce's local summaries.\n\n#### Result\nNo FNOLs were lost and the backlog cleared as the core caught up. The fallback became a standard pattern for any customer-facing write to a core system.",
+    "whatIdDoDifferently": "- Load-test storm volumes end to end, including the core's throttling, before launch.\n- Agree attribute-level ownership (status vs contact preferences) in the first design workshop.\n- Involve the Fraud team earlier on what status the portal may show."
+  }
+}

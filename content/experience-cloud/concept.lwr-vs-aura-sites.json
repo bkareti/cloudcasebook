@@ -1,0 +1,34 @@
+{
+  "slug": "lwr-vs-aura-sites",
+  "title": "LWR vs Aura sites",
+  "summary": "The two site runtimes: Lightning Web Runtime (publish-time static delivery, LWC-only, custom URL paths, fast) and Aura (older, more prebuilt templates and Aura components), and how to choose or migrate.",
+  "theme": "Foundations",
+  "order": 3,
+  "simpleExplanation": "| | **LWR (Lightning Web Runtime)** | **Aura** |\n|---|---|---|\n| Components | Lightning Web Components only | Aura and LWC |\n| Delivery | **Components frozen at publish** and served statically; caching and CDN | Rendered dynamically |\n| URLs | **Custom URL paths** (no `/s/`) | `/s/` paths |\n| Security | **Lightning Web Security** | Lightning Locker |\n| Templates | Build Your Own (LWR), Microsite and newer LWR templates | Customer Service, Partner Central and other prebuilt templates |\n| Direction | Where new investment goes; features keep arriving (for example embedded reports on LWR in Winter '27) | Mature and supported |\n\n**Choose LWR** for new sites where performance, SEO and modern development matter. **Choose Aura** when a required prebuilt template or Aura-only component isn't available on LWR yet [verify current parity].",
+  "analogy": "LWR is a **printed newspaper edition**: assembled once at publishing time and distributed fast everywhere. Aura is a **newsroom that assembles each copy when you ask for it**: flexible, but slower for every reader.",
+  "example": "A retailer rebuilt its Aura help centre on **LWR**: pages load much faster on mobile, URLs became clean for SEO, and the team replaced two Aura components with LWCs. Because LWR serves the published version, content changes go through **publishing** in the release checklist.",
+  "diagramMermaid": "flowchart TD\n  N{New site?} -->|yes| A{Needs Aura-only template or component?}\n  A -->|no| L[LWR site]\n  A -->|yes| AU[Aura site, plan LWR later]\n  N -->|existing Aura site| M{Performance or modernisation need?}\n  M -->|yes| R[Rebuild on LWR]\n  M -->|no| K[Keep Aura]",
+  "keyPoints": [
+    "**LWR**: LWC-only, **publish-time static delivery**, custom URL paths, Lightning Web Security.",
+    "**Aura**: more prebuilt templates and Aura components, slower.",
+    "Default to **LWR** for new sites after checking component coverage.",
+    "LWR changes reach users after **publishing**.",
+    "Aura → LWR is a **rebuild**, not a conversion."
+  ],
+  "limitsAndGotchas": "- Aura components can't run on LWR sites.\n- Experience Delivery (beta) for LWR was discontinued in Winter '27; sites moved to standard LWR infrastructure.\n- Some standard components and features arrive on LWR later than on Aura; check each release.",
+  "interviewAngle": "Explain the **publishing model** (why LWR is fast and why publishing matters) and how you'd verify component coverage before committing to LWR.",
+  "tags": [
+    "experience-cloud",
+    "lwr"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why do LWR changes sometimes not appear immediately?",
+      "answer": "Because LWR sites serve the published, cached version; you must republish after changing components or pages, and caches may take time to refresh for some content."
+    },
+    {
+      "followUp": "Can Aura and LWR sites coexist?",
+      "answer": "Yes, as separate sites on the same org. A migration can run the new LWR site alongside the old Aura site and switch the domain when ready."
+    }
+  ]
+}

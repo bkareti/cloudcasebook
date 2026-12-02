@@ -1,0 +1,39 @@
+{
+  "slug": "sales-q07",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "Explain products, price books, schedules and quotes. Where does standard functionality stop?",
+  "summary": "The standard pricing chain, currencies, schedules, quote sync, and the signals that point to Revenue Cloud or ERP pricing.",
+  "modelAnswer": "**The chain:** **Product** → **Price book entry** (per price book, per currency) → **Opportunity line item** → **Quote line item**.\n\n- A product needs a **standard price** in the standard price book before it can be added to a custom price book.\n- An opportunity uses **one price book**. With line items, `Amount` is their sum.\n- **Multi-currency:** one entry per currency per price book. Enabling multi-currency is permanent.\n- **Schedules:** revenue and/or quantity schedules spread value over time for forecasting by schedule date.\n- **Quotes:** many per opportunity, **one synced**. PDF templates, email to customer. Custom fields need sync mappings.\n\n**Where standard stops** (and you look at Revenue Cloud or an ERP or CPQ pricing engine):\n- **Bundles and configuration rules** (options, dependencies, compatibility)\n- **Complex discounting**: volume tiers, contracted prices, partner discounts, approval matrices\n- **Subscriptions, amendments and renewals** with co-terming and proration\n- **Orders, contracts and billing** handled in one quote-to-cash flow\n- **Net prices that live in ERP** (customer-specific conditions). Look them up there with request-reply, don't copy every condition.\n\nThe anti-pattern is rebuilding CPQ with custom objects and Apex on top of standard quotes.",
+  "keyPointsToHit": [
+    "Product → price book entry → line item → quote line",
+    "Standard price first; one price book per opportunity",
+    "Entries per currency; multi-currency permanent",
+    "Schedules for revenue timing",
+    "One synced quote",
+    "Signals for Revenue Cloud or ERP pricing"
+  ],
+  "redFlagAnswers": [
+    "Custom pricing objects with Apex as a 'lightweight CPQ'",
+    "Copying every ERP price condition into price books",
+    "Not knowing the one-price-book-per-opportunity constraint"
+  ],
+  "followUps": [
+    {
+      "followUp": "Prices change every January. What happens to open deals?",
+      "answer": "Existing line items keep their sales price. Price book changes only affect new lines. Decide the policy (honour quoted prices until a date, or re-quote), and automate re-pricing only if the business really wants it."
+    },
+    {
+      "followUp": "When do you price in ERP instead of Salesforce?",
+      "answer": "When customer-specific net prices, conditions and rebates are mastered in ERP and change often (common in manufacturing and distribution). Call ERP for net price and availability at quote time, and show it with a timestamp. Keep list prices in Salesforce for pipeline value."
+    }
+  ],
+  "tags": [
+    "products-pricing",
+    "opportunities"
+  ],
+  "implementation": null,
+  "concept": "products-pricebooks-quotes"
+}

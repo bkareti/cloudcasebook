@@ -1,0 +1,38 @@
+{
+  "slug": "d360-q16",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "How do you promote Data 360 changes from sandbox to production?",
+  "summary": "Data 360 sandboxes, DevOps data kits in dependency order, source control, tests for identity and segments.",
+  "modelAnswer": "- Build and test in a **Data 360 sandbox** with representative data.\n- Bundle components in a **DevOps data kit** (streams, mappings, transforms, rulesets, insights, segments, activations) and deploy in **dependency order**.\n- Keep configuration in **source control** with org metadata.\n- Test identity resolution and segment counts after deployment.\n- **Standard data kits** are for distributing solutions (for example on AgentExchange).",
+  "keyPointsToHit": [
+    "Data 360 sandboxes",
+    "DevOps data kits",
+    "Dependency order",
+    "Source control",
+    "Post-deploy tests"
+  ],
+  "redFlagAnswers": [
+    "Building in production",
+    "Confusing standard and DevOps data kits"
+  ],
+  "followUps": [
+    {
+      "followUp": "What breaks if you deploy in the wrong order?",
+      "answer": "Mappings without streams or segments referencing missing insights fail or behave unexpectedly."
+    },
+    {
+      "followUp": "Do sandboxes cost credits?",
+      "answer": "Yes [verify multipliers]."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "governance",
+    "testing"
+  ],
+  "implementation": null,
+  "concept": "data-360-devops"
+}

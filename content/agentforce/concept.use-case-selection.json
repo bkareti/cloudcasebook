@@ -1,0 +1,35 @@
+{
+  "slug": "use-case-selection",
+  "title": "Choosing use cases and building the business case",
+  "summary": "How to pick agent use cases by volume, value, risk and readiness, defining scope and hand-off, estimating ROI including consumption costs, and running a pilot to production path.",
+  "theme": "Foundations",
+  "order": 2,
+  "simpleExplanation": "**Score candidate use cases**\n| Criterion | Questions |\n|---|---|\n| **Volume** | How many requests a month? |\n| **Value** | Time saved, revenue, satisfaction, 24/7 coverage |\n| **Risk** | Harm if wrong (financial, legal, safety, reputation) |\n| **Readiness** | Clean data, APIs or flows exist, policies are documented |\n| **Containability** | Can the agent finish the job, or only start it? |\n\n**Start with**: high volume, low-to-medium risk, ready data and actions (order status, appointment changes, password resets, policy questions with actions).\n\n**Define scope**: what the agent **may do**, **must not do**, and **when it hands over**.\n\n**Business case**\n- Benefits: contained conversations × cost per human contact, faster resolution, extra hours covered, conversion uplift.\n- Costs: Flex Credits or conversations, Data 360 consumption, build, testing, monitoring, change management.\n\n**Pilot → production**: internal pilot, limited audience, then scale; measure **resolution**, not just deflection.",
+  "analogy": "Choosing use cases is like **deciding what to delegate to a new hire**: start with frequent, well-documented tasks where mistakes are cheap, not with the board report.",
+  "example": "An insurer listed 30 candidate requests. \"Where is my claim?\" (very high volume, low risk, API ready) and \"update my address\" (high volume, low risk, flow ready) went first; \"dispute a claim decision\" (high risk, judgement) stayed with people. The pilot ran internally for four weeks before opening to 10% of web traffic.",
+  "diagramMermaid": "flowchart LR\n  LIST[Candidate use cases] --> SCORE[Score: volume, value, risk, readiness]\n  SCORE --> PICK[Pick high value, low risk, ready]\n  PICK --> SCOPE[Define may, must not, hand-off]\n  SCOPE --> PILOT[Internal pilot]\n  PILOT --> LIMITED[Limited audience]\n  LIMITED --> SCALE[Scale with monitoring]",
+  "keyPoints": [
+    "Score by **volume, value, risk, readiness, containability**.",
+    "Start **high volume, low risk, ready**.",
+    "Write down **may / must not / hand-off**.",
+    "Include **consumption** in the business case.",
+    "Measure **resolution**, not just deflection."
+  ],
+  "limitsAndGotchas": "- Deflection metrics can hide unresolved customers who give up; measure outcomes.\n- Missing APIs often turn a two-week agent into a three-month integration project.\n- Over-broad first agents fail; narrow scope wins trust.",
+  "interviewAngle": "Show a **scoring method**, a **scope statement** and a **business case with costs**. Mention how you'd prove success.",
+  "tags": [
+    "agentforce",
+    "governance",
+    "storytelling"
+  ],
+  "followUps": [
+    {
+      "followUp": "Leadership wants the agent to handle everything on day one. What do you say?",
+      "answer": "Propose a phased plan: two or three well-scoped subagents first, measured results, then expansion; broad scope raises risk and lowers quality."
+    },
+    {
+      "followUp": "How do you measure real resolution?",
+      "answer": "Check whether the customer contacted again within a period, completed the task, and rated the interaction; sample transcripts."
+    }
+  ]
+}

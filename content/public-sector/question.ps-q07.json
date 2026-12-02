@@ -1,0 +1,39 @@
+{
+  "slug": "ps-q07",
+  "type": "DESIGN",
+  "difficulty": "CTA",
+  "mustPrepare": true,
+  "order": 7,
+  "question": "Design a single online application for three benefit programs where one program's eligibility is decided by a legacy mainframe.",
+  "summary": "Combined intake in PSS, rules engine for in-scope programs, mainframe as system of record for one program, clear statuses and integration patterns.",
+  "modelAnswer": "**Intake:** one OmniScript application (or the combined multi-program application where available), household and income once, program-specific sections shown by rules, authorised representatives, document upload.\n\n**Decision boundaries:**\n- Programs A and B: **Business Rules Engine** decides; caseworkers review.\n- Program C: send application data to the **mainframe** (request-reply API if available, otherwise batch), receive the determination, display it with its explanation.\n\n**Records:** `IndividualApplication` with participants; `ProgramEnrollment`, `BenefitAssignment` and `BenefitDisbursement` for A and B; for C, a reference to the mainframe case and status.\n\n**Statuses:** submitted, in review, determined (by whom), paid; don't show \"approved\" for C until the mainframe confirms.\n\n**Integration:** verification services request-reply; mainframe determination and payments batch with reconciliation; events to other systems.\n\n**Security and environment:** Government Cloud Plus if required, Shield, restricted households, masked sandboxes.\n\n**Roadmap:** move C's rules into the BRE later, running both in parallel to compare results before switching.",
+  "keyPointsToHit": [
+    "Combined intake",
+    "Explicit decision boundaries",
+    "System-of-record statuses",
+    "Integration patterns with reconciliation",
+    "Security and environment",
+    "Parallel-run migration path"
+  ],
+  "redFlagAnswers": [
+    "Duplicating mainframe rules without parallel run",
+    "Ambiguous statuses"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you validate moving program C's rules into Salesforce?",
+      "answer": "Shadow-run the BRE on live applications, compare with mainframe determinations, investigate differences, and switch when mismatch is below an agreed threshold with policy sign-off."
+    },
+    {
+      "followUp": "What if the mainframe is down at peak?",
+      "answer": "Accept and queue applications, show 'awaiting determination', and process when it returns; never lose submissions."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "benefits",
+    "integration"
+  ],
+  "implementation": "state-benefits-modernisation",
+  "concept": "benefit-management"
+}

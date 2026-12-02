@@ -1,0 +1,35 @@
+{
+  "slug": "zero-copy",
+  "title": "Zero copy: query federation, file federation and data sharing",
+  "summary": "Accessing warehouse and lakehouse data without copying it: live query and cached acceleration, file federation on open table formats, sharing Data 360 data back out, and how to choose between ingesting and federating.",
+  "theme": "Connect and model",
+  "order": 4,
+  "simpleExplanation": "**Zero copy** is two-way:\n\n| Capability | Direction | How |\n|---|---|---|\n| **Query federation** | External → Data 360 | Queries pushed to the source (for example over JDBC); **live query** or **cached acceleration** |\n| **File federation** | External → Data 360 | Reads open-format files (Iceberg) directly from storage **without the source's compute** |\n| **Data sharing** | Data 360 → external | Unified profiles, insights and segments exposed to platforms such as Snowflake without copying |\n\nSupported platforms include **Snowflake, Databricks, Google BigQuery and Amazon Redshift**, plus partners in the Zero Copy Partner Network.\n\n**Ingest or federate?**\n| Factor | Ingest | Federate (live) | Federate (cached / file) |\n|---|---|---|---|\n| Freshness | As fresh as the stream | Freshest | Depends on refresh |\n| Query performance | Fast | Depends on source | Fast |\n| Source compute cost | None after load | On every query | Low (file) |\n| Data 360 credits | Ingestion and storage | Per query | Per refresh and query |\n| Good for | Core profile data, real time | Interactive or low-volume lookups | Large-scale reuse |\n\nZero copy **consumes Data 360 credits**, and live queries can also cost compute in the source.",
+  "analogy": "Federation is **reading a book in another library** rather than photocopying it: live query is reading it in their reading room each time, cached acceleration is borrowing it for a while, and file federation is having a key to their stacks.",
+  "example": "A retailer keeps ten years of transactions in Databricks. Data 360 federates the transaction table (file federation) for lifetime-value insights, ingests the last 90 days of web events for real-time segments, and shares unified profiles back to Databricks for the data science team's models.",
+  "diagramMermaid": "flowchart LR\n  WH[(Snowflake, Databricks, BigQuery, Redshift)] -->|query federation| D360[Data 360]\n  ST[(Iceberg files in storage)] -->|file federation| D360\n  D360 -->|data sharing| WH",
+  "keyPoints": [
+    "Zero copy = **federation in** and **sharing out**.",
+    "**Live query** for freshness, **cached acceleration** for performance and cost.",
+    "**File federation** reads Iceberg files without source compute.",
+    "Decide **ingest vs federate per source** on latency, volume, cost, governance.",
+    "Zero copy still **consumes credits**; source compute may also cost."
+  ],
+  "limitsAndGotchas": "- Not every Data 360 feature works on federated objects in every mode; check feature support (for example real-time paths) [verify].\n- Live queries depend on source availability and performance.\n- Network and security set-up (private connectivity, credentials) takes time with the data platform team.\n- Governance must align: access policies in the warehouse and in Data 360.",
+  "interviewAngle": "Use the **decision table**. Interviewers want to hear \"we federated X because of volume and existing governance, and ingested Y because we needed real time\".",
+  "tags": [
+    "data-360",
+    "zero-copy",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "Your data team refuses to duplicate customer data into Salesforce. What do you propose?",
+      "answer": "Zero copy federation for the warehouse tables, data sharing back for unified profiles and segments, and ingestion only for real-time behavioural data that must be acted on in seconds."
+    },
+    {
+      "followUp": "What's the risk of live query for a segment that refreshes hourly?",
+      "answer": "Repeated large queries on the source cost compute and credits; consider cached acceleration or file federation."
+    }
+  ]
+}

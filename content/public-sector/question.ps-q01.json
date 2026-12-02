@@ -1,0 +1,40 @@
+{
+  "slug": "ps-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through a Public Sector Solutions implementation you architected.",
+  "summary": "Two minutes: mission and constituents → modules and standard objects → intake and rules → reviews and decisions → integrations → environment and security → outcomes.",
+  "modelAnswer": "1. **Mission and people:** which service, who applies, volumes and peaks, staff roles.\n2. **Modules and objects:** for example licensing (`RegulatoryAuthorizationType`, `BusinessLicenseApplication`, `Visit`) or benefits (`Program`, `BenefitAssignment`).\n3. **Intake:** portal, identity, OmniScripts, prescreening.\n4. **Rules:** eligibility or fees in the Business Rules Engine, effective-dated and explainable.\n5. **Review and decision:** action plans, statutory clocks, decision reasons, notices.\n6. **Integrations:** GIS, payments, finance, legacy systems, with patterns.\n7. **Environment and security:** hosting, Shield, restricted access.\n8. **Three decisions with trade-offs**, then **measured outcomes** and what you'd change.\n\n> Each Public Sector case study's *Interview Talk Track* tab is a worked example.",
+  "keyPointsToHit": [
+    "Mission and constituents first",
+    "Standard industry objects named",
+    "Rules engine and explainability",
+    "Review and statutory timing",
+    "Integration patterns",
+    "Environment and security",
+    "Decisions and outcomes"
+  ],
+  "redFlagAnswers": [
+    "Describing only screens",
+    "No mention of rules or decisions",
+    "Ignoring the hosting environment"
+  ],
+  "followUps": [
+    {
+      "followUp": "What would you do differently?",
+      "answer": "A concrete change, such as rationalising permit types or agreeing rule ownership earlier, and what it would have prevented."
+    },
+    {
+      "followUp": "How did you measure success?",
+      "answer": "Online uptake, time to decision, statutory breaches, appeals overturned, re-keying removed, and constituent satisfaction."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "storytelling"
+  ],
+  "implementation": "city-permitting-portal",
+  "concept": null
+}

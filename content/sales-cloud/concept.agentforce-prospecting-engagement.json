@@ -1,0 +1,36 @@
+{
+  "slug": "agentforce-prospecting-engagement",
+  "title": "Agents for prospecting and lead engagement",
+  "summary": "The top-of-funnel agents: inbound lead generation on the website, lead nurturing and engagement by email, and outbound prospecting from an ideal customer profile. Hand-offs, review modes, deliverability and consent.",
+  "theme": "Agentforce for Sales",
+  "order": 13,
+  "simpleExplanation": "Three jobs at the top of the funnel can now be done by agents. Product names have changed several times, so learn the **jobs** first.\n\n| Job | What the agent does | Names you'll see [verify current] |\n|---|---|---|\n| **Inbound lead generation** | Talks to website visitors, answers questions, qualifies, books meetings, creates the lead | Lead Generation agent; *Piper*, the inbound agent from the Qualified acquisition |\n| **Lead nurturing and engagement** | Takes leads assigned to it, sends personalised outreach and follow-ups by email, answers replies, books meetings, hands qualified leads to sellers | Agentforce SDR → Lead Nurturing → **Engagement agent** (Trailhead: *Agentforce Buyer Engagement Agent*) |\n| **Outbound prospecting** | Uses an ideal customer profile to research accounts, find and rank prospects, and draft outreach for sellers | **Prospecting Agent** (ICP-driven; can use ZoomInfo as a data source); *Hunter*, a long-running outbound agent built on **Agentforce Coworker** that carries deals on through qualification and proposals (announced with GA planned for November 2026) |\n\n**How they work in practice**\n- Leads or contacts are **assigned to the agent** (by rule, Flow, or a seller clicking an action). The agent works them under **engagement rules**: how many nudges, how far apart, at what times.\n- Agents ground replies in **approved content** (Knowledge, product and pricing pages, uploaded documents) and CRM data.\n- **Human review** can apply to every email, only the first outreach, or emails selected by a Flow (Winter '27) [verify].\n- When a lead is qualified, the agent **books a meeting** with a seller and updates the lead. Sellers see the agent's activity and reasons.\n- Pricing options include consumption-based models and, for engagement, a **per-lead-worked** option [verify].",
+  "analogy": "A **hotel's front desk, concierge and sales office**.\n\n- The **front desk** greets walk-ins and answers questions (inbound website agent).\n- The **concierge** follows up with guests who showed interest in a spa package, politely and not too often, and books the appointment (lead engagement agent).\n- The **sales office** researches companies likely to book conferences and prepares a call list (prospecting agent).\n- The hotel manager reads the concierge's emails until they trust them (review mode).",
+  "example": "**A SaaS company rolling out an engagement agent.**\n\n1. **Scope:** inbound leads scoring below the \"call immediately\" threshold, in two languages. Hot leads still go straight to SDRs.\n2. A record-triggered **Flow** assigns eligible leads to the agent user. Engagement rules: first email within an hour, up to three nudges over 10 days, business hours only.\n3. The agent answers product questions from approved Knowledge and the public pricing page, and **books meetings** into AE calendars using round-robin availability.\n4. **Review mode:** every email for two weeks, then first outreach only, plus any lead from a named target account.\n5. **Hand-off:** when a meeting is booked or the lead asks for a human, the lead is reassigned to the SDR with a summary of the conversation.\n6. **Measures:** meetings booked per 100 leads, time to first response, unsubscribe and complaint rates, and cost per lead worked.",
+  "diagramMermaid": "flowchart LR\n  WEB[Website visitor] --> IN[Inbound agent<br/>answer, qualify, create lead]\n  IN --> LEAD[(Lead)]\n  LEAD -->|Flow assigns| ENG[Engagement agent<br/>emails, replies, nudges]\n  ICP[Ideal customer profile] --> PROS[Prospecting agent<br/>research, rank, draft]\n  PROS --> SELLER[Seller review]\n  SELLER -->|assign| ENG\n  ENG -->|meeting booked or<br/>asks for a human| HUMAN[SDR or AE<br/>with conversation summary]\n  REV[Human review<br/>all, first, or by Flow] -.-> ENG",
+  "keyPoints": [
+    "Three jobs: **inbound lead generation**, **lead engagement/nurturing**, **outbound prospecting**. Names change; jobs don't.",
+    "Assignment to the **agent user** is the switch: by Flow, rule or seller action.",
+    "**Engagement rules** control frequency and timing. **Review modes** control autonomy.",
+    "Ground on **approved content**. Pricing and competitor answers need explicit policy.",
+    "Clear **hand-off** to humans with a summary, plus reporting on agent outcomes.",
+    "Deliverability, unsubscribe handling and **marketing consent law** apply to agent emails too."
+  ],
+  "limitsAndGotchas": "- **Licensing and setup prerequisites** (agent user licence, Sales Engagement, Einstein Activity Capture, Data 360) vary by agent and edition [verify for each agent].\n- **Double outreach**: an agent, a sales cadence and a marketing journey emailing the same lead. Define one engagement owner at a time.\n- **Sending reputation**: high-volume autonomous email can harm your domain. Use authenticated sending, volume caps and warm-up.\n- **Consent**: some countries require prior opt-in for commercial email to individuals. The agent's targeting must respect consent fields.\n- **Hallucinated commitments**: an agent offering a discount or feature that doesn't exist. Restrict pricing answers to grounded content and route negotiation to humans.\n- Agent emails and replies are activity data: plan storage and retention like any other activity.",
+  "interviewAngle": "> \"I scope top-of-funnel agents to where human time is worst spent: long-tail inbound leads, slow follow-up, early research. I give the agent a narrow segment, approved content, engagement rules and a review period, make hand-off to humans explicit, and measure meetings booked, speed to lead and complaint rates against the human baseline. And I make sure only one thing is emailing a prospect at a time.\"",
+  "tags": [
+    "agentforce",
+    "leads",
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which leads would you give to an engagement agent, and which would you keep for humans?",
+      "answer": "Give the agent leads where speed and persistence matter more than deep judgement: long-tail inbound, content downloads, re-engagement of old leads, out-of-hours enquiries. Keep for humans: named target accounts, large or strategic opportunities, existing customers (route to the account owner), anything regulated or sensitive, and leads that explicitly ask for a person. Use score and segment thresholds in the assignment Flow, and revisit them as results come in."
+    },
+    {
+      "followUp": "How do you measure whether the agent is better than an SDR?",
+      "answer": "Compare like with like over the same lead segment, ideally an A/B split: time to first response, meetings booked per 100 leads, meeting show rate, opportunities created and pipeline value, conversion to closed-won over time, and negative outcomes (unsubscribes, complaints, escalations). Add cost per meeting (credits or per-lead charges vs SDR cost). Report it monthly, because early numbers are noisy."
+    }
+  ]
+}

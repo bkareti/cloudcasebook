@@ -1,0 +1,33 @@
+{
+  "slug": "salesforce-pricing",
+  "title": "Salesforce Pricing: price books, pricing procedures and the price waterfall",
+  "summary": "Price books and entries per selling model, pricing procedures built from pricing elements, decision tables for lookups, price adjustment schedules and tiers, attribute-based and derived pricing, manual discounts, the price waterfall for transparency, and extension points.",
+  "theme": "Catalog, configure, price",
+  "order": 6,
+  "simpleExplanation": "**Price books** hold list prices, with **price book entries per product and selling model** (for example monthly vs annual).\n\n**Pricing procedures** define **how a price is calculated**, step by step, using **pricing elements**:\n| Element type | Example |\n|---|---|\n| List price lookup | From the price book entry |\n| **Volume or tier discounts** | **Price adjustment schedules** and tiers |\n| **Attribute-based pricing** | Price depends on memory size |\n| **Derived pricing** | Support = 20% of hardware price |\n| **Bundle pricing** | Component prices roll up or are included |\n| Customer-specific or contracted prices | Lookups by account |\n| Manual discounts | Seller adjustments within limits |\n| Rounding and totals | Final price |\n\n**Decision tables** provide fast lookups for pricing data (for example price by region and tier).\n\n**Price waterfall** shows how the final price was reached, step by step, for sellers, approvers and auditors.\n\n**Approvals** use the results (discount depth, margin) to route deals.",
+  "analogy": "A pricing procedure is a **recipe card**: start with the list price, add or subtract ingredients in order (volume discount, contract price, seller discount), and the waterfall is the **receipt** showing each step.",
+  "example": "A SaaS vendor's procedure: list price per user → volume tiers → contracted discount for strategic accounts (decision table by account) → partner margin for partner deals → seller discount up to 15% → rounding. Deals above 15% or below 60% margin route to the deal desk.",
+  "diagramMermaid": "flowchart LR\n  LIST[List price] --> VOL[Volume tiers]\n  VOL --> ATTR[Attribute-based]\n  ATTR --> CONTRACT[Contracted price lookup]\n  CONTRACT --> MAN[Manual discount]\n  MAN --> ROUND[Rounding]\n  ROUND --> NET[Net price]\n  NET --> WF[Price waterfall for audit]",
+  "keyPoints": [
+    "Price book entries **per selling model**.",
+    "**Pricing procedures** compose pricing elements in order.",
+    "**Decision tables** for fast lookups.",
+    "**Price waterfall** for transparency and audit.",
+    "Results feed **approvals**."
+  ],
+  "limitsAndGotchas": "- Too many procedures become hard to maintain; reuse with parameters where possible.\n- Decision tables need refresh after data changes [verify refresh behaviour].\n- Custom pricing logic should use supported extension points, not after-the-fact triggers.",
+  "interviewAngle": "Walk through a **pricing procedure** with real steps and show how the **waterfall** and **approvals** use it.",
+  "tags": [
+    "revenue"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you implement account-specific negotiated prices?",
+      "answer": "A decision table keyed by account and product (or a contracted price list) referenced by a pricing element before manual discounts."
+    },
+    {
+      "followUp": "Why does the waterfall matter?",
+      "answer": "Sellers and approvers see how each discount affected the price, and auditors can explain any price."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "d360-q18",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "A global company with 5 orgs, a lakehouse and strict EU privacy wants unified customer context for marketing, service and AI agents. Present your Data 360 architecture.",
+  "summary": "Instance and org strategy, data spaces, ingest vs federate, model and identity, activation and AI, governance and privacy, DevOps, consumption, roadmap.",
+  "modelAnswer": "**Instances and orgs:** EU and non-EU instances if residency requires; otherwise one instance; Data Cloud One companion orgs for the others.\n\n**Data spaces:** by region or brand.\n\n**Connect:** ingest CRM and behavioural events; federate lakehouse history; share unified profiles back.\n\n**Model and identity:** canonical DMOs; layered deterministic rules; reconciliation by source priority; real-time resolution for digital.\n\n**Act:** segments and activations with consent; data actions with throttling; data graphs for console and agents; RAG over knowledge.\n\n**Governance:** permission sets, governance policies, consent model, deletion orchestration, audit.\n\n**DevOps:** sandboxes and DevOps data kits.\n\n**Consumption:** per-use-case model, Digital Wallet alerts, chargeback.\n\n**Roadmap:** start with one high-value use case per function, prove value, expand.",
+  "keyPointsToHit": [
+    "Instance and residency decision",
+    "Companion orgs and data spaces",
+    "Ingest vs federate",
+    "Identity",
+    "Activation and AI",
+    "Governance and privacy",
+    "DevOps and consumption",
+    "Roadmap"
+  ],
+  "redFlagAnswers": [
+    "One instance without checking residency",
+    "No consumption plan"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's your first use case?",
+      "answer": "One with measurable value and contained scope, such as service context for top contact reasons."
+    },
+    {
+      "followUp": "How do you avoid five orgs building five data models?",
+      "answer": "One canonical model governed centrally, with data spaces for local differences."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "architecture",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "provisioning-org-strategy"
+}

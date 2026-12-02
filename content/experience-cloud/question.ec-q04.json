@@ -1,0 +1,39 @@
+{
+  "slug": "ec-q04",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 4,
+  "question": "Design the sharing model for a B2B customer portal where buyers see their own orders, purchasing managers see all orders for their company, and some customers have subsidiaries.",
+  "summary": "Licences per persona, external OWD Private, sharing sets vs roles, external account hierarchy for subsidiaries.",
+  "modelAnswer": "- **External OWD:** Private for Order, Case and custom objects.\n- **Buyers:** Customer Community; they see orders they **own** (created via the site) or a sharing set limited to their contact if orders are created by integration.\n- **Purchasing managers:** either a **sharing set by account** (all orders for their account) on Customer Community, or **Customer Community Plus** with account roles if they also need reports.\n- **Subsidiaries:** **external account hierarchy** (parent company sees child accounts' records) where licences support it, or Apex managed sharing driven by the account hierarchy [verify].\n- **Ownership:** orders created by integration are owned by an internal user; access comes from sharing sets, not ownership.\n- **Testing:** users for each persona, including subsidiary managers.",
+  "keyPointsToHit": [
+    "Private external OWD",
+    "Persona-based licences",
+    "Sharing sets vs roles",
+    "Subsidiary access",
+    "Ownership of integration records",
+    "Persona testing"
+  ],
+  "redFlagAnswers": [
+    "Public external OWD",
+    "Roles for every customer",
+    "Ignoring subsidiaries"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not give buyers Customer Community Plus too?",
+      "answer": "Cost and sharing overhead: buyers don't need roles or reports, so Customer Community with sharing sets is enough."
+    },
+    {
+      "followUp": "How do orders created in ERP become visible?",
+      "answer": "They're synced with the customer's AccountId, and sharing sets grant access by account; ownership stays with an integration or internal user."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "sharing"
+  ],
+  "implementation": null,
+  "concept": "external-sharing"
+}

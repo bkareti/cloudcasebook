@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q06",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "Design a pricing procedure for a company with volume tiers, negotiated account prices, partner margins and seller discounts.",
+  "summary": "Ordered pricing elements, decision tables for lookups, discount limits, waterfall, approvals.",
+  "modelAnswer": "1. **List price** from the price book entry (by selling model).\n2. **Volume tier** via price adjustment schedule.\n3. **Negotiated price** lookup by account and product (decision table); overrides tiers when present.\n4. **Partner margin** for partner channel transactions.\n5. **Manual seller discount** within role-based limits.\n6. **Rounding** and totals.\n\n**Waterfall** shows each step. **Approvals** trigger on discount beyond limits or margin below threshold. **Context** includes channel, account segment and custom fields used in lookups.",
+  "keyPointsToHit": [
+    "Ordered elements",
+    "Decision tables",
+    "Override precedence",
+    "Limits and approvals",
+    "Waterfall",
+    "Context attributes"
+  ],
+  "redFlagAnswers": [
+    "Pricing in triggers",
+    "No precedence rules"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test pricing changes?",
+      "answer": "Regression quotes with expected prices run before activation."
+    },
+    {
+      "followUp": "What if negotiated prices change monthly?",
+      "answer": "Maintain them as data with effective dates and refresh decision tables."
+    }
+  ],
+  "tags": [
+    "revenue"
+  ],
+  "implementation": null,
+  "concept": "salesforce-pricing"
+}

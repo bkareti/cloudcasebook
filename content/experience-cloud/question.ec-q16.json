@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q16",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "A business customer's admin wants to add and remove their own colleagues on the portal. How do you enable it?",
+  "summary": "Delegated external user administration, licence and profile limits, approval, auditing and deprovisioning.",
+  "modelAnswer": "- Enable **delegated external user administration** for the customer's admin user (via their profile or permission set) with limits on which profiles or permission sets they can assign.\n- Admins can create, edit and deactivate users **for their own account**.\n- Optionally route new users through an **approval** if licences are limited or sensitive access is involved.\n- **Audit** changes and send notifications to the account owner.\n- Make sure **deactivation** happens when people leave (admin process, plus periodic reviews of inactive users).",
+  "keyPointsToHit": [
+    "Delegated admin feature",
+    "Assignable profiles limited",
+    "Own account only",
+    "Optional approval",
+    "Audit and deactivation"
+  ],
+  "redFlagAnswers": [
+    "Admins creating users for other accounts",
+    "No licence controls"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop delegated admins consuming all licences?",
+      "answer": "Limit assignable licences or add an approval flow, and report licence usage per account."
+    },
+    {
+      "followUp": "Which licences support delegated administration?",
+      "answer": "It's commonly used with Customer Community Plus and Partner users; check current support for your licence [verify]."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "external-users-accounts"
+}

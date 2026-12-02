@@ -1,0 +1,40 @@
+{
+  "slug": "id-q12",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": true,
+  "order": 12,
+  "question": "Board scenario: after an acquisition, three Salesforce orgs, two corporate IdPs and 40 integrations on mixed authentication must be consolidated. Present the identity and access strategy.",
+  "summary": "Target identity model, IdP consolidation path, Federation ID strategy, integration re-platforming to ECAs, provisioning, security baseline, phasing and risks.",
+  "modelAnswer": "**1. Target model:** one corporate IdP (after IdP consolidation) federated to all Salesforce orgs with SAML; **Federation ID = immutable employee ID**; SCIM provisioning and deactivation.\n\n**2. Transition:** while two IdPs exist, configure both on each org's login page (routing by domain), or federate the acquired IdP to the primary one. Plan Federation ID mapping for acquired employees before cut-over.\n\n**3. Integrations (40):** inventory (system, owner, flow, user, scopes, certificate expiry). Prioritise those on **username-password** or shared admin accounts. Re-platform each to an **External Client App** with **JWT bearer** or client credentials and a dedicated integration user. Track progress on a register.\n\n**4. Authorization:** permission set groups per persona harmonised across orgs; access reviews after consolidation.\n\n**5. Security baseline:** MFA at the IdP, high-assurance for admin actions, login IP ranges for admins, Event Monitoring to the SIEM, Health Check targets.\n\n**6. Org consolidation link:** identity design must survive later org merges (consistent Federation IDs and personas make it easier).\n\n**7. Phasing:** (1) inventory and quick security wins; (2) IdP federation and SSO for all orgs; (3) integration re-platforming in waves; (4) provisioning automation; (5) decommission legacy auth.\n\n**Risks:** login outages during IdP changes (pilot groups, break-glass), integration downtime (parallel running), Federation ID collisions (mapping table validated in advance).",
+  "keyPointsToHit": [
+    "Target identity model",
+    "Transition with two IdPs",
+    "Integration inventory and ECA re-platforming",
+    "Personas and permission set groups",
+    "Security baseline",
+    "Phasing and risks"
+  ],
+  "redFlagAnswers": [
+    "Big-bang IdP switch",
+    "Ignoring the integrations",
+    "No Federation ID strategy"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you avoid locking everyone out during the IdP switch?",
+      "answer": "Pilot with a small group, keep the old configuration available in parallel, keep break-glass admins, and schedule the switch with a rollback plan."
+    },
+    {
+      "followUp": "How do you prioritise 40 integrations?",
+      "answer": "By risk (legacy flows, admin accounts, sensitive data) and business criticality, then by effort. High-risk, low-effort ones first."
+    }
+  ],
+  "tags": [
+    "identity",
+    "architecture",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "identity-architecture"
+}

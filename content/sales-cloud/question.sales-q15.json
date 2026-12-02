@@ -1,0 +1,38 @@
+{
+  "slug": "sales-q15",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "Standard quotes, Revenue Cloud, or an external CPQ tool: how do you choose?",
+  "summary": "Complexity of products and pricing, subscription lifecycle, orders and billing, ERP ownership, licence cost and team skills.",
+  "modelAnswer": "| Option | Fits when | Watch out for |\n|---|---|---|\n| **Standard quotes** | Simple catalogue, list price with discounts, a few approvals, PDF output | Custom code creep once bundles, tiers or renewals appear |\n| **Revenue Cloud** (Salesforce quote-to-cash) | Bundles, configuration rules, subscriptions with amendments and renewals, contracts, orders and billing in one flow | Licence cost, implementation effort, and the migration path from older CPQ products [verify current product lineup] |\n| **External CPQ** (or ERP-based configuration) | ERP already owns configuration and pricing (complex engineered products), or a specialist tool is mandated | Integration latency and errors; two user interfaces; keeping the opportunity value in sync |\n\n**My decision criteria**\n1. **Product complexity:** bundles, options, dependencies, engineered configurations.\n2. **Pricing complexity:** tiers, contracted prices, partner discounts, approval matrices.\n3. **Lifecycle:** one-off sale vs subscription with amendments, renewals and proration.\n4. **System of record for orders and billing:** Salesforce or ERP.\n5. **Volume and velocity:** quotes per rep per day. High velocity favours fewer clicks.\n6. **Cost and skills.**\n\n**Example:** the SaaS implementation in this app uses standard quotes for its velocity segment and evaluates Revenue Cloud once multi-year subscriptions with mid-term upgrades become common.",
+  "keyPointsToHit": [
+    "Criteria: product, pricing, lifecycle, system of record, velocity, cost",
+    "Standard quotes: simple and fast; beware code creep",
+    "Revenue Cloud: bundles, subscriptions, orders, billing",
+    "External or ERP CPQ: integration trade-offs",
+    "Avoid building CPQ in Apex"
+  ],
+  "redFlagAnswers": [
+    "Choosing by product preference without criteria",
+    "Custom CPQ on standard quotes",
+    "Ignoring renewals and amendments"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the first sign that standard quotes are no longer enough?",
+      "answer": "Requests for bundle rules, tiered pricing or co-termed renewals, and a growing amount of Apex and custom objects around quotes. That's the moment to evaluate a CPQ product, before the custom code becomes the product."
+    },
+    {
+      "followUp": "How do you keep opportunity value right if quotes live in an external CPQ?",
+      "answer": "The CPQ pushes the accepted quote summary (amount, products or families, dates) back to the opportunity through the API, with idempotent updates. The opportunity holds the forecastable value. The CPQ holds the detail."
+    }
+  ],
+  "tags": [
+    "products-pricing",
+    "integration"
+  ],
+  "implementation": "saas-inbound-velocity",
+  "concept": null
+}

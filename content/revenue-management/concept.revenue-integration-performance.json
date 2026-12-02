@@ -1,0 +1,35 @@
+{
+  "slug": "revenue-integration-performance",
+  "title": "Integration, channels and performance",
+  "summary": "Integrating Revenue Management with ERP, tax, payments, provisioning and data platforms, serving partner, commerce and self-service channels through business APIs, headless revenue workflows, and designing for large transactions and high volumes.",
+  "theme": "Run it well",
+  "order": 14,
+  "simpleExplanation": "**Typical integrations**\n| System | Pattern |\n|---|---|\n| **ERP** (orders, invoices, GL, revenue recognition) | Events and batch with reconciliation |\n| **Tax engine** | Request-reply during pricing or invoicing |\n| **Payment gateway** | Hosted pages, tokens, callbacks |\n| **Provisioning / fulfilment** | DRO callouts |\n| **Metering / usage** | Batch summaries |\n| **Data platform / Data 360** | Analytics, revenue insights, agents |\n\n**Channels**\n- **Partner portals** and **commerce storefronts** use the same catalog and pricing via **business APIs**.\n- **Headless**: external apps or agents call APIs; Revenue Management has 150+ APIs and invocable actions.\n\n**Performance**\n- **Large transactions**: many lines per quote; test pricing and configuration time.\n- Keep **context lean**, automation on quote lines minimal, and bundles reasonable.\n- **Bulk operations** (mass renewals, invoice runs) scheduled and monitored.",
+  "analogy": "Revenue Management is the **central kitchen** for several restaurants (channels): each restaurant has its own front of house, but all dishes come from the same recipes and price list.",
+  "example": "A manufacturer serves distributors through a partner portal and small buyers through a web store; both call product discovery and pricing APIs. Orders flow to the ERP via middleware; invoices sync back; the tax engine is called during pricing for estimated tax.",
+  "diagramMermaid": "flowchart LR\n  SELL[Seller UI] --> API[Revenue business APIs]\n  PRM[Partner portal] --> API\n  WEB[Web store] --> API\n  AGT[Agents] --> API\n  API --> RM[Revenue Management]\n  RM --> TAX[Tax engine]\n  RM --> MW[Middleware]\n  MW --> ERP[(ERP)]\n  MW --> PROV[(Provisioning)]",
+  "keyPoints": [
+    "Integrate **ERP, tax, payments, provisioning, usage, data**.",
+    "All channels use **business APIs**.",
+    "Design for **large transactions** and bulk runs.",
+    "Keep **context and automation lean**.",
+    "**Reconcile** with finance systems."
+  ],
+  "limitsAndGotchas": "- Duplicating pricing in a web store breaks consistency; call the APIs.\n- Tax calls in every pricing request can be slow; estimate vs final tax strategies.\n- Bulk renewals and invoice runs compete for resources; schedule them.",
+  "interviewAngle": "Show an **integration landscape with patterns** and explain **one channel strategy** and **one performance measure**.",
+  "tags": [
+    "revenue",
+    "integration",
+    "ldv"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep ERP and Salesforce in sync for invoices?",
+      "answer": "Salesforce as billing system of record sends invoices and accounting entries to the ERP; payments and settlements come back; daily reconciliation."
+    },
+    {
+      "followUp": "A 2,000-line quote takes too long to price. What do you check?",
+      "answer": "Context size, pricing procedure complexity, decision table use, automation on quote lines, bundle depth, and use of large transaction features."
+    }
+  ]
+}

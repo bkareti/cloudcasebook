@@ -1,0 +1,34 @@
+{
+  "slug": "cpq-to-revenue-management",
+  "title": "From Salesforce CPQ to Revenue Management: differences and migration",
+  "summary": "What changes between the SBQQ managed package and Revenue Management, mapping CPQ concepts to new ones, migration strategies (re-implement, phase by product line, coexist), migrating active contracts and assets, and avoiding a like-for-like rebuild.",
+  "theme": "Foundations",
+  "order": 2,
+  "simpleExplanation": "**Status**: Salesforce CPQ is **end of sale, not end of life**: existing customers can renew and get support, but new investment goes to Revenue Management. There's no forced migration.\n\n**Concept mapping (approximate)**\n| CPQ | Revenue Management |\n|---|---|\n| SBQQ quote and quote line objects | Standard `Quote` and `QuoteLineItem` |\n| Product options and features | Bundles: product components and groups |\n| Product rules | **Constraint rules** (CML) |\n| Price rules, QCP JavaScript plugin | **Pricing procedures**, decision tables, extensions |\n| MDQ segments | Ramps and **product selling models** |\n| Subscriptions and assets (package) | Standard **assets** with **asset actions** and state periods |\n| Salesforce Billing package | **Revenue Cloud Billing** |\n\n**Migration strategies**\n| Strategy | When |\n|---|---|\n| **Re-implement** (redesign, migrate active data) | CPQ is heavily customised or broken |\n| **Phase by product line or region** | Large catalog; lower risk |\n| **Coexist** for a period | Long contract terms; amendments of old deals stay in CPQ until renewal |\n\n**Data**: migrate **active contracts and subscriptions as assets** so amendments and renewals work; history can stay read-only.\n\n**Avoid**: rebuilding every old price rule; simplify the catalog and pricing first.",
+  "analogy": "Migrating from CPQ is **moving house**, not repainting: you decide what furniture is worth bringing, measure the new rooms (data model), and some old furniture simply doesn't fit and shouldn't.",
+  "example": "A company with 1,800 CPQ price rules analysed them and found 60% unused or duplicated. It rebuilt pricing as twelve pricing procedures and three decision tables, migrated active subscriptions as assets, kept legacy contracts in CPQ until their next renewal, then renewed them into Revenue Management.",
+  "diagramMermaid": "flowchart LR\n  CPQ[Salesforce CPQ] --> ASSESS[Assess rules, catalog, data]\n  ASSESS --> SIMPLIFY[Simplify catalog and pricing]\n  SIMPLIFY --> BUILD[Build in Revenue Management]\n  CPQ -->|active subscriptions| MIG[Migrate as assets]\n  MIG --> BUILD\n  CPQ -->|legacy contracts until renewal| COEX[Coexistence]\n  COEX --> BUILD",
+  "keyPoints": [
+    "CPQ is **end of sale, not end of life**.",
+    "Map **concepts**, don't copy **implementations**.",
+    "Choose **re-implement, phase or coexist** deliberately.",
+    "Migrate **active subscriptions as assets**.",
+    "**Simplify** catalog and pricing before rebuilding."
+  ],
+  "limitsAndGotchas": "- Some CPQ customisations have no direct equivalent; plan redesign [verify feature parity for your requirements].\n- Coexistence needs clear rules on which system amends which contracts.\n- Reports, integrations and approvals built on SBQQ objects all need rework.\n- Partner and third-party migration tools exist; evaluate them, but expect design work [verify].",
+  "interviewAngle": "Show you'd **assess and simplify** before migrating, explain **asset migration** and **coexistence rules**, and avoid like-for-like rebuilds.",
+  "tags": [
+    "revenue",
+    "migration"
+  ],
+  "followUps": [
+    {
+      "followUp": "A customer has 600 active three-year contracts in CPQ. How do you handle amendments after go-live?",
+      "answer": "Either migrate them as assets with correct state periods so Revenue Management amends them, or keep them in CPQ until renewal with clear routing rules; choose based on data quality and amendment volume."
+    },
+    {
+      "followUp": "What's the first thing you'd analyse in a CPQ org?",
+      "answer": "Price rules, product rules, QCP code and quote templates: what's used, what's duplicated, and what business rule each implements."
+    }
+  ]
+}

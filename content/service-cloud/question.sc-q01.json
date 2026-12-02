@@ -1,0 +1,40 @@
+{
+  "slug": "sc-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through a Service Cloud implementation you architected end to end.",
+  "summary": "Structured 2-minute walk-through: context → landscape → key decisions → outcomes → what you'd change.",
+  "modelAnswer": "Use a **fixed structure** and keep it to about 2 minutes, then invite them to drill in.\n\n1. **Context in one sentence:** the industry, the scale and *why* the project existed.\n2. **Landscape:** channels → Salesforce → middleware → systems of record. Offer to draw it.\n3. **Three decisions with trade-offs.** This is what separates an architect from a configurer.\n4. **The hardest problem, as a short STAR:** what broke and how you fixed it.\n5. **Outcomes:** the KPIs you were measured on, and only numbers you can defend.\n6. **What you'd do differently.** It shows judgement and honesty.\n\n> The *Interview Talk Track* tab of each implementation is a worked version of this structure. Rehearse one until you can give it without notes, and adapt it to your own project.",
+  "keyPointsToHit": [
+    "Business driver before technology",
+    "A clear landscape with systems of record named",
+    "At least three decisions, each with a trade-off",
+    "Your personal role versus the team's",
+    "Measurable outcomes, or a clear statement of what was measured",
+    "A reflection: what you'd change"
+  ],
+  "redFlagAnswers": [
+    "Listing features without decisions ('we used Omni-Channel and Knowledge…')",
+    "Claiming you did everything alone, or never saying what *you* did",
+    "Numbers you can't explain under follow-up",
+    "Being unable to sketch the landscape when asked"
+  ],
+  "followUps": [
+    {
+      "followUp": "What was the hardest trade-off you made?",
+      "answer": "Pick one with real tension, such as native Voice vs Open CTI or archive vs storage. Name the options, the criteria, what you gave up and how you mitigated it. End with whether you'd make the same call again."
+    },
+    {
+      "followUp": "What would you do differently?",
+      "answer": "Give a specific, credible change, like earlier load testing or agreeing retention with Legal sooner, plus what it would have prevented. Avoid answers like 'nothing' or 'more time'."
+    }
+  ],
+  "tags": [
+    "storytelling",
+    "architecture"
+  ],
+  "implementation": "telecom-contact-centre",
+  "concept": null
+}

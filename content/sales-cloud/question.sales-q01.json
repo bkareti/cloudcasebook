@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through a Sales Cloud implementation you architected end to end.",
+  "summary": "Two-minute structure: business driver → funnel and data model → landscape → three decisions → outcomes → what you'd change.",
+  "modelAnswer": "Keep it to about two minutes, then let them choose where to drill in.\n\n1. **Business driver in one sentence:** for example *\"a SaaS company whose inbound leads waited hours for a first touch, and whose forecast missed by 20% every quarter.\"* Only use numbers you can defend.\n2. **Funnel and data model:** where leads come from, when they convert, which account model you used (business accounts, person accounts or both) and how opportunities are structured (stages, sales processes, products).\n3. **Landscape:** marketing automation → Salesforce → ERP or billing, plus enrichment and product usage. Offer to draw it.\n4. **Three decisions, each with a trade-off.** For example: lead routing engine (assignment rules vs Flow vs a routing tool); which leads an AI agent may work; native quotes vs Revenue Cloud.\n5. **The hardest problem, as a short STAR:** for example a territory realignment that triggered long sharing recalculation, and how you scheduled and communicated it.\n6. **Outcomes:** speed to lead, conversion rates, forecast accuracy, adoption. Say what *you* measured.\n7. **What you'd do differently.**\n\n> The *Interview Talk Track* tab of each Sales Cloud implementation is a worked example. Adapt one to your own project and rehearse it until you need no notes.",
+  "keyPointsToHit": [
+    "The business driver before features",
+    "The funnel definitions (lead, qualified, opportunity) and the account model",
+    "Systems of record named in the landscape (ERP, marketing, billing)",
+    "Three decisions, each with the option you rejected",
+    "Forecast accuracy or speed to lead as measurable outcomes",
+    "Your own role versus the team's"
+  ],
+  "redFlagAnswers": [
+    "A feature tour ('we used Path, Kanban and Einstein…')",
+    "No mention of how the forecast is built or trusted",
+    "Being unable to say where price, credit or order status comes from",
+    "Claiming AI 'did everything' without describing guardrails"
+  ],
+  "followUps": [
+    {
+      "followUp": "How did you know the forecast had improved?",
+      "answer": "Compare submitted forecasts at fixed points in the quarter (for example week 4 and week 8) with actual closed revenue. Track the gap per manager over several quarters. Forecast submissions make this measurable without extra tooling."
+    },
+    {
+      "followUp": "What did sales reps complain about, and what did you change?",
+      "answer": "Pick something real, such as too many mandatory fields at early stages. Then say what you changed: fields moved to the stage where they're actually known, Path guidance added, and activity capture removed the need to log emails by hand."
+    }
+  ],
+  "tags": [
+    "storytelling",
+    "architecture"
+  ],
+  "implementation": "saas-inbound-velocity",
+  "concept": null
+}

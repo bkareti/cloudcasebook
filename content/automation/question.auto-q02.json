@@ -1,0 +1,38 @@
+{
+  "slug": "auto-q02",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 2,
+  "question": "A record-triggered flow fails during data loads with 'Too many SOQL queries'. What's wrong and how do you fix it?",
+  "summary": "Get Records or DML inside loops, too many flows or recursion; fix with collections, tight entry conditions, consolidation and invocable Apex.",
+  "modelAnswer": "**Likely causes**\n- **Get Records** or **Create/Update/Delete** inside a **loop**.\n- Several flows (and triggers) on the same object each querying; the transaction's limits are shared.\n- **Recursion:** the flow updates records that re-trigger flows.\n- Broad entry conditions, so the flow runs on every edit.\n\n**Fix**\n1. Move queries out of loops: one Get Records with an **IN** filter, assign in the loop, **one DML** after the loop.\n2. Use **Transform / Filter** collection elements.\n3. Tighten **entry conditions** (\"only when updated to meet the condition\").\n4. **Consolidate** overlapping flows; set **trigger order**.\n5. Move heavy logic to **bulk-safe invocable Apex** or an **async path**.\n6. Test with **200+ records** in a sandbox before releasing.",
+  "keyPointsToHit": [
+    "Queries and DML in loops",
+    "Shared transaction limits",
+    "Recursion",
+    "Collections and IN filters",
+    "Entry conditions and consolidation",
+    "Bulk testing"
+  ],
+  "redFlagAnswers": [
+    "Reducing the data load batch size as the fix",
+    "Converting everything to Apex without diagnosis"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you see which automation used the queries?",
+      "answer": "The debug log lists flow interviews and elements with their SOQL and DML; filter for FLOW_ELEMENT and SOQL events, or use the Apex Log Analyzer."
+    },
+    {
+      "followUp": "Does Flow bulkify automatically?",
+      "answer": "Flow batches some elements across interviews in the same transaction, but loops containing queries or DML still multiply calls. Design for bulk explicitly."
+    }
+  ],
+  "tags": [
+    "automation",
+    "governor-limits"
+  ],
+  "implementation": null,
+  "concept": "flow-best-practices"
+}

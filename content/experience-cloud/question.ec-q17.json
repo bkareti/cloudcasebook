@@ -1,0 +1,38 @@
+{
+  "slug": "ec-q17",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 17,
+  "question": "Design a help centre that maximises case deflection and measures it.",
+  "summary": "Knowledge structure, search, suggested articles on case form, AI agent, community Q&A, and deflection metrics.",
+  "modelAnswer": "- **Knowledge** organised by data categories, public for guests where appropriate, written for customers.\n- **Search** prominent; track **searches with no results** to find content gaps.\n- **Case form** shows **suggested articles** as the customer types; outage banners for known incidents.\n- **AI agent** answering common questions with hand-off.\n- **Community Q&A** with moderation for long-tail questions.\n- **Measurement:** deflection rate (sessions with article views and no case in 24 hours), article helpfulness votes, case volume trends, satisfaction.",
+  "keyPointsToHit": [
+    "Knowledge structure",
+    "Search and no-result gaps",
+    "Suggested articles",
+    "AI agent",
+    "Q&A with moderation",
+    "Defined deflection metric"
+  ],
+  "redFlagAnswers": [
+    "Measuring only page views",
+    "Unmoderated forums"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep articles current?",
+      "answer": "Owners per category, review dates, feedback from helpfulness votes and agents' article suggestions."
+    },
+    {
+      "followUp": "Should guests see all articles?",
+      "answer": "No: public articles for guests, account-specific or sensitive ones for logged-in users or internal only."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "knowledge"
+  ],
+  "implementation": null,
+  "concept": "customer-self-service"
+}

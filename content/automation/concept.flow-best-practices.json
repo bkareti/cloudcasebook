@@ -1,0 +1,36 @@
+{
+  "slug": "flow-best-practices",
+  "title": "Flow best practices: bulk, limits, reuse, testing and deployment",
+  "summary": "Avoiding queries and DML in loops, collection processing, subflows and invocable Apex, naming and documentation, debug and Flow tests, versioning and deployment.",
+  "theme": "Lightning Flow",
+  "order": 3,
+  "simpleExplanation": "**Performance and limits** (flows share the transaction's governor limits)\n- **No Get Records, Create, Update or Delete inside loops.** Build collections in the loop, then do one DML after it.\n- Use **Transform**, **Filter** and **Sort** collection elements instead of hand-written loops where possible.\n- Get only the **fields and records** you need; set limits on Get Records.\n\n**Reuse and maintainability**\n- **Subflows** for shared logic; **invocable Apex** for complex logic, callouts or performance-critical work.\n- Consistent **naming** (`Object – Purpose`), descriptions on every element, and **custom metadata** or custom labels for thresholds and text.\n- Avoid hardcoded IDs; look up record types, queues and users by developer name.\n\n**Quality**\n- **Debug** with realistic records, including bulk updates (data loader in a sandbox).\n- **Flow tests** for record-triggered flows (with assertions), plus Apex tests that exercise flows through DML.\n- **Fault paths** and error logging.\n\n**Delivery**\n- Flows are **metadata**: source control, deploy through the pipeline, and activate the intended version.\n- Keep the number of active versions and inactive clutter low; document changes.",
+  "analogy": "A flow with Get Records inside a loop is a **shopper who drives to the supermarket separately for each item on the list**. Collections are the **shopping trolley**: gather everything, then check out once.",
+  "example": "Updating all open cases for accounts that became inactive:\n\n- ✖ Loop over accounts → *Get Records* (cases for this account) → loop → *Update Records* each case.\n- ✔ *Get Records*: all open cases where `AccountId` is in the inactive accounts collection (one query) → *Loop* to set `Status = Closed – Account Inactive` and **add to a collection** → **one** *Update Records* on the collection after the loop.",
+  "diagramMermaid": "flowchart LR\n  G[One Get Records with IN filter] --> L[Loop: assign values, add to collection]\n  L --> U[One Update Records on the collection]\n  U --> FP[Fault path: log error]",
+  "keyPoints": [
+    "**No queries or DML inside loops**; collect, then act once.",
+    "Use **collection elements** (Transform, Filter, Sort).",
+    "**Subflows** and **invocable Apex** for reuse and heavy logic.",
+    "**Naming, descriptions**, no hardcoded IDs, configuration in metadata.",
+    "**Flow tests**, bulk debugging, fault paths.",
+    "**Source control and pipeline deployment** for flows."
+  ],
+  "limitsAndGotchas": "- Flows consume the same **SOQL, DML and CPU limits** as Apex in the transaction.\n- **Element execution limits** per interview exist; extremely long loops fail [verify current limit].\n- Screen flows that call Apex run as the user unless configured otherwise; check security.\n- Too many active flows on one object make debugging and performance hard; consolidate.",
+  "interviewAngle": "Show you treat Flow as **code**: bulk-safe design, reuse, testing, error handling and CI/CD. Interviewers like the \"Get Records in a loop\" anti-pattern and its fix.",
+  "tags": [
+    "automation",
+    "governor-limits",
+    "testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "When does a flow need invocable Apex?",
+      "answer": "For complex algorithms, callouts with robust error handling, heavy data processing, or logic that must be unit-tested with mocks. Keep the invocable bulk-safe (lists in, lists out)."
+    },
+    {
+      "followUp": "How do you test flows?",
+      "answer": "Flow tests for record-triggered flows with assertions, debug runs with realistic data, Apex tests that perform DML to exercise flows in bulk, and UAT for screen flows."
+    }
+  ]
+}

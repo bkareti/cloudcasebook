@@ -1,0 +1,38 @@
+{
+  "slug": "sales-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "Business accounts vs person accounts: when do you use each, and what does enabling person accounts change?",
+  "summary": "B2B vs B2C modelling, permanence, account-contact duality, impact on integrations, reports, code and duplicate rules.",
+  "modelAnswer": "- **Business accounts** model companies. People are **contacts** linked to them. This is the B2B default.\n- **Person accounts** model an individual as **one record that behaves as both an account and a contact**. This is B2C, or B2B2C where you sell to individuals.\n\n**Choose person accounts when** your customers are individuals who buy, hold products or have service relationships in their own right (retail banking, wealth, insurance, automotive retail, healthcare). Choose **business accounts** when you sell to organisations. Many orgs need **both**, with record types.\n\n**What enabling person accounts changes**\n- It is **permanent**. You can't switch it off.\n- Each person account has account fields and contact fields (`PersonEmail`, `IsPersonAccount`), and an underlying contact record.\n- **Integrations and code** must handle both shapes: a query on Contact also returns person-account contacts, and creating a person account means setting a person account record type.\n- **Reports, duplicate rules and lead conversion** need person-account-aware design.\n- It counts toward storage as both an account and a contact [verify current storage behaviour].\n\n**Alternatives worth naming:** *Contacts to Multiple Accounts* for people who work with several businesses, and industry data models (for example households) in industry clouds.",
+  "keyPointsToHit": [
+    "Business accounts for organisations, person accounts for individuals",
+    "Person account = account and contact in one",
+    "Permanent once enabled",
+    "Impact on integrations, code, reports and duplicates",
+    "Both can coexist with record types",
+    "Contacts to Multiple Accounts as a related option"
+  ],
+  "redFlagAnswers": [
+    "'Just create an account per person with one contact'",
+    "Enabling person accounts without checking integrations",
+    "Thinking person accounts can be turned off later"
+  ],
+  "followUps": [
+    {
+      "followUp": "A B2B company also sells to sole traders. What do you do?",
+      "answer": "Usually person accounts for the sole traders (record type) alongside business accounts, with a clear rule for when each is used. Alternatively, model sole traders as business accounts with a single contact if they behave like small businesses in every process. Decide by how billing, service and reporting treat them."
+    },
+    {
+      "followUp": "How does lead conversion work with person accounts?",
+      "answer": "A lead with no company name can convert into a person account (with the relevant setting). Make sure the lead-to-person-account field mappings are maintained, and that duplicate rules check person accounts."
+    }
+  ],
+  "tags": [
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "sales-data-model"
+}

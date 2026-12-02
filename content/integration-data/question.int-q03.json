@@ -1,0 +1,37 @@
+{
+  "slug": "int-q03",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 3,
+  "question": "Salesforce Connect (external objects) or copying the data into Salesforce?",
+  "summary": "Volume, freshness, reporting, automation, availability, licence and storage cost.",
+  "modelAnswer": "| Virtualize with Salesforce Connect | Copy into Salesforce |\n|---|---|\n| Very large or fast-changing data | Data that drives **automation** (triggers, flows) |\n| Read-mostly, viewed occasionally | Needed in **reports, dashboards, list views at scale** |\n| Must always be current | Must be available when the source is down |\n| Storage cost matters | Needs Salesforce **sharing rules** |\n| Source can filter and page efficiently | Source is slow or can't filter |\n\n**Middle path:** keep detail external and **sync summaries** (totals, last order date) for reporting and automation. Or use **Data 360** with zero-copy access for analytics and AI grounding.",
+  "keyPointsToHit": [
+    "Criteria: volume, freshness, reporting, automation, availability",
+    "What external objects can't do (triggers, reporting)",
+    "Summary sync as a hybrid",
+    "Data 360 as another option",
+    "Licence and source performance"
+  ],
+  "redFlagAnswers": [
+    "'Always virtualize, it saves storage'",
+    "Copying billions of rows just to show a related list"
+  ],
+  "followUps": [
+    {
+      "followUp": "Users complain the related list of external records is slow. What do you check?",
+      "answer": "Whether filters are pushed down to the source, paging, the source's query performance and indexing, the number of callouts per page, and whether middleware adds latency. Cache in middleware if data tolerates it."
+    },
+    {
+      "followUp": "Can a flow react to changes in external data?",
+      "answer": "Not through record-triggered flows on external objects. Have the source (or middleware) publish a platform event, and trigger the flow from that."
+    }
+  ],
+  "tags": [
+    "integration",
+    "ldv"
+  ],
+  "implementation": null,
+  "concept": "salesforce-connect-external-objects"
+}

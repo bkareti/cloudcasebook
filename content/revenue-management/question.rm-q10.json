@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q10",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 10,
+  "question": "Should billing run in Revenue Management or stay in the ERP?",
+  "summary": "Bill in Revenue Management when subscriptions, usage and amendments must stay consistent with assets; keep in ERP for simple models or strong finance constraints; ERP keeps the ledger either way.",
+  "modelAnswer": "| Factor | Revenue Management billing | ERP billing |\n|---|---|---|\n| Subscriptions, usage, frequent amendments | Strong fit | Hard to keep in sync |\n| Single source with assets | Yes | Needs integration of every change |\n| Finance familiarity and controls | New tool | Existing |\n| Simple one-time sales | Overkill | Fine |\n\n**Either way:** ERP usually keeps the **general ledger** and **revenue recognition**; integrate invoices, payments and accounting data with reconciliation.",
+  "keyPointsToHit": [
+    "Model complexity",
+    "Consistency with assets",
+    "Finance constraints",
+    "Ledger boundary",
+    "Reconciliation"
+  ],
+  "redFlagAnswers": [
+    "Billing in both systems",
+    "Ignoring finance stakeholders"
+  ],
+  "followUps": [
+    {
+      "followUp": "What do you send to the ERP?",
+      "answer": "Invoices, credit memos, payments and accounting entries or summaries per agreed design."
+    },
+    {
+      "followUp": "Who signs off?",
+      "answer": "Finance and audit, especially for revenue recognition data."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "integration"
+  ],
+  "implementation": "saas-hybrid-pricing",
+  "concept": "billing"
+}

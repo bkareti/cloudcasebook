@@ -1,0 +1,39 @@
+{
+  "slug": "sec-q03",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "A guest user on your public site was able to read other customers' cases. How did that happen and how do you fix it?",
+  "summary": "Guest-accessible Apex without sharing, overly broad guest sharing rules or permissions; contain, fix, review, monitor.",
+  "modelAnswer": "**Likely causes**\n- A **guest-accessible Apex method** (`@AuraEnabled` in a class the guest profile can access) declared `without sharing` and returning records by an ID or search term supplied by the caller.\n- A **guest sharing rule** that's too broad, or object permissions on the guest profile that shouldn't exist.\n\n**Contain:** remove the guest profile's access to the class or object immediately; consider taking the page offline.\n\n**Investigate:** Event Monitoring or site logs for what was accessed; determine affected customers (may be a reportable data breach under privacy law).\n\n**Fix**\n- Guest methods use `with sharing` and **user mode**; they never return records based on caller-supplied IDs without verification.\n- Remove unnecessary guest object permissions; keep guest sharing rules minimal and read-only.\n- Require **authentication** for any personal data; guests get only public information or submit forms.\n\n**Prevent:** review all guest-accessible classes in CI (Code Analyzer rules), run periodic guest access reviews, and include site security in release checklists.",
+  "keyPointsToHit": [
+    "Guest-accessible Apex as main risk",
+    "Broad guest sharing or permissions",
+    "Contain first",
+    "Investigate and assess breach obligations",
+    "Fix with sharing, user mode, authentication",
+    "Prevent with reviews and CI"
+  ],
+  "redFlagAnswers": [
+    "Blaming the platform",
+    "Fixing only the one method without a review",
+    "Ignoring breach notification obligations"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can guests own records they create?",
+      "answer": "No. Records created by guests are assigned to a default internal owner, so guests can't see them again unless explicitly shared, which is intentional."
+    },
+    {
+      "followUp": "How would you let customers check case status without logging in?",
+      "answer": "Prefer login. If unavoidable, require a case reference plus a second factor (for example an emailed code), and return only status text via a tightly scoped method."
+    }
+  ],
+  "tags": [
+    "security",
+    "portal"
+  ],
+  "implementation": null,
+  "concept": "external-guest-access"
+}

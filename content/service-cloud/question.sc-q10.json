@@ -1,0 +1,39 @@
+{
+  "slug": "sc-q10",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 10,
+  "question": "Cases sit in queues while agents show as Available. How do you diagnose it?",
+  "summary": "Presence configuration, capacity, routing configuration, skills mismatch, push timeout and declines, Supervisor data.",
+  "modelAnswer": "Work through the matching chain:\n\n1. **Is the work actually routable?**\n   - Is there a pending `PendingServiceRouting` (or work item) for it?\n   - Was it created in a queue with a routing configuration, or routed by a flow that failed?\n2. **Is the agent eligible?**\n   - Presence status includes the right **service channel**.\n   - Agent is a member of the queue, or has **all required skills** (with levels).\n3. **Does the agent have capacity?**\n   - Tab-based capacity held by open tabs.\n   - Status-based items not releasing because of the status mapping.\n   - Capacity weight versus presence-configuration capacity.\n4. **Offers and declines:** check push timeouts, decline reasons, and agents repeatedly declining or timing out.\n5. **Skills starvation:** required skills that no online agent has. Check additional-skill timeouts and fallback queues.\n6. **Priority:** higher-priority queues or items consuming all capacity.\n\nUse **Omni Supervisor** (queue and skills backlog, agent capacity) and Omni-Channel reports (`AgentWork`, presence) to confirm, then fix the configuration and add an alert on oldest-item age.",
+  "keyPointsToHit": [
+    "Routable work check",
+    "Channel in presence status",
+    "Queue membership or skills match",
+    "Capacity: tab vs status, weights",
+    "Push timeout and declines",
+    "Supervisor and reports for evidence"
+  ],
+  "redFlagAnswers": [
+    "'Restart Omni-Channel'",
+    "Blaming agents without data",
+    "Not checking skills or capacity"
+  ],
+  "followUps": [
+    {
+      "followUp": "Agents are 'available' but at full capacity. What gives?",
+      "answer": "Tab-based capacity held by tabs they haven't closed, or status-based items whose status maps to in-progress. Fix the habit (close tabs) or the model (status-based with waiting statuses that release or pause capacity), and review capacity weights."
+    },
+    {
+      "followUp": "How would you prevent this class of incident?",
+      "answer": "Alerts on oldest work-item age per queue and skill, fallback queues and skill timeouts, a capacity-model review per channel, and a routing health dashboard reviewed daily by workforce management."
+    }
+  ],
+  "tags": [
+    "routing",
+    "omni-channel"
+  ],
+  "implementation": null,
+  "concept": "omni-channel"
+}

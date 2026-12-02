@@ -1,0 +1,42 @@
+{
+  "slug": "sc-q24",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 24,
+  "question": "CTA board: two outsourced BPO vendors share one org. Prove vendor A can never see vendor B's cases.",
+  "summary": "OWD Private, role branches, vendor-specific queues and skills, no cross-branch sharing; Restriction Rules don't cover Case; prove it with tests and monitoring.",
+  "modelAnswer": "**Layer the controls, then show how you'd *prove* it.**\n\n1. **OWD Private** for Case, Account and Contact, and for any custom object holding case data.\n2. **Role hierarchy with separate branches** per vendor. \"Grant Access Using Hierarchies\" can't be turned off for standard objects, so no vendor role may sit above another vendor's.\n3. **Vendor-specific queues and skills**, so Omni-Channel only offers vendor-A work to vendor-A agents.\n4. **No sharing rule targets a vendor role** outside its own branch. Escalations **transfer ownership**; they don't share.\n5. **Know the tool limits:** **Restriction Rules don't support Case.** They cover custom objects, external objects, contracts, events, tasks, quotes and time sheets. They can protect custom objects like agent notes, but Case isolation must come from the sharing model.\n6. **Defence in depth:**\n   - No *View All* or *Modify All* on Case.\n   - Vendor-specific report folders.\n   - Field-level security on sensitive fields.\n   - Shield Event Monitoring with Transaction Security on exports.\n7. **Knowledge and files:** data category visibility, and files shared only through the record.\n8. **Proof:**\n   - Automated tests that run as vendor users (`System.runAs`) and assert zero cross-vendor visibility.\n   - A periodic access review.\n   - Event Monitoring dashboards for anomalous access.\n\n**Expect the challenge \"What about a case transferred from A to B?\"** Ownership moves visibility with it, and history becomes visible to the new owner. That's intended, so document it and make it part of the vendor contract.",
+  "keyPointsToHit": [
+    "OWD Private",
+    "Grant Access Using Hierarchies can't be disabled for standard objects",
+    "Separate role branches",
+    "Vendor-specific queues and skills",
+    "Restriction Rules don't support Case",
+    "No cross-branch sharing",
+    "Automated proof with runAs tests and monitoring"
+  ],
+  "redFlagAnswers": [
+    "'Use Restriction Rules on Case'",
+    "'Just use profiles to hide cases'",
+    "Putting a shared 'BPO manager' role above both vendors",
+    "Public read-only OWD with page-layout hiding",
+    "No way to evidence the control"
+  ],
+  "followUps": [
+    {
+      "followUp": "Would you put vendors in separate orgs instead?",
+      "answer": "Only if isolation requirements outweigh the cost of a shared customer view, duplicated configuration and cross-org integration. Usually a single org with a tight sharing model and monitoring is the better trade-off. State the conditions that would flip that decision (regulatory mandate, contractual data segregation)."
+    },
+    {
+      "followUp": "A vendor-A supervisor needs cross-vendor performance metrics. How?",
+      "answer": "Aggregated metrics only: a dashboard run as an internal user, or an analytics dataset with row-level security that exposes counts but not records. Never widen their record access."
+    }
+  ],
+  "tags": [
+    "security",
+    "sharing"
+  ],
+  "implementation": "telecom-contact-centre",
+  "concept": null
+}

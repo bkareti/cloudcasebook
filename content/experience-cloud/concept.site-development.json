@@ -1,0 +1,36 @@
+{
+  "slug": "site-development",
+  "title": "Developing for sites: LWC, Apex, security and headless options",
+  "summary": "Custom LWCs for sites, Apex controllers with sharing and user mode, Lightning Web Security and CSP, calling external APIs, navigation and record context, and headless approaches.",
+  "theme": "Build and scale",
+  "order": 12,
+  "simpleExplanation": "**Custom components:** Lightning Web Components exposed to Experience Builder (`lightningCommunity__Page` and `lightningCommunity__Default` targets), with design properties for admins.\n\n**Server logic:** Apex controllers that\n- run `with sharing` and **user mode** (`WITH USER_MODE`, `as user` DML),\n- **verify access** to IDs passed from the browser,\n- return **minimal fields**, and\n- use **Named Credentials** for callouts (through middleware for back ends).\n\n**Security:** **Lightning Web Security** (LWR), **CSP Trusted Sites** only for needed domains, no secrets in client code, and guest-accessible methods reviewed.\n\n**Data access patterns:** Lightning Data Service and UI API wire adapters where possible (they respect permissions and cache), Apex for complex queries.\n\n**Headless options:** custom front ends (React, mobile) calling Salesforce APIs with the site as identity provider, and newer headless capabilities announced in Winter '27 (for example the Headless Experience Layer) [verify scope].",
+  "analogy": "Developing for a site is **building fittings for a public building**: they must be easy for the public to use, survive heavy traffic, and never give access to the staff-only areas behind them.",
+  "example": "```javascript\n// orderStatus.js (LWC on an LWR site)\nimport { LightningElement, wire } from 'lwc';\nimport getOpenOrders from '@salesforce/apex/PortalOrderController.getOpenOrders';\n\nexport default class OrderStatus extends LightningElement {\n    @wire(getOpenOrders)\n    orders;\n}\n```\n\n```apex\npublic with sharing class PortalOrderController {\n    @AuraEnabled(cacheable=true)\n    public static List<Order> getOpenOrders() {\n        // Sharing sets already limit orders to the user's account; user mode enforces CRUD and FLS too.\n        return [\n            SELECT Id, OrderNumber, Status, EffectiveDate, TotalAmount\n            FROM Order\n            WHERE Status != 'Cancelled'\n            WITH USER_MODE\n            ORDER BY EffectiveDate DESC\n            LIMIT 20\n        ];\n    }\n}\n```",
+  "diagramMermaid": "flowchart LR\n  LWC[LWC on site] -->|wire / imperative| AP[\"Apex controller (with sharing, user mode)\"]\n  LWC -->|LDS / UI API| SF[(Salesforce data)]\n  AP --> SF\n  AP -->|Named Credential| MW[Middleware] --> BE[(Back-end systems)]\n  HL[Headless front end] -->|APIs + site identity| SF",
+  "keyPoints": [
+    "LWCs with **community targets** and admin-friendly properties.",
+    "Apex: **with sharing**, **user mode**, verify IDs, minimal data.",
+    "**LDS / UI API** where possible; Apex for complex logic.",
+    "**Lightning Web Security**, minimal **CSP Trusted Sites**.",
+    "Callouts via **Named Credentials** and middleware.",
+    "**Headless** front ends use the site as identity provider."
+  ],
+  "limitsAndGotchas": "- `cacheable=true` responses are cached on the client; don't use them for rapidly changing or permission-sensitive data without care.\n- Guest-accessible controllers are internet-facing APIs.\n- LWR publishing freezes component versions; deploy and republish together.",
+  "interviewAngle": "Treat every site controller as a **public API**: show user-mode access, input validation and minimal returns, plus how back-end calls are secured.",
+  "tags": [
+    "experience-cloud",
+    "security",
+    "apex"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why prefer Lightning Data Service when possible?",
+      "answer": "It enforces sharing and FLS, caches records across components, and needs no Apex to maintain."
+    },
+    {
+      "followUp": "How do you call an external API from a site component?",
+      "answer": "Through an Apex controller using a Named Credential (often to middleware), with timeouts and minimal data returned; never directly from the browser with secrets."
+    }
+  ]
+}

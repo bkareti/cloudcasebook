@@ -1,0 +1,34 @@
+{
+  "slug": "rm-q05",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Constraint-based configuration vs CPQ product rules: what changes and why does it matter?",
+  "summary": "Constraints declare what must be true and the engine solves; product rules run in order. Constraints handle complex interactions better but need CML skills.",
+  "modelAnswer": "| | CPQ product rules | Constraint models (CML) |\n|---|---|---|\n| Style | Ordered selection, validation, alert, filter rules | Declarative constraints solved by an engine |\n| Complex interactions | Rules conflict and depend on order | Engine finds consistent solutions |\n| Explanations | Custom messages | Conflict explanations |\n| Skills | Admin-friendly for simple cases | CML learning curve; visual builder for simple |\n| Testing | Hard | Test suites of valid and invalid configs |\n\n**Choose constraints** for complex products; keep models modular, versioned and performance-tested.",
+  "keyPointsToHit": [
+    "Declarative vs procedural",
+    "Interactions and conflicts",
+    "Skills",
+    "Testing and performance"
+  ],
+  "redFlagAnswers": [
+    "'Just recreate product rules'"
+  ],
+  "followUps": [
+    {
+      "followUp": "Who should write CML?",
+      "answer": "Configuration specialists with engineering input, reviewed like code."
+    },
+    {
+      "followUp": "How do you check performance?",
+      "answer": "Test the largest bundles and attribute combinations before go-live."
+    }
+  ],
+  "tags": [
+    "revenue"
+  ],
+  "implementation": null,
+  "concept": "product-configurator"
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "product-catalog-management",
+  "title": "Product Catalog Management: products, attributes, selling models and bundles",
+  "summary": "Catalogs and categories, product classifications and attributes, product selling models (one-time, term-defined, evergreen), bundles with components and groups, qualification rules, and product discovery for every channel.",
+  "theme": "Catalog, configure, price",
+  "order": 4,
+  "simpleExplanation": "| Building block | Purpose |\n|---|---|\n| **Catalogs and categories** | How products are organised for browsing and channels |\n| **Product classification** | A template of attributes shared by similar products (for example \"Laptop\": memory, storage) |\n| **Attribute definitions** | Attributes with data types and picklists |\n| **Product** (`Product2`) | A sellable item, simple or bundle |\n| **Product selling model** | How it's sold: **one-time**, **term-defined** (fixed term), **evergreen** (until cancelled) |\n| **Bundles** | Parent product with **components**, **component groups**, quantities and cardinality |\n| **Qualification rules** | Whether a product can be sold to this customer or channel |\n| **Product Discovery API** | Search and browse catalogs from any channel |\n\n**Design rules**\n- Use **classifications** so attributes are defined once.\n- Model **variations as attributes**, not separate products, when they share pricing logic.\n- Assign **selling models** per product deliberately; they drive pricing, assets and billing.\n- Keep bundle depth reasonable for performance.",
+  "analogy": "The catalog is a **well-organised menu**: sections (categories), dishes (products), dish templates like \"pizza\" with choices for size and crust (classification and attributes), set menus (bundles), and whether a dish is a one-off or a weekly subscription box (selling model).",
+  "example": "A hardware company defines a \"Server\" classification with CPU, memory and storage attributes. Each server model inherits them. A \"Data centre starter\" bundle includes servers, a support subscription (term-defined, 12 or 36 months) and installation (one-time).",
+  "diagramMermaid": "erDiagram\n  PRODUCT_CLASSIFICATION ||--o{ PRODUCT2 : \"templates\"\n  PRODUCT_CLASSIFICATION ||--o{ ATTRIBUTE_DEFINITION : defines\n  PRODUCT2 ||--o{ PRODUCT_SELLING_MODEL_OPTION : \"sold via\"\n  PRODUCT_SELLING_MODEL ||--o{ PRODUCT_SELLING_MODEL_OPTION : \"used by\"\n  PRODUCT2 ||--o{ PRODUCT_RELATED_COMPONENT : \"bundle components\"\n  PRODUCT_CATALOG ||--o{ PRODUCT_CATEGORY : contains",
+  "keyPoints": [
+    "**Classifications** template attributes for similar products.",
+    "**Selling models**: one-time, term-defined, evergreen.",
+    "**Bundles** with components, groups and cardinality.",
+    "**Qualification rules** control who can buy what.",
+    "**Product Discovery** serves every channel."
+  ],
+  "limitsAndGotchas": "- SKU explosion (a product per variant) makes pricing and reporting painful; use attributes.\n- Changing a product's selling model after sales affects assets and billing; plan versions.\n- Very deep or wide bundles hurt configurator and pricing performance [verify recommended limits].",
+  "interviewAngle": "Model a **real product** with classification, attributes, selling model and bundle, and explain why you didn't create a SKU per variant.",
+  "tags": [
+    "revenue",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "Term-defined or evergreen for a SaaS subscription?",
+      "answer": "Term-defined for fixed contracts with renewals; evergreen for month-to-month subscriptions that run until cancelled."
+    },
+    {
+      "followUp": "When do you create a separate product instead of an attribute?",
+      "answer": "When it has a different selling model, fulfilment, accounting treatment or lifecycle."
+    }
+  ]
+}

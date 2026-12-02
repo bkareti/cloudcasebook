@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q17",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 17,
+  "question": "What can Agentforce for Public Sector do, and what should it not do?",
+  "summary": "Prebuilt topics for complaints, compliance, benefits, licensing and recruitment; it prepares and assists, while people make legally required decisions.",
+  "modelAnswer": "**Can do (prebuilt topics and actions, launched August 2025):** complaint intake and grouping similar complaints, checking for code violations and drafting follow-ups, helping constituents apply for benefits, licensing guidance and routine renewals, recruitment screening and job recommendations; Winter '27 added more agents such as a Taxpayer Advocate [verify].\n\n**Should not do:** make decisions the law assigns to an officer (denials, enforcement), reveal personal data to unauthenticated users, or answer from ungrounded sources.\n\n**Design:** grounding in approved Knowledge and the constituent's records, AI disclosure, hand-off with context, logging and audit, testing for harmful and multilingual prompts, environment availability checks.",
+  "keyPointsToHit": [
+    "Prebuilt topics and actions",
+    "Decisions stay with people",
+    "Grounding and disclosure",
+    "Hand-off and audit",
+    "Environment checks"
+  ],
+  "redFlagAnswers": [
+    "'The agent decides eligibility'",
+    "No mention of guardrails"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you measure agent value?",
+      "answer": "Containment rate, time saved per caseworker, hand-off quality, and constituent satisfaction."
+    },
+    {
+      "followUp": "What would you pilot first?",
+      "answer": "Low-risk, high-volume questions such as application status and program information for authenticated users."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "agentforce",
+    "ai"
+  ],
+  "implementation": null,
+  "concept": "agentforce-public-sector"
+}

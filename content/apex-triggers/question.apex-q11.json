@@ -1,0 +1,38 @@
+{
+  "slug": "apex-q11",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "You need to create a user and assign permission sets when a contact is approved. The code fails with a mixed DML error. Why, and what do you do?",
+  "summary": "Setup vs non-setup objects in one transaction; isolate with async (Queueable or future); runAs in tests.",
+  "modelAnswer": "**Why:** DML on **setup objects** (User, PermissionSetAssignment, Group membership) and **non-setup objects** (Contact) in the same transaction isn't allowed, because setup changes affect sharing and access calculations.\n\n**Fix**\n1. Keep the contact update in the current transaction.\n2. Move user creation and permission set assignment to **async**: a **Queueable** (preferred: job ID, objects as input, Finalizer for failures) or a `@future` method with IDs.\n3. Make it **idempotent**: check whether the user already exists (by federation ID or username) before creating.\n4. **Report failures** (for example duplicate username) back to the contact record or a log, because the user won't see an async error.\n5. **Tests:** wrap setup DML in `System.runAs(adminUser)` in tests to avoid the same error in test setup.",
+  "keyPointsToHit": [
+    "Setup vs non-setup objects",
+    "Isolate in async",
+    "Queueable preferred",
+    "Idempotent user creation",
+    "Report async failures",
+    "System.runAs in tests"
+  ],
+  "redFlagAnswers": [
+    "Trying to catch the mixed DML exception",
+    "Doing both in one synchronous transaction with a workaround hack"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which objects count as setup objects?",
+      "answer": "Objects that affect access: User, Group, GroupMember, QueueSObject, PermissionSet(Assignment), territory assignment objects and a few others. The documentation lists them."
+    },
+    {
+      "followUp": "Could Flow avoid the problem?",
+      "answer": "Flow hits the same rule. Run the user-creation part in a separate transaction, for example a scheduled path in a record-triggered flow, or an asynchronous invocable Apex action."
+    }
+  ],
+  "tags": [
+    "apex",
+    "async-apex"
+  ],
+  "implementation": null,
+  "concept": "future-methods"
+}

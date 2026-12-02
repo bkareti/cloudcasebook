@@ -1,0 +1,39 @@
+{
+  "slug": "apex-q08",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "How do you enforce security in Apex?",
+  "summary": "Sharing keywords, user-mode database operations, stripInaccessible, safe dynamic SOQL, and secure entry points.",
+  "modelAnswer": "Apex runs in **system mode** by default, so security is a design responsibility.\n\n- **Record sharing:** declare `with sharing` on classes (or `inherited sharing` for utilities). Use `without sharing` only for documented cases, isolated in small classes.\n- **Object and field permissions:** use **user mode**: `WITH USER_MODE` in SOQL, `insert as user` or `Database.insert(records, AccessLevel.USER_MODE)` for DML. Alternatively `Security.stripInaccessible` to remove fields the user can't read or edit.\n- **Dynamic SOQL:** bind variables (`Database.queryWithBinds`), and whitelist field names against the schema. No string concatenation of user input (SOQL injection).\n- **Entry points:** `@AuraEnabled` methods validate inputs and never trust IDs from the client; REST resources are exposed only to authenticated integration users with least privilege.\n- **Secrets:** Named Credentials and External Credentials, never secrets in code or custom settings visible to users.\n- **Output:** encode output in Visualforce or custom HTML to prevent XSS; LWC escapes by default.\n- **Review:** static analysis (PMD, Salesforce Code Analyzer) in CI.",
+  "keyPointsToHit": [
+    "System mode by default",
+    "with / without / inherited sharing",
+    "User mode for CRUD and FLS",
+    "stripInaccessible as an alternative",
+    "Bind variables against injection",
+    "Named Credentials for secrets"
+  ],
+  "redFlagAnswers": [
+    "'with sharing enforces field-level security'",
+    "Concatenating user input into SOQL",
+    "Secrets in custom settings or code"
+  ],
+  "followUps": [
+    {
+      "followUp": "When is `without sharing` justified?",
+      "answer": "For a narrow, documented operation that must see records the user can't, such as checking for duplicates across the org or writing an audit record. Keep it in a small class, expose only the minimum result, and review it."
+    },
+    {
+      "followUp": "What does `inherited sharing` do when the class is the entry point?",
+      "answer": "It runs as `with sharing`. When called from another class, it takes the caller's sharing mode. That makes it a safe default for utility classes."
+    }
+  ],
+  "tags": [
+    "apex",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "apex-bulkification-best-practices"
+}

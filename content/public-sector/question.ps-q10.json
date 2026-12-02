@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q10",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 10,
+  "question": "Design reviewer access for a grant program with 150 external reviewers and conflict-of-interest rules.",
+  "summary": "Reviewer portal, declarations per application before access, per-application shares, removal at round close, audit.",
+  "modelAnswer": "1. **Reviewer identity:** external users on a reviewer portal with MFA; terms accepted each round.\n2. **Assignment:** grant officers assign batches; reviewers see only **titles and applicant names** first.\n3. **Declaration:** for each application, the reviewer declares a conflict or none; **no conflict → Apex creates an application share and an `ApplicationReview`**; conflict → reassigned.\n4. **Scoring:** rubric fields on the review; panel chairs see their panel's scores.\n5. **Close:** shares removed when the round closes; reviews kept for audit.\n6. **Audit:** declarations, access and score changes logged.",
+  "keyPointsToHit": [
+    "Portal identity",
+    "Declaration before access",
+    "Per-application sharing",
+    "Removal at close",
+    "Audit"
+  ],
+  "redFlagAnswers": [
+    "Public group giving all reviewers all applications",
+    "Conflicts checked by email"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not use sharing sets?",
+      "answer": "Sharing sets grant access by account relationships; reviewers aren't related to applicants, and access must depend on declarations."
+    },
+    {
+      "followUp": "A reviewer declares a conflict after scoring. Then what?",
+      "answer": "Remove the share, void the review, reassign, and log the event."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "grants",
+    "sharing"
+  ],
+  "implementation": "economic-development-grants",
+  "concept": "grantmaking"
+}

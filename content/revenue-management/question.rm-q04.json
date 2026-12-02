@@ -1,0 +1,35 @@
+{
+  "slug": "rm-q04",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 4,
+  "question": "What are product selling models, and why do they matter downstream?",
+  "summary": "One-time, term-defined and evergreen models define how a product is sold and drive pricing, assets, renewals and billing.",
+  "modelAnswer": "- **One-time:** sold once (installation, hardware).\n- **Term-defined:** fixed term (12 or 36 months) with renewals.\n- **Evergreen:** continues until cancelled (monthly subscriptions).\n\n**Downstream:** price book entries per selling model; assets and state periods; renewal behaviour; billing schedules and frequency. Choosing the wrong model causes renewal and billing problems.",
+  "keyPointsToHit": [
+    "Three model types",
+    "Price book entries per model",
+    "Assets and renewals",
+    "Billing"
+  ],
+  "redFlagAnswers": [
+    "Treating them as just a picklist"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can a product have several selling models?",
+      "answer": "Yes, through selling model options, for example monthly evergreen and annual term-defined."
+    },
+    {
+      "followUp": "What happens if you change a product's model after sales?",
+      "answer": "Existing assets and billing follow the original; plan migration or new product versions."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "product-catalog-management"
+}

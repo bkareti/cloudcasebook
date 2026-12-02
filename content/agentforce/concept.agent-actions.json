@@ -1,0 +1,36 @@
+{
+  "slug": "agent-actions",
+  "title": "Actions: Flow, Apex, prompt templates, APIs and MCP tools",
+  "summary": "Standard and custom actions, building actions with Flow and invocable Apex, prompt template actions, external API and MuleSoft actions, MCP tools, writing good input and output descriptions, confirmation and idempotency, and running-user context.",
+  "theme": "Designing agents",
+  "order": 5,
+  "simpleExplanation": "| Action type | Use it for |\n|---|---|\n| **Standard actions** | Common operations (query records, summarise, answer with knowledge) |\n| **Flow** (autolaunched) | Most business logic; admin-maintainable |\n| **Apex** (`@InvocableMethod`) | Complex logic, performance, callouts |\n| **Prompt template** | Generating text with grounding (summaries, drafts) |\n| **API / MuleSoft** | External systems via Named Credentials or MuleSoft APIs |\n| **MCP tools** | Tools from registered MCP servers |\n\n**Design rules**\n- **Descriptions matter**: the action name, description and input/output descriptions are how the reasoning engine decides to use it.\n- **Small, single-purpose** actions with typed inputs.\n- **Return useful outputs** (status, message, IDs), not just \"success\".\n- **Confirm** before irreversible changes (cancel, refund).\n- **Idempotent**: safe to retry.\n- **Bulk- and limit-aware** Apex; handle errors and return friendly messages.\n- Actions run with the **agent's user context**; permissions apply.",
+  "analogy": "Actions are the **tools on a tradesperson's belt**. A clearly labelled tool gets picked for the right job; an unlabelled one stays in the bag or gets used wrongly.",
+  "example": "\"Change delivery date\" is a Flow action with inputs `orderNumber` and `newDate`, a description stating it only works before dispatch, and outputs `status` and `customerMessage`. It checks eligibility, calls the carrier API through a Named Credential, and returns a clear message. The agent confirms the new date with the customer before calling it.",
+  "diagramMermaid": "flowchart LR\n  RE[Reasoning engine] --> ACT{Choose action by description}\n  ACT --> FL[Flow action]\n  ACT --> AP[Apex invocable]\n  ACT --> PT[Prompt template]\n  ACT --> API[External API via Named Credential]\n  ACT --> MCP[MCP tool]\n  FL --> OUT[Typed outputs and message]\n  AP --> OUT",
+  "keyPoints": [
+    "Most actions: **Flow**; complex ones: **invocable Apex**.",
+    "**Names and descriptions** drive action selection.",
+    "Small, typed, **idempotent** actions with useful outputs.",
+    "**Confirm** before irreversible changes.",
+    "Actions respect the **running user's permissions**."
+  ],
+  "limitsAndGotchas": "- Actions consume Flex Credits per execution; chatty designs cost more.\n- Long-running callouts hurt conversation latency; design asynchronous patterns for slow systems.\n- Exposing generic \"update any record\" actions is risky; keep actions specific.",
+  "interviewAngle": "Describe **one action end to end**: inputs, description, logic, outputs, error handling, confirmation and permissions.",
+  "tags": [
+    "agentforce",
+    "agent-design",
+    "apex",
+    "automation"
+  ],
+  "followUps": [
+    {
+      "followUp": "Flow or Apex for an action?",
+      "answer": "Flow for logic admins maintain and moderate complexity; Apex for complex logic, heavy processing or fine control over callouts and errors."
+    },
+    {
+      "followUp": "The agent keeps calling the wrong action. Why?",
+      "answer": "Overlapping or vague descriptions, too many actions in the subagent, or unclear input names; fix descriptions and scope."
+    }
+  ]
+}

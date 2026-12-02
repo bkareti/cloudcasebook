@@ -1,0 +1,34 @@
+{
+  "slug": "data-modeling-transforms",
+  "title": "Data modelling: DLOs, DMOs, mapping and transforms",
+  "summary": "The Customer 360 data model and its standard DMOs, mapping DLO fields to DMOs, custom DMOs and relationships, batch and streaming data transforms, and modelling rules that keep identity resolution and segmentation working.",
+  "theme": "Connect and model",
+  "order": 5,
+  "simpleExplanation": "**Mapping**: each DLO is mapped to one or more DMOs. Use **standard DMOs** where possible:\n| Area | Examples |\n|---|---|\n| Party | `Individual`, `Account`, `PartyIdentification` |\n| Contact points | `ContactPointEmail`, `ContactPointPhone`, `ContactPointAddress`, `ContactPointApp` |\n| Engagement | Email, web and other engagement DMOs |\n| Sales and service | `SalesOrder`, `SalesOrderProduct`, case DMOs |\n| Product | Product and catalog DMOs |\n\n**Relationships** between DMOs (for example order → individual) power insights, segments and data graphs.\n\n**Custom DMOs** for concepts the standard model lacks.\n\n**Data transforms**\n| Type | Use |\n|---|---|\n| **Batch** | Joins, aggregations, cleansing on a schedule |\n| **Streaming** | Row-level changes as data arrives (near real time) |\n\n**Modelling rules of thumb**\n- Map identity fields to **contact point** and **party identification** DMOs, or identity resolution can't use them.\n- Keep one **canonical** model across sources; transform source quirks before mapping.\n- Use **data spaces** if brands need different mappings.",
+  "analogy": "Mapping is **translating every supplier's invoice into your company's standard form**: different layouts go in, one form comes out, so accounting (insights) and the post room (activation) only deal with one format.",
+  "example": "Three e-commerce platforms send orders with different field names. Each DLO maps to `SalesOrder` and `SalesOrderProduct`; customer emails map to `ContactPointEmail` linked to `Individual`; loyalty IDs map to `PartyIdentification`. A batch transform standardises country codes before mapping.",
+  "diagramMermaid": "flowchart LR\n  D1[DLO: shop A orders] --> M[Mapping]\n  D2[DLO: shop B orders] --> T[Batch transform] --> M\n  D3[DLO: loyalty members] --> M\n  M --> SO[SalesOrder DMO]\n  M --> IND[Individual DMO]\n  M --> CPE[ContactPointEmail DMO]\n  M --> PID[PartyIdentification DMO]",
+  "keyPoints": [
+    "Map to **standard DMOs** first; custom DMOs only for gaps.",
+    "Identity fields belong in **contact point** and **party identification** DMOs.",
+    "Define **relationships** for insights, segments and graphs.",
+    "**Batch transforms** for heavy reshaping, **streaming** for real time.",
+    "One **canonical model** across sources."
+  ],
+  "limitsAndGotchas": "- Wrong mappings silently break identity resolution and segment counts; validate with profile explorer and test segments.\n- Transforms consume credits; avoid repeated full recomputation.\n- Changing mappings after activation may require re-running downstream processes.\n- Some DMO fields are required for features (for example email consent fields for marketing activation) [verify].",
+  "interviewAngle": "Show you map **identity fields correctly** and keep a **canonical model**; mention transform choice and the cost of reprocessing.",
+  "tags": [
+    "data-360",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why map a loyalty ID to PartyIdentification rather than a custom field on Individual?",
+      "answer": "Identity resolution match rules can use party identification types; a custom field on Individual isn't usable for matching."
+    },
+    {
+      "followUp": "When would you use a streaming transform?",
+      "answer": "When downstream real-time segments or actions need cleaned or derived fields within seconds or minutes of arrival."
+    }
+  ]
+}

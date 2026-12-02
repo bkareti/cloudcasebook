@@ -1,0 +1,39 @@
+{
+  "slug": "sc-q18",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "Service Cloud Voice vs keeping existing telephony with Open CTI.",
+  "summary": "Native data model, unified routing and transcription vs sunk cost, IVR migration and vendor lock-in; the four Contact Center options.",
+  "modelAnswer": "**Frame it as a decision with criteria, not as a product preference.**\n\n| Criterion | Service Cloud Voice (Contact Center options) | Open CTI with existing telephony |\n|---|---|---|\n| Agent experience | Native softphone; `VoiceCall` record; real-time transcript in the console | Vendor softphone embedded via an adapter; quality depends on the vendor |\n| Routing and capacity | Enhanced Omni-Channel can route voice with digital (unified routing) | Routing stays in the ACD or CCaaS, so capacity across channels is split |\n| Data model | Standard VoiceCall object, reportable with cases | You model call records yourself (often Task) |\n| AI | Transcripts feed summaries, recommendations and insights | Depends on the vendor |\n| Cost and contracts | Telephony consumption or partner contract plus licences [verify] | Uses sunk investment; no IVR rebuild |\n| Risk | IVR and contact-flow migration; new skills | Integration upkeep; weaker unified view |\n\n**Options within Voice:** Partner Contact Center (existing CCaaS vendor package), Partner Contact Center with Telephony from Amazon Connect (bring your own AWS), Partner Contact Center with Amazon Connect (Salesforce-managed AWS), and Agentforce Contact Center (native telephony).\n\n**Recommendation logic:** if the telephony contract is up for renewal or end-of-life and unified routing and AI matter, choose Voice (the option that matches the client's AWS or CCaaS strategy). If telephony is recent, deeply customised and contracted, use Open CTI now (or Partner Contact Center if the vendor supports it) and revisit at renewal.",
+  "keyPointsToHit": [
+    "Criteria-driven comparison",
+    "VoiceCall object and transcription",
+    "Unified Omni-Channel routing",
+    "Four Contact Center options and old names",
+    "IVR migration cost",
+    "Contract timing"
+  ],
+  "redFlagAnswers": [
+    "'Open CTI is deprecated'",
+    "Ignoring the IVR rebuild effort",
+    "Assuming Voice means Amazon Connect only",
+    "No mention of contract or renewal timing"
+  ],
+  "followUps": [
+    {
+      "followUp": "The customer has a five-year contract with a cloud contact-centre vendor. Now what?",
+      "answer": "Check whether that vendor publishes a **Partner Contact Center** package. If it does, you get native VoiceCall records, the console softphone and Omni-Channel integration without switching vendor. If not, use Open CTI now and plan a move at renewal."
+    },
+    {
+      "followUp": "How do you migrate the IVR with zero downtime?",
+      "answer": "Run in parallel: port a small set of numbers or a single line of business first, rebuild contact flows as code, run both platforms side by side, and cut over number by number with a rollback path at the carrier."
+    }
+  ],
+  "tags": [
+    "voice"
+  ],
+  "implementation": "telecom-contact-centre",
+  "concept": "service-cloud-voice"
+}

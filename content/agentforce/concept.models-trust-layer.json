@@ -1,0 +1,35 @@
+{
+  "slug": "models-trust-layer",
+  "title": "Models and the Agentforce Trust Layer",
+  "summary": "Salesforce-enabled models and bring-your-own LLMs, choosing models per task, the Agentforce Trust Layer (secure retrieval, grounding, masking, toxicity detection, audit trail, zero data retention), and what the trust layer does not do for you.",
+  "theme": "Trust",
+  "order": 8,
+  "simpleExplanation": "**Models**\n- **Salesforce-enabled foundation models** from several providers (for example OpenAI, Anthropic and Google models) [verify current list and regions].\n- **Bring your own LLM** through **AI Models** (formerly Einstein Studio).\n- Salesforce announced **Koa**, its own CRM reasoning model, at Dreamforce 2026 (pilot) [verify status].\n- Choose per task: reasoning quality, latency, cost, language and region.\n\n**Agentforce Trust Layer** (formerly Einstein Trust Layer)\n| Control | What it does |\n|---|---|\n| **Secure data retrieval and grounding** | Uses data the user may access |\n| **Data masking** | Masks sensitive data (for example personal identifiers) before sending to the model, then unmasks |\n| **Toxicity detection** | Scores and blocks harmful content |\n| **Audit trail and feedback** | Records prompts, responses and feedback for review |\n| **Zero data retention** | Agreements so third-party model providers don't keep or train on your data |\n\n**What it doesn't do for you**\n- Design your permissions, verification or scope.\n- Guarantee factual correctness; grounding and testing do that.\n- Stop prompt injection on its own; combine design, scripting and testing.",
+  "analogy": "The Trust Layer is a **secure courier service** between your company and an outside expert: it removes names from the documents, makes sure the expert shreds them afterwards, checks the reply for anything offensive, and keeps a log of every exchange.",
+  "example": "A healthcare provider masks patient identifiers before prompts reach the model, keeps audit records for compliance review, chooses a model available in its region, and runs toxicity checks on all customer-facing responses.",
+  "diagramMermaid": "flowchart LR\n  REQ[Prompt with grounding] --> MASK[Masking]\n  MASK --> LLM[Model with zero data retention]\n  LLM --> TOX[Toxicity detection]\n  TOX --> UNMASK[Unmask]\n  UNMASK --> RESP[Response]\n  REQ -.-> AUD[Audit trail]\n  RESP -.-> AUD",
+  "keyPoints": [
+    "Choose **models per task**: quality, latency, cost, region.",
+    "**BYOLLM** via AI Models.",
+    "Trust Layer: **grounding, masking, toxicity, audit, zero data retention**.",
+    "Trust Layer **doesn't replace** permissions, verification, scope and testing.",
+    "Check **model availability by region** for residency."
+  ],
+  "limitsAndGotchas": "- Masking can reduce answer quality if it hides needed context; test which fields to mask.\n- Audit data volumes grow; plan retention.\n- Model availability and features differ by region and channel [verify].",
+  "interviewAngle": "List the **Trust Layer controls** and then say **what you still have to design**. That second half is what interviewers listen for.",
+  "tags": [
+    "agentforce",
+    "security",
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "A CISO asks if customer data will train the model. What do you say?",
+      "answer": "Salesforce has zero data retention agreements with third-party model providers; prompts and responses aren't retained or used for training by them; verify contract terms for your models."
+    },
+    {
+      "followUp": "Does masking stop all data leakage?",
+      "answer": "No; it masks configured sensitive data types in prompts. Access design, grounding scope and output checks are still needed."
+    }
+  ]
+}

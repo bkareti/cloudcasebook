@@ -1,0 +1,37 @@
+{
+  "slug": "ps-q19",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 19,
+  "question": "How would you model households, businesses and representatives for constituents?",
+  "summary": "Person accounts, business accounts, household groups, account-contact relations and representative relationships with dates.",
+  "modelAnswer": "- **Person accounts** for individuals; **business accounts** for organisations (with business profile details).\n- **Households** as party relationship groups with members and **effective dates**.\n- **Account Contact Relation** for owner, manager, agent roles at businesses.\n- **Representative relationships** with scope and expiry.\n- **Matching keys** and duplicate management; encrypted identifiers.",
+  "keyPointsToHit": [
+    "Person and business accounts",
+    "Households with effective dates",
+    "Roles at businesses",
+    "Representatives",
+    "Matching and protection"
+  ],
+  "redFlagAnswers": [
+    "One account per application",
+    "No history of household changes"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why effective dates on household membership?",
+      "answer": "Eligibility is decided on household composition at a point in time; history is needed for appeals and audits."
+    },
+    {
+      "followUp": "Where do you store tax identifiers?",
+      "answer": "Encrypted fields with restricted FLS, ideally tokenised by a verification service."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "constituent-data-model"
+}

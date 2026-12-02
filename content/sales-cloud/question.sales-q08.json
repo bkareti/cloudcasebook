@@ -1,0 +1,39 @@
+{
+  "slug": "sales-q08",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "How do opportunity teams and splits work, and how do you credit overlay specialists without double-counting?",
+  "summary": "Teams and roles, default teams, revenue splits totalling 100%, overlay split types, forecasting and commission implications.",
+  "modelAnswer": "- **Opportunity teams** list the people working a deal, with a **team role** and **access level**. **Default opportunity teams** per user add them automatically.\n- **Opportunity splits** (enabled in setup) share credit among team members, per **split type**:\n  - **Revenue splits** must total **100%** of the amount. They represent who owns the revenue, and are used for forecasts and commission.\n  - **Overlay splits** (non-revenue types) can total any percentage. Product specialists, solution engineers and partner managers get credit **without reducing the AE's share**.\n- A member must be **on the team** to get a split. Removing them removes their split.\n- **Forecasts** can use split amounts per split type, so overlay teams get their own forecast without double-counting the company number.\n\n**Design questions:** which roles get which split type; who may edit splits (and approval if they change late in the quarter); and how splits flow to the commission system.",
+  "keyPointsToHit": [
+    "Teams: roles, access, default teams",
+    "Revenue splits total 100%",
+    "Overlay splits credit without reducing revenue",
+    "Split forecast types",
+    "Governance of split edits",
+    "Feed to commission"
+  ],
+  "redFlagAnswers": [
+    "Using revenue splits for overlay specialists",
+    "Creating a cloned opportunity per specialist",
+    "No control over late-quarter split changes"
+  ],
+  "followUps": [
+    {
+      "followUp": "Sales Ops sees split changes in the last week of every quarter. What do you do?",
+      "answer": "Track split changes with field history or audit reports. Add an approval process (or lock) for changes after a cut-off date. Report on who changes splits and when, and agree the policy with Sales leadership and Finance."
+    },
+    {
+      "followUp": "Can a partner get credit through splits?",
+      "answer": "Only users on the team can hold splits. For partner credit, partner users in Experience Cloud can be team members. Otherwise model partner involvement with a partner field or a related object, and credit it in reporting or in the commission system."
+    }
+  ],
+  "tags": [
+    "opportunities",
+    "forecasting"
+  ],
+  "implementation": null,
+  "concept": "opportunity-management"
+}

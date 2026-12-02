@@ -1,0 +1,35 @@
+{
+  "slug": "customer-self-service",
+  "title": "Customer self-service and case deflection",
+  "summary": "Help centres with Knowledge and search, case creation with deflection, account and order self-service, community questions and answers, chat and messaging, and measuring deflection.",
+  "theme": "Partner and customer use cases",
+  "order": 10,
+  "simpleExplanation": "**The goal:** customers solve problems themselves, and when they can't, they reach the right agent with context.\n\n**Building blocks**\n- **Knowledge** articles with data categories, visible to guests or logged-in users as appropriate.\n- **Search** across articles and community content.\n- **Case creation** with **deflection**: suggest articles while the customer types the subject.\n- **Self-service transactions:** view orders and bills, update details, book appointments, through screen flows and LWCs.\n- **Community Q&A** (questions, answers, best answers) moderated by staff.\n- **Chat, messaging or AI agents** embedded in the site, with hand-off to agents (Service Cloud).\n\n**Measure** article views before case creation, case deflection rate, self-service completion, and customer satisfaction.",
+  "analogy": "Self-service is a **well-signposted hospital reception**: clear signs and leaflets answer most questions, a self-check-in kiosk handles routine tasks, and only the patients who need it see a nurse, who already knows why they came.",
+  "example": "A broadband provider's help centre: customers search articles; the *Contact us* form suggests articles as they type and shows the outage map; logged-in customers can run a line test (request-reply to the network system) before raising a case; an AI agent answers common questions and hands off to a human with a summary.",
+  "diagramMermaid": "flowchart TD\n  C[Customer] --> S[Search and Knowledge]\n  S -->|solved| D[Deflected]\n  S -->|not solved| F[Case form with suggested articles]\n  F -->|solved| D\n  F -->|submit| CASE[Case to Service Cloud]\n  C --> T[Self-service transactions]\n  C --> AI[AI agent or chat] -->|hand-off with summary| AGENT[Human agent]",
+  "keyPoints": [
+    "**Knowledge + search** first; **suggested articles** during case creation.",
+    "**Self-service transactions** for routine requests.",
+    "**Community Q&A** with moderation.",
+    "**Chat, messaging and AI agents** with hand-off and context.",
+    "Measure **deflection**, completion and satisfaction."
+  ],
+  "limitsAndGotchas": "- Deflection metrics are easy to overstate; define them precisely (for example sessions with an article view and no case within 24 hours).\n- Unmoderated Q&A can publish wrong or sensitive information.\n- Guest access to knowledge must follow data category visibility settings.",
+  "interviewAngle": "Connect the site to **Service Cloud**: deflection reduces cases, and when a case is created it arrives with context. Show how you'd **measure** success.",
+  "tags": [
+    "experience-cloud",
+    "knowledge",
+    "portal"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you measure case deflection?",
+      "answer": "Track sessions where users viewed articles or suggested answers and then left without creating a case within a time window, compared with sessions that created a case; combine with survey feedback."
+    },
+    {
+      "followUp": "Which articles should guests see?",
+      "answer": "Public help content only, controlled with data category visibility for the guest user, while account-specific or internal articles stay for logged-in users or agents."
+    }
+  ]
+}

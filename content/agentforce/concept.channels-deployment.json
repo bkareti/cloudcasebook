@@ -1,0 +1,36 @@
+{
+  "slug": "channels-deployment",
+  "title": "Channels: web, app, Slack, voice, Lightning and headless",
+  "summary": "Deploying agents to messaging for web and mobile, Experience Cloud sites, Slack, voice, the Lightning interface (Agentforce Coworker) and headless use through the Agent API, Flow and Apex, with human hand-off via Omni-Channel.",
+  "theme": "Reach and scale",
+  "order": 10,
+  "simpleExplanation": "| Channel | Notes |\n|---|---|\n| **Messaging for In-App and Web** | Website and mobile chat; pre-chat and authentication options |\n| **Experience Cloud sites** | Portals for customers and partners (see Experience Cloud) |\n| **Slack** | Employee and partner agents; Slackforce features announced at Dreamforce 2026 [verify] |\n| **Voice** | **Agentforce Voice** for phone; added six languages at Dreamforce 2026 |\n| **Lightning** | **Agentforce Coworker**, an AI teammate inside the Salesforce UI |\n| **Headless** | **Agent API** from external apps; invoke agents from **Flow** and **Apex** |\n\n**Hand-off to humans**\n- Route to queues via **Omni-Channel** with a conversation summary.\n- Keep context so the customer doesn't repeat themselves.\n- Define hand-off triggers (customer asks, low confidence, policy, sentiment).\n\n**Channel design**\n- Same agent logic, channel-appropriate responses (short for voice, rich for web).\n- Authentication differs by channel; design verification per channel.",
+  "analogy": "Channels are **different doors into the same shop**: the front door, the phone line, the staff entrance and the delivery bay. Same staff, different etiquette at each door.",
+  "example": "A telco deploys one service agent to web chat, the mobile app and voice. Voice responses are shorter and confirm details by reading back; the app channel uses the logged-in identity; all channels hand off to the same Omni-Channel queues with summaries.",
+  "diagramMermaid": "flowchart LR\n  WEB[Web and app messaging] --> AG[Agent]\n  VOICE[Voice] --> AG\n  SLACK[Slack] --> AG\n  LIGHT[Lightning Coworker] --> AG\n  API[Agent API, Flow, Apex] --> AG\n  AG -->|hand-off with summary| OMNI[Omni-Channel queues]",
+  "keyPoints": [
+    "Channels: **messaging, sites, Slack, voice, Lightning, headless**.",
+    "**Agent API** for external apps; **Flow and Apex** invocation inside Salesforce.",
+    "**Hand-off** through Omni-Channel with summaries.",
+    "Adapt **response style and verification** per channel.",
+    "Reuse one agent's logic across channels where possible."
+  ],
+  "limitsAndGotchas": "- Voice has stricter latency needs; slow actions hurt badly.\n- Some features differ by channel [verify channel feature matrix].\n- Voice actions are priced differently from standard actions.",
+  "interviewAngle": "Show **one agent across several channels**, with differences in **verification, response style and hand-off**.",
+  "tags": [
+    "agentforce",
+    "messaging",
+    "voice",
+    "omni-channel"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep voice conversations fast?",
+      "answer": "Fewer, faster actions; precomputed context (data graphs); short responses; asynchronous follow-ups by SMS for long tasks."
+    },
+    {
+      "followUp": "When would you use the Agent API?",
+      "answer": "To embed an agent in a non-Salesforce app or orchestrate it from another system."
+    }
+  ]
+}

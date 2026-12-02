@@ -1,0 +1,35 @@
+{
+  "slug": "external-users-accounts",
+  "title": "External users, accounts and account relationships",
+  "summary": "How external users are created (contact → user), person accounts for B2C, business accounts with several users, account roles, external account hierarchy, Contacts to Multiple Accounts, and delegated external administration.",
+  "theme": "Access and security",
+  "order": 5,
+  "simpleExplanation": "**Every external user is tied to a contact**, and through it to an **account**. That link drives sharing (sharing sets, roles) and what they see.\n\n**Models**\n- **B2C:** each customer is a **person account** with a user. Simple and scalable.\n- **B2B:** a **business account** with several contacts, each with a user (for example a customer's purchasing team).\n- **Partners:** **partner accounts** (enabled as partner) with partner users and **partner roles**.\n\n**Useful features**\n- **Account roles** (for Plus and Partner licences): a small hierarchy per account (for example executive, manager, user).\n- **External account hierarchy** for multi-level relationships (distributor → resellers) so a parent account's users can see child accounts' data [verify licence support].\n- **Contacts to Multiple Accounts:** a person related to several accounts (a broker serving several clients); sharing sets can use these relationships in some configurations [verify].\n- **Delegated external user administration:** customer or partner admins create and manage their own colleagues' users within limits.\n\n**Provisioning:** self-registration, invitations from internal users, bulk creation, or automated from another system.",
+  "analogy": "An external user is a **visitor badge printed for a named employee of a client company**. The badge (user) always names the person (contact) and their company (account), and the company's agreement (licence and sharing) decides which floors the badge opens.",
+  "example": "An equipment supplier's B2B portal: each customer company is an account; its buyers and maintenance engineers are contacts with Customer Community Plus users; the customer's portal admin uses **delegated administration** to add or deactivate colleagues; **account roles** let managers see their team's orders.",
+  "diagramMermaid": "flowchart TD\n  A[Account] --> C1[Contact] --> U1[External user]\n  A --> C2[Contact] --> U2[External user]\n  PA[Person account: B2C customer] --> U3[External user]\n  D[Distributor account] -->|external account hierarchy| R1[Reseller account]",
+  "keyPoints": [
+    "External user → **contact** → **account**; the account link drives access.",
+    "**Person accounts** for B2C; business accounts with several users for B2B.",
+    "**Account roles** and **external account hierarchy** for richer models.",
+    "**Delegated external admins** reduce support effort.",
+    "Plan **provisioning and deprovisioning** like for employees."
+  ],
+  "limitsAndGotchas": "- An account with a very large number of external users or child records can cause **sharing performance** issues; spread users across accounts where possible.\n- Each external account owner should be an internal user with a role (the portal role hierarchy sits below that owner's role).\n- Changing a contact's account after the user is created has sharing side-effects; plan carefully.",
+  "interviewAngle": "Show you know **why the account matters** (it's the anchor for sharing) and pick B2C vs B2B models deliberately, including how customers manage their own users.",
+  "tags": [
+    "experience-cloud",
+    "data-model",
+    "sharing"
+  ],
+  "followUps": [
+    {
+      "followUp": "Who should own partner accounts?",
+      "answer": "Usually the channel manager responsible for the partner, so partner roles sit beneath that manager's role in the hierarchy and they see the partner's data."
+    },
+    {
+      "followUp": "What happens when a customer contact leaves their company?",
+      "answer": "Deactivate the user (delegated admin or automation), and if they join another customer, create a new contact and user rather than moving the old one between accounts."
+    }
+  ]
+}

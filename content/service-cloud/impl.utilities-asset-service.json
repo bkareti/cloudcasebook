@@ -1,0 +1,235 @@
+{
+  "slug": "utilities-asset-service",
+  "title": "Utilities and manufacturing asset service",
+  "summary": "IoT asset alerts arrive as Platform Events, are correlated into a single Case per incident, and become Field Service work orders that are scheduled, dispatched and synced back to the EAM/ERP.",
+  "industry": "Utilities / Manufacturing",
+  "scale": "Illustrative design parameters: an industrial equipment manufacturer servicing tens of thousands of connected assets at customer sites under service contracts, with a field engineering team. The same pattern fits utility networks.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "Connected assets already stream telemetry, but alerts land in an engineering dashboard nobody in service watches. Customers often call before the manufacturer reacts.\n\nWhen engineers are dispatched, they lack the asset history and the right parts, so first-time fix suffers. Contractual SLAs (response and restore times) are tracked in spreadsheets.",
+  "businessContext": "- **Drivers:** a move to outcome-based service contracts (uptime commitments), first-time-fix rate, and proactive service as a differentiator.\n- **Constraints:**\n  - The **IoT platform** (cloud provider IoT services) owns telemetry and anomaly detection.\n  - The **EAM/ERP** owns the asset master, spare parts and financial postings.\n  - Engineers work in areas with poor connectivity.\n- **Stakeholders:** VP Service (sponsor), Field Operations, Engineering/IoT, ERP team, Contracts, Health & Safety.",
+  "solution": "**Service Cloud + Field Service as the service-execution layer, fed by correlated IoT alerts.**\n\n- **Alert correlation upstream:** the IoT stream processor de-duplicates and correlates raw anomalies into **incidents** per asset (for example, five overheating readings in ten minutes become one incident) before anything reaches Salesforce.\n- **Ingestion:** correlated incidents are published as a high-volume Platform Event `Asset_Alert__e` via the Pub/Sub API. An Apex trigger **upserts one Case per asset incident** (idempotent on an incident key) and links the Asset and the service contract's entitlement.\n- **Triage:** remote diagnosis first, with Knowledge for known fault codes. If on-site work is needed, a **Work Order** is created with the required skills and parts.\n- **Scheduling:** Field Service scheduling policies use skills, territory, contract priority and travel, with parts availability checked against the ERP.\n- **Execution:** the Field Service mobile app runs offline with asset history, procedures and parts. Completion syncs back to the EAM/ERP.\n- **SLAs:** entitlements from service contracts drive response and restore milestones on the case and work order.\n- **Customer visibility:** portal and email updates when an incident is detected, scheduled and resolved.",
+  "landscapeDiagramMermaid": "flowchart LR\n  ASSETS[Connected assets] --> IOT[IoT platform<br/>telemetry and anomaly detection]\n  IOT --> CORR[Stream correlation<br/>one incident per asset fault]\n  CORR -->|Pub/Sub API| PE[[Asset_Alert__e]]\n  subgraph SF[Salesforce]\n    PE --> TRG[Apex subscriber<br/>idempotent upsert]\n    TRG --> CASE[Case per incident]\n    CASE --> WO[Work Order]\n    WO --> FSL[Field Service scheduling]\n    FSL --> MOB[Mobile app offline]\n    PORTAL[Customer portal]\n  end\n  ERP[(EAM / ERP<br/>asset master, parts, finance)]\n  GIS[(GIS site data)]\n  ERP -->|nightly asset sync| SF\n  FSL -->|parts availability| ERP\n  MOB -->|completion| ERP\n  GIS -. OData .-> SF\n  CASE --> PORTAL",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ ASSET : owns\n  ASSET ||--o{ ASSET : \"parent of\"\n  ACCOUNT ||--o{ SERVICE_CONTRACT : holds\n  SERVICE_CONTRACT ||--o{ ENTITLEMENT : grants\n  ASSET ||--o{ CASE : \"incident on\"\n  ENTITLEMENT ||--o{ CASE : governs\n  CASE ||--o{ WORK_ORDER : \"needs on-site work\"\n  WORK_ORDER ||--o{ SERVICE_APPOINTMENT : \"scheduled as\"\n  SERVICE_RESOURCE ||--o{ ASSIGNED_RESOURCE : assigned\n  SERVICE_APPOINTMENT ||--o{ ASSIGNED_RESOURCE : \"staffed by\"\n  WORK_ORDER ||--o{ PRODUCT_CONSUMED : uses\n  CASE {\n    string Incident_Key\n    string Fault_Code\n    int Alert_Count\n    datetime Last_Seen\n  }\n  ASSET {\n    string Serial_Number\n    string Erp_Asset_Id\n    string Status\n  }\n  WORK_ORDER {\n    string Priority\n    string Required_Skills\n    string Erp_Order_Ref\n  }",
+  "securityAndSharing": "- **Customers** see only their own sites' assets, cases and appointments, through an Experience Cloud portal (sharing sets on Account).\n- **Contractor engineers** use Field Service contractor access limited to assigned work orders and appointments [verify current licence model].\n- **Integration users:**\n  - The IoT publisher can only publish the alert event.\n  - The ERP sync user has scoped object access.\n  - The Apex trigger subscriber runs as Automated Process.\n- **Health & Safety** documents and permits are attached to work orders and must be acknowledged in the mobile app before work starts.",
+  "ldvAndPerformance": "- **Raw telemetry never enters Salesforce.** Only correlated incidents do, which keeps event and case volume proportional to real work.\n- **Event volume:** sized against Platform Event publishing and delivery allocations for the org's licence, with headroom for storm or fault cascades [verify allocations]. The subscriber processes events in batches and is idempotent.\n- **Case-per-incident** de-duplication prevents case storms. Repeat alerts for an open incident update the existing case (counter, last-seen) instead of creating new ones.\n- **Asset hierarchy:** standard Asset with parent/child relationships for site → system → component. Very wide hierarchies are kept shallow to avoid lookup skew on top-level site assets.\n- **Mobile offline:** briefcase priming is limited to the engineer's scheduled appointments plus their related asset history.",
+  "governanceAndDevOps": "- **Event contract governance:** the `Asset_Alert__e` schema is versioned, and changes are agreed by IoT and Salesforce teams through a shared API catalogue.\n- **Replay and recovery runbook:** how to replay events after a subscriber outage (replay ID), with idempotency tests in CI.\n- **Field Service changes** (scheduling policies, territories) are tested in a full sandbox against a recorded week of real demand.\n- **Mobile release management:** app updates are scheduled outside peak service periods.",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| % incidents detected before the customer reports them | Proactive service |\n| First-time-fix rate | Right skills, parts and asset history on site |\n| Response and restore SLA attainment | Contractual commitments (milestones) |\n| Cases per incident (de-duplication effectiveness) | No case storms |\n| Remote resolution rate | Avoided truck rolls |",
+  "lessonsLearned": "- Correlate **upstream**. Salesforce is the wrong place to process raw telemetry.\n- Make every event consumer idempotent from day one. Replays will happen.\n- Parts availability is as important as skills for first-time fix, so integrate it early.\n- Decide clearly which system owns the asset master and work orders, then sync, don't share ownership.",
+  "tags": [
+    "field-service",
+    "integration",
+    "sla",
+    "ldv"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Asset",
+      "kind": "STANDARD",
+      "keyFields": [
+        "SerialNumber",
+        "Erp_Asset_Id__c (External ID)",
+        "ParentId",
+        "Status"
+      ],
+      "relationships": "Account; parent/child hierarchy; Case; Work Order",
+      "purpose": "Installed equipment synced from the EAM/ERP asset master."
+    },
+    {
+      "objectName": "Case",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Incident_Key__c (External ID, unique)",
+        "Fault_Code__c",
+        "Alert_Count__c",
+        "Last_Seen__c",
+        "EntitlementId"
+      ],
+      "relationships": "Asset; Entitlement; Work Orders",
+      "purpose": "One case per asset incident, with de-duplicated repeat alerts."
+    },
+    {
+      "objectName": "WorkOrder / ServiceAppointment",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Priority",
+        "Required skills",
+        "Erp_Order_Ref__c",
+        "SchedStartTime"
+      ],
+      "relationships": "Case → WorkOrder → ServiceAppointment → AssignedResource",
+      "purpose": "On-site work and its scheduled visit."
+    },
+    {
+      "objectName": "ServiceContract / Entitlement",
+      "kind": "STANDARD",
+      "keyFields": [
+        "StartDate",
+        "EndDate",
+        "SlaProcessId"
+      ],
+      "relationships": "Account → ServiceContract → Entitlement → Case",
+      "purpose": "Contractual response and restore commitments."
+    },
+    {
+      "objectName": "ProductConsumed",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Product2Id",
+        "QuantityConsumed"
+      ],
+      "relationships": "WorkOrder",
+      "purpose": "Parts used, synced to the ERP for stock and costing."
+    },
+    {
+      "objectName": "Asset_Alert__e",
+      "kind": "PLATFORM_EVENT",
+      "keyFields": [
+        "Incident_Key__c",
+        "Asset_Serial__c",
+        "Fault_Code__c",
+        "Severity__c",
+        "Occurred_At__c"
+      ],
+      "relationships": "Published by the IoT correlation service",
+      "purpose": "Correlated incident event (high volume)."
+    },
+    {
+      "objectName": "Site_Location__x",
+      "kind": "EXTERNAL_OBJECT",
+      "keyFields": [
+        "Site_Id__c",
+        "Access_Notes__c",
+        "Hazards__c"
+      ],
+      "relationships": "Indirect lookup to Account",
+      "purpose": "Site access and hazard information read live from GIS."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Correlated asset alerts",
+      "sourceSystem": "IoT platform (correlation service)",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "The IoT side detects incidents and **calls in**, so it's **Remote Call-In** via events. Events decouple the publisher from Salesforce transaction limits and allow replay. Correlation upstream keeps volume sane.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Pub/Sub API (gRPC) publish of Asset_Alert__e → Apex trigger upserting Case on Incident_Key__c",
+      "middleware": "Cloud stream processing (no ESB on this path)",
+      "frequencyVolume": "Proportional to real incidents after correlation; spikes in fault cascades",
+      "errorHandlingRetry": "Idempotent upsert on Incident_Key__c. The subscriber resumes from the last replay ID after an outage. Publisher retries with backoff, and a dead-letter topic upstream.",
+      "securityAuth": "Integration user with publish-only permission on the event (OAuth JWT bearer)"
+    },
+    {
+      "name": "Asset master synchronisation",
+      "sourceSystem": "EAM / ERP",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "The asset master changes slowly and in volume, and real time adds nothing, so it's **Batch Data Synchronization** with upsert by external ID.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Nightly delta via Bulk API 2.0 upsert on Erp_Asset_Id__c (parents before children)",
+      "middleware": "Integration platform scheduled job",
+      "frequencyVolume": "Nightly deltas; full reconciliation weekly",
+      "errorHandlingRetry": "Failed rows logged and retried. Hierarchy loaded parent-first to avoid lookup failures. Reconciliation report emailed to the data owner.",
+      "securityAuth": "ERP sync integration user with scoped object access"
+    },
+    {
+      "name": "Work completion to ERP",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "EAM / ERP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "The engineer shouldn't wait for financial posting, and the ERP may be in a batch window. **Fire and Forget** with confirmation callback decouples field execution from ERP availability.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Work order completion → Platform Event → integration platform → ERP maintenance order confirmation and goods issue; callback with ERP reference",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Per completed work order",
+      "errorHandlingRetry": "Idempotent on work order ID. A rejected posting creates a back-office task, and a daily reconciliation runs.",
+      "securityAuth": "Publish-only integration user; ERP service account in the middleware"
+    },
+    {
+      "name": "Spare-parts availability",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "EAM / ERP",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "The dispatcher needs current stock **before** committing an appointment, so it's synchronous **Request and Reply**.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Apex → Named Credential → integration platform → ERP stock API",
+      "middleware": "Integration platform",
+      "frequencyVolume": "At work order creation and scheduling",
+      "errorHandlingRetry": "Timeout with 'availability unknown'. The dispatcher can proceed with a warning.",
+      "securityAuth": "OAuth client credentials; read-only stock scope"
+    },
+    {
+      "name": "Site access and hazards",
+      "sourceSystem": "GIS",
+      "targetSystem": "Salesforce (console and mobile)",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "GIS owns site data and changes it independently, so **Data Virtualization** shows the current hazards and access notes without copying them.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Salesforce Connect OData → Site_Location__x",
+      "middleware": "GIS OData service",
+      "frequencyVolume": "On demand when viewing a work order",
+      "errorHandlingRetry": "Read-only. Cached site notes on the work order are used if GIS is unavailable.",
+      "securityAuth": "Named principal, read-only"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Where alert correlation happens",
+      "context": "Raw telemetry produces many anomaly signals per fault. Early prototypes created one case per signal.",
+      "decision": "Where are alerts de-duplicated and correlated?",
+      "optionsConsidered": [
+        "In Salesforce (Flow or Apex on raw alerts)",
+        "In the IoT stream processor before publishing to Salesforce",
+        "Manually by a monitoring team"
+      ],
+      "chosenOption": "In the IoT stream processor before publishing to Salesforce",
+      "rationale": "Stream processors are built for windowing and correlation at telemetry scale. Salesforce receives only actionable incidents, protecting event allocations, automation limits and case volume.",
+      "tradeoffs": "- Correlation rules live in the IoT team's codebase, so they need joint governance.\n- Salesforce still de-duplicates by incident key as a second line of defence.\n- Some correlation context must be passed in the event payload."
+    },
+    {
+      "title": "Ingestion mechanism",
+      "context": "Incidents must create or update cases reliably, including during fault cascades.",
+      "decision": "Platform Events or direct REST case inserts?",
+      "optionsConsidered": [
+        "Direct REST API inserts of Case",
+        "High-volume Platform Events with an Apex trigger subscriber",
+        "Change Data Capture from an IoT database"
+      ],
+      "chosenOption": "High-volume Platform Events with an Apex trigger subscriber",
+      "rationale": "Events decouple publisher and consumer, allow replay after an outage, and are processed in batches by the trigger [verify current batch size and allocations]. An idempotent upsert on the incident key makes replays safe.",
+      "tradeoffs": "- Event allocations must be sized and monitored.\n- Asynchronous, so the publisher doesn't get a case number back synchronously.\n- Subscriber errors need explicit handling (retry via `EventBus.RetryableException` or dead-letter logging)."
+    },
+    {
+      "title": "Work management system",
+      "context": "The ERP has a maintenance module with its own scheduling. Field Operations wanted better scheduling and a modern mobile app.",
+      "decision": "Which system manages field work execution?",
+      "optionsConsidered": [
+        "ERP maintenance module end to end",
+        "Salesforce Field Service for scheduling and mobile; ERP keeps asset master, parts and finance",
+        "A third-party field service tool"
+      ],
+      "chosenOption": "Salesforce Field Service for scheduling and mobile; ERP keeps asset master, parts and finance",
+      "rationale": "Scheduling optimisation, offline mobile and the link to the customer case and SLA sit naturally in Salesforce. Financial and inventory integrity stays in the ERP.",
+      "tradeoffs": "- Bidirectional integration for work orders and parts.\n- Two systems for maintenance history, so the boundary is documented per attribute.\n- Field Service licensing and change management for engineers."
+    },
+    {
+      "title": "Asset modelling",
+      "context": "Customer sites contain systems made of components, and alerts arrive at component level.",
+      "decision": "How are installed assets modelled?",
+      "optionsConsidered": [
+        "Standard Asset with parent/child hierarchy",
+        "Custom Equipment__c objects",
+        "A flat Asset list with site text fields"
+      ],
+      "chosenOption": "Standard Asset with parent/child hierarchy",
+      "rationale": "It's native to Field Service, entitlements and work orders, supports asset hierarchy views, and avoids custom plumbing.",
+      "tradeoffs": "- Very large sites risk lookup skew on top-level parent assets, so hierarchies stay shallow and inserts are batched.\n- The ERP functional location model has to map onto it."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Adapt it to utilities or manufacturing as needed.\n\n\"I designed proactive asset service for an industrial equipment manufacturer with tens of thousands of connected assets under service contracts.\n\n**The flow:** the IoT platform detects anomalies, **correlates them upstream** into one incident per asset fault, and publishes a high-volume Platform Event. An idempotent Apex subscriber upserts **one case per incident** with the right entitlement. If remote diagnosis can't fix it, a **work order** goes into Field Service scheduling with skills and a parts check against the ERP, and engineers execute offline in the mobile app, with completion synced back to the ERP.\n\n**Key decisions:** correlation outside Salesforce; Platform Events over direct inserts for decoupling and replay; Field Service for execution while the ERP keeps the asset master and finance.\n\n**Measures:** incidents detected before customers call, first-time fix and SLA attainment. Lesson: make every consumer idempotent from day one.\"",
+    "starStory": "#### Situation\nIn the pilot, a firmware bug made hundreds of assets emit alerts simultaneously, and an early version created thousands of duplicate cases within an hour.\n\n#### Task\nStop the case storm and make the design resilient to future cascades.\n\n#### Action\n- Paused the subscriber, so events were retained for replay.\n- Moved correlation **upstream** into the stream processor (incident windowing per asset and fault code), and added a **fleet-level cascade detector** that raises one parent incident when many assets report the same fault.\n- Made the Apex subscriber an **idempotent upsert** on `Incident_Key__c`, incrementing an alert counter for repeats.\n- Resumed from the stored replay ID and merged the duplicates created earlier.\n\n#### Result\nThe next cascade test produced one parent incident with linked child cases per affected customer, instead of thousands of duplicates. Upstream correlation plus idempotent consumers became the reference pattern for IoT integrations.",
+    "whatIdDoDifferently": "- Design the cascade (fleet-wide) scenario before the first pilot, not after it.\n- Agree event allocation sizing with Salesforce early, with monitoring dashboards from day one.\n- Bring parts availability into scheduling in phase 1, because it drove first-time fix more than skills did."
+  }
+}

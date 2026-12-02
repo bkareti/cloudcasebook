@@ -1,0 +1,36 @@
+{
+  "slug": "connected-apps-external-client-apps",
+  "title": "Connected Apps and External Client Apps",
+  "summary": "How external applications are registered with Salesforce: what Connected Apps did, why creation is now restricted, and how External Client Apps (ECAs) change settings, policies, packaging and security.",
+  "theme": "OAuth and apps",
+  "order": 3,
+  "simpleExplanation": "To call Salesforce APIs with OAuth, an external application must be **registered** in the org. That registration defines the client ID and secret or certificate, callback URLs, allowed **OAuth flows** and **scopes**, and **policies** (who may use it, IP restrictions, token lifetimes).\n\n**Connected Apps** were the long-standing way to do this (also used for SAML service providers and canvas apps).\n\n**What changed:** from **Spring '26**, creating **new Connected Apps is restricted by default** in the UI and Metadata API (except through package installation). Existing Connected Apps keep working, and Support can re-enable creation if truly needed. **New integrations should use External Client Apps.**\n\n**External Client Apps (ECAs)**\n- **Closed by default:** an ECA is only available in the org where it's created unless it's **packaged** (second-generation packaging) and installed.\n- **Settings vs policies are separated:** the developer defines **settings** (callback URL, flows, scopes); the admin of the org where it's installed controls **policies** (permitted users, IP relaxation, session and refresh token policies).\n- **Modern flows only:** legacy flows such as **username-password** aren't supported.\n- **Metadata-friendly:** defined in source and deployed through the normal pipeline (secrets kept separately).\n\n**Uninstalled apps:** separately, Salesforce restricted the use of **uninstalled** Connected Apps by most users (with an *Approve Uninstalled Connected Apps* permission for trusted users) [verify current scope].",
+  "analogy": "A Connected App was like a **visitor badge printed at the front desk**: easy to make, sometimes too easy to hand out. An External Client App is a **badge issued through the security office**: the badge's design (settings) comes from the visitor's company, but your security office decides which doors and hours it allows (policies), and new badges aren't printed at the front desk any more.",
+  "example": "Setting up an ECA for an ERP middleware integration:\n\n1. **Setup → External Client App Manager → New External Client App**: name, contact email, distribution state *Local*.\n2. **OAuth settings:** enable OAuth, add scopes (`api`, `refresh_token` only if needed), enable **JWT bearer flow**, upload the middleware's certificate. No callback is used by JWT bearer, but the field may still be required.\n3. **Policies:** *Admin approved users are pre-authorized*; assign a permission set containing the ECA to the integration user; set IP relaxation to *Enforce IP restrictions* if middleware has fixed IPs; short token lifetime.\n4. Store the ECA in source control; deploy to UAT and production with the pipeline; register the production certificate separately.\n5. Monitor usage in **login history** and **OAuth usage** pages, and alert on failures.",
+  "diagramMermaid": "flowchart LR\n  DEV[App developer] -->|settings: flows, scopes, callback| ECA[External Client App]\n  ADM[Org admin] -->|policies: users, IPs, token lifetimes| ECA\n  ECA -->|2GP package| OTHER[Other orgs: installed, policies set locally]\n  CLIENT[External system] -->|OAuth flow| ECA\n  ECA --> TOKEN[Access token for permitted user]",
+  "keyPoints": [
+    "Apps must be **registered** to use OAuth: client ID, flows, scopes, callback, policies.",
+    "**Spring '26:** new Connected App creation **restricted by default**; existing ones still work.",
+    "**External Client Apps:** **closed by default**, **settings vs policies** separated, **2GP packaging**.",
+    "ECAs support **modern OAuth flows only** (no username-password).",
+    "Admin controls: **permitted users** via permission sets, IP rules, token lifetimes.",
+    "Plan **migration** of legacy Connected Apps and their flows over time."
+  ],
+  "limitsAndGotchas": "- Some features historically configured through Connected Apps (for example **SAML service provider** setups and canvas apps) may still need Connected Apps or other configuration; check current ECA coverage before planning [verify].\n- ECAs created *Local* aren't visible to other orgs; for ISVs and multi-org estates, plan **packaging**.\n- Moving from Connected App to ECA changes the **client ID**; every client must be reconfigured, so schedule it with the integration owners.\n- Secrets (consumer secret, certificates) must not be committed to source control.",
+  "interviewAngle": "This is a **\"are you current?\"** topic in 2026 interviews. Explain the Spring '26 restriction, what ECAs change (closed by default, settings vs policies, packaging, modern flows), and how you'd migrate an existing integration with minimal disruption.",
+  "tags": [
+    "identity",
+    "oauth",
+    "security"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you migrate an integration from a Connected App using username-password to an ECA?",
+      "answer": "Create an ECA with the JWT bearer (or client credentials) flow, a dedicated integration user and minimal scopes; update the client to the new flow and client ID in a test environment; run both in parallel briefly; switch production; then revoke and remove the old app's access."
+    },
+    {
+      "followUp": "Who controls an installed ECA's policies?",
+      "answer": "The admin of the org where it's installed: permitted users, IP relaxation, session and refresh token policies. The developer controls settings such as flows, scopes and callback URLs."
+    }
+  ]
+}

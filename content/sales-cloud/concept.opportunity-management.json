@@ -1,0 +1,36 @@
+{
+  "slug": "opportunity-management",
+  "title": "Opportunity management: stages, Path, teams and splits",
+  "summary": "Designing stages with exit criteria, sales processes per record type, Path guidance, opportunity teams, contact roles and revenue vs overlay splits, so the pipeline is something a forecast can rely on.",
+  "theme": "Foundations",
+  "order": 3,
+  "simpleExplanation": "An **Opportunity** is a deal in progress. Its quality decides the forecast's quality.\n\n- **Stages** are defined once (Opportunity Stage picklist). Each stage has a default **probability** and **forecast category** (*Pipeline, Best Case, Commit, Closed, Omitted*).\n- A **sales process** is a subset of stages. Each opportunity **record type** uses one sales process, so *New business* and *Renewal* can follow different stages.\n- **Path** shows the stages across the top of the record with **key fields** and **guidance for success** for each stage. It's the seller's checklist.\n- **Exit criteria** (what must be true to leave a stage) are enforced with validation rules or Flow, not just written on a slide.\n- **Opportunity teams** add colleagues (solution engineer, specialist, manager) with a role and access level. Users can have a **default team** added automatically.\n- **Opportunity Contact Roles** record who on the buying side is involved (economic buyer, champion, technical evaluator).\n- **Opportunity splits** share credit:\n  - **Revenue splits** must total 100% of the amount and are what you forecast and pay commission on.\n  - **Overlay splits** can total any percentage, for specialists who support but don't own the revenue.",
+  "analogy": "A **house sale through an estate agent**.\n\n- Stages: *valuation → listed → viewing → offer → sale agreed → exchanged → completed*.\n- Exit criteria: you can't be *sale agreed* until the buyer's mortgage in principle is seen.\n- The probability of completion rises at each stage, and the agency's month-end forecast relies on everyone using the stages honestly.\n- The listing agent and a second negotiator share the commission (revenue split). The mortgage adviser gets a referral credit on top (overlay split).",
+  "example": "**A mid-market B2B sales process with exit criteria.**\n\n| Stage | Probability | Forecast category | Exit criteria (enforced) |\n|---|---|---|---|\n| Discovery | 10% | Pipeline | Pain and budget owner captured |\n| Solution design | 30% | Pipeline | Primary contact role, solution engineer on the team |\n| Proposal | 60% | Best Case | Quote sent, decision date confirmed |\n| Negotiation | 80% | Commit | Economic buyer contact role, legal review started |\n| Closed Won | 100% | Closed | Signed contract attached |\n\nA **validation rule** blocks moving to *Negotiation* without an economic-buyer contact role. **Path** shows the key fields at each stage. The SE is added automatically through the AE's **default opportunity team**, and gets a 20% **overlay split**.",
+  "diagramMermaid": "flowchart LR\n  D[Discovery<br/>10%, Pipeline] --> SD[Solution design<br/>30%, Pipeline]\n  SD --> P[Proposal<br/>60%, Best Case]\n  P --> N[Negotiation<br/>80%, Commit]\n  N --> W[Closed Won<br/>100%, Closed]\n  D -.-> L[Closed Lost<br/>0%, Omitted]\n  SD -.-> L\n  P -.-> L\n  N -.-> L",
+  "keyPoints": [
+    "Stages carry default **probability** and **forecast category**. Design them with forecasting in mind.",
+    "**Sales process → record type**: different motions can use different stage subsets.",
+    "**Path** gives per-stage key fields and guidance. Validation rules or Flow enforce **exit criteria**.",
+    "**Opportunity teams** with roles and access, plus **default teams** for consistent coverage.",
+    "**Contact roles** capture the buying committee. Require a primary contact role from a sensible stage.",
+    "**Revenue splits** total 100% and drive forecasts and commission. **Overlay splits** credit supporting roles without double-counting revenue."
+  ],
+  "limitsAndGotchas": "- **Probability is editable** by default, so reps can override it. Decide whether to lock it to the stage default.\n- When an opportunity has **products**, `Amount` becomes the sum of line items and can't be edited directly.\n- **Splits** must be enabled and configured per split type. Revenue splits must total 100%, and team members must exist before they can receive a split [verify the number of split types allowed].\n- **Stage sprawl** (12 stages, half of them never used) destroys conversion analysis. Keep 5–7 stages with clear exit criteria.\n- **Close date hygiene**: deals with close dates in the past still count in the pipeline until someone fixes them. Flag them in Pipeline Inspection or with a scheduled Flow.\n- Changing the **forecast category mapping** of an existing stage changes historical forecasts too. Plan it as a deliberate change at a period boundary.",
+  "interviewAngle": "> \"A forecast is only as good as the stage definitions. I keep five to seven stages, each with exit criteria that are enforced (validation rules, Path key fields), map each stage to a forecast category deliberately, and use separate sales processes only where the motion genuinely differs. For team selling I use opportunity teams with default teams and splits: revenue splits for who owns the number, overlay splits for specialists, so commission and forecast don't double-count.\"",
+  "tags": [
+    "opportunities",
+    "pipeline",
+    "forecasting"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the difference between a revenue split and an overlay split?",
+      "answer": "A **revenue split** divides the opportunity amount among team members and must total 100%. It's what you forecast against and usually what commission is based on. An **overlay split** credits people who support the deal (specialists, partner managers) without taking revenue from the owner; it can total any percentage. Forecasting on overlay splits is possible as a separate forecast type, for example to track a specialist team's influence."
+    },
+    {
+      "followUp": "Reps keep pushing close dates out every week. How would you surface and fix that?",
+      "answer": "Make it visible, then make it costly to do silently. Pipeline Inspection shows pushed close dates and deal changes by week. Add a **push counter** field updated by Flow each time `CloseDate` moves to a later period, and report on it. For coaching, managers review high-push deals weekly. Optionally require a reason when the close date moves past quarter end. Don't block the change: a blocked rep will just fake the data."
+    }
+  ]
+}

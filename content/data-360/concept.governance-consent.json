@@ -1,0 +1,36 @@
+{
+  "slug": "governance-consent",
+  "title": "Governance, consent, privacy and access",
+  "summary": "Data spaces and permission sets, Data 360 Governance policies, consent and contact preferences, data subject requests, sensitive data handling, and keeping AI and activation compliant.",
+  "theme": "Run it well",
+  "order": 13,
+  "simpleExplanation": "**Access**\n- **Permission sets** for Data 360 roles (admin, marketer, data aware specialist and so on) [verify current names].\n- **Data spaces** to restrict users to their brand or region.\n- **Data 360 Governance** for consistent policies on data and metadata (for example classification and access policies) [verify capabilities in your edition].\n\n**Consent and preferences**\n- Ingest consent and preferences (channel, purpose) into consent DMOs and contact point consent.\n- Apply consent in **segments and activations**, and in **agent behaviour** where relevant.\n\n**Privacy operations**\n- Handle **data subject requests** (access, deletion) across Data 360 and sources; deletions must propagate to activation targets.\n- **Minimise** attributes sent to third parties.\n- Classify sensitive fields; restrict who can query them.\n\n**AI**\n- Retrieval and data graphs used by agents must respect access rules and consent.\n- Keep an audit trail of what data was used.",
+  "analogy": "Governance is the **library's lending rules**: who has a card for which rooms, which books can leave the building, and a record of who borrowed what.",
+  "example": "A European retailer stores channel and purpose consent per contact point, applies a \"marketing email consent = yes\" filter in every activation, propagates deletion requests to Data 360 and the email platform within the legal deadline, and limits the France data space to the French marketing team.",
+  "diagramMermaid": "flowchart LR\n  USER[Users] --> PS[Permission sets]\n  PS --> DS[Data spaces]\n  DS --> DATA[Profiles and insights]\n  CONS[Consent DMOs] --> SEG[Segments and activation]\n  DSR[Data subject request] --> DEL[Delete in Data 360 and targets]\n  POL[Governance policies] --> DATA",
+  "keyPoints": [
+    "**Permission sets + data spaces** control who sees what.",
+    "**Governance policies** for consistent classification and access.",
+    "**Consent** applied to every activation and relevant AI use.",
+    "**Data subject requests** must reach targets too.",
+    "**Minimise** data sent outside."
+  ],
+  "limitsAndGotchas": "- Consent data quality is often poor in sources; plan clean-up before activation.\n- Deleting in Data 360 doesn't delete in source systems or activation targets automatically; orchestrate it.\n- Admin users can often see far more than intended; review permissions regularly.",
+  "interviewAngle": "Cover **access, consent, deletion and minimisation**, then tie to AI: agents only see what they're allowed to, and you can show what was used.",
+  "tags": [
+    "data-360",
+    "governance",
+    "security",
+    "regulated"
+  ],
+  "followUps": [
+    {
+      "followUp": "A customer withdraws email consent at 10:00. A segment published at 06:00 is sending at 11:00. What happens?",
+      "answer": "Design for it: refresh consent-sensitive segments more often, also check consent in the sending platform, and keep a suppression list synced quickly."
+    },
+    {
+      "followUp": "How do you prove an agent didn't use restricted data?",
+      "answer": "Access design with separate data spaces or filtered graphs, plus audit trails of retrieval and actions."
+    }
+  ]
+}

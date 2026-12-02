@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q09",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "Show bills (or claims) on the portal by copying them into Salesforce, fetching them live, or using Salesforce Connect?",
+  "summary": "Volume, freshness, reporting, automation, availability, privacy and cost.",
+  "modelAnswer": "| Copy into Salesforce | Fetch live (Apex callout) | Salesforce Connect |\n|---|---|---|\n| Fast, available if the source is down, reportable | Always current, no storage, custom UI | Always current, standard related lists, no storage |\n| Storage cost, sync complexity, more sensitive data at rest | Depends on source availability and speed | Limited automation and reporting; source must support OData or an adapter |\n\n**Typical choice:** fetch live (with caching and timeouts) for documents customers view occasionally; Salesforce Connect for large, searchable read-only data; copy only summaries needed for service, automation or reporting.",
+  "keyPointsToHit": [
+    "Three options compared",
+    "Availability and performance",
+    "Privacy of data at rest",
+    "Hybrid with summaries",
+    "Caching and timeouts"
+  ],
+  "redFlagAnswers": [
+    "Copying everything by default",
+    "Live calls without timeouts"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep the portal usable when the source is down?",
+      "answer": "Cached last results with timestamps, clear messaging, and queuing of requests that change data."
+    },
+    {
+      "followUp": "What summaries would you copy?",
+      "answer": "Last bill amount and date, balance, claim counts by status: what agents and automation need."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "integration"
+  ],
+  "implementation": "health-plan-member-portal",
+  "concept": null
+}

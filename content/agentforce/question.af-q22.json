@@ -1,0 +1,37 @@
+{
+  "slug": "af-q22",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 22,
+  "question": "How should an agent hand over to a human?",
+  "summary": "Defined triggers, warm transfer via Omni-Channel to the right queue, structured summary, no repetition, and measurement of hand-off quality.",
+  "modelAnswer": "**Triggers:** customer asks; policy requires; low confidence or repeated failure; distress or vulnerability; high-value or complex cases.\n\n**Mechanics:** transfer via **Omni-Channel** to the right queue or skill; include a **structured summary** (intent, verified identity, steps taken, data gathered); create or update the case.\n\n**Experience:** tell the customer what happens next; avoid making them repeat details; out-of-hours: set expectations and create a callback.\n\n**Measure:** hand-off rate and reasons, time to human, satisfaction after transfer.",
+  "keyPointsToHit": [
+    "Triggers",
+    "Omni-Channel routing",
+    "Structured summary",
+    "Customer experience",
+    "Measurement"
+  ],
+  "redFlagAnswers": [
+    "Cold transfer without context",
+    "No out-of-hours plan"
+  ],
+  "followUps": [
+    {
+      "followUp": "How is the summary generated?",
+      "answer": "A prompt template action grounded in the conversation and records, with a fixed structure."
+    },
+    {
+      "followUp": "Can the human hand back to the agent?",
+      "answer": "Design depends on channel; often the agent can resume for follow-up tasks [verify capability]."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "omni-channel"
+  ],
+  "implementation": "insurance-fnol-voice-agent",
+  "concept": "channels-deployment"
+}

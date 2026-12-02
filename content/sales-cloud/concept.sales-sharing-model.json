@@ -1,0 +1,36 @@
+{
+  "slug": "sales-sharing-model",
+  "title": "Sharing for sales teams",
+  "summary": "OWD, the role hierarchy, account and opportunity teams, sharing rules, implicit sharing and territories: how a sales org decides who sees which accounts and deals, and how ownership and data skew break it.",
+  "theme": "Team selling and access",
+  "order": 5,
+  "simpleExplanation": "Sales data is usually the most contested data in the org: sellers want privacy, managers want visibility, and specialists need temporary access.\n\n**The layers, from baseline to exceptions:**\n\n1. **Org-wide defaults (OWD)** set the baseline. A common sales model is *Account Private, Opportunity Private, Contact Controlled by Parent*.\n2. **Role hierarchy**: managers see what their teams own (with *Grant access using hierarchies*). It is an **access and roll-up** hierarchy, not necessarily the HR org chart.\n3. **Account teams and opportunity teams** give named people access to a specific record with a role and access level.\n4. **Sharing rules** open access by owner group or by criteria (for example, all *Public sector* opportunities to the bid team).\n5. **Territories** (Sales Territories) give access to accounts based on territory assignment, independent of ownership.\n6. **Manual sharing** and **Apex managed sharing** for exceptions.\n\n**Implicit sharing** is built in:\n- **Parent implicit:** if you can see an opportunity, contact or case, you get read access to its account.\n- **Child implicit:** the account owner gets access to opportunities, contacts and cases on their account, at the levels set on the role.\n\n**Skew** is the performance trap:\n- **Ownership skew:** one user (often an integration user) owning a very large number of records (guidance: over ~10,000).\n- **Account data skew:** one account with a very large number of child records (guidance: over ~10,000), for example a *Generic Unknown* account.",
+  "analogy": "A **law firm's client files**.\n\n- By default, a partner sees only their own clients' files (OWD Private).\n- Senior partners see their team's files (role hierarchy).\n- A tax specialist is added to one client's matter team (account or opportunity team).\n- Every file for a regulated industry is shared with the compliance team (criteria-based sharing rule).\n- An *information barrier* stops the M&A team seeing the target company's files, which you can't do just by adding more sharing.",
+  "example": "**A sales org with direct, partner and strategic-account teams.**\n\n- OWD: Account and Opportunity **Private**, Contact **Controlled by Parent**.\n- Role hierarchy: VP Sales → Regional Director → Sales Manager → AE. Directors see their region's pipeline.\n- **Account teams** add the customer success manager and solution engineer with *Read/Write on account, Read on opportunities*.\n- A **criteria-based sharing rule** shares opportunities over a threshold with the *Deal Desk* group (read only).\n- **Territories** give the regional overlay specialists access to accounts in their territories without owning them.\n- An integration user owns nothing: integration-created accounts are assigned to real owners by rule, avoiding ownership skew.",
+  "diagramMermaid": "flowchart TD\n  OWD[OWD baseline<br/>Account and Opportunity Private] --> RH[Role hierarchy<br/>managers see their teams]\n  RH --> TM[Account and opportunity teams<br/>named people, per record]\n  TM --> SR[Sharing rules<br/>owner or criteria based]\n  SR --> TER[Territories<br/>access by assignment]\n  TER --> EX[Manual and Apex managed sharing<br/>exceptions]\n  IMP[Implicit sharing<br/>parent and child] -.always on.-> RH",
+  "keyPoints": [
+    "Typical sales OWD: **Account and Opportunity Private, Contact Controlled by Parent**. Open up with explicit mechanisms.",
+    "The **role hierarchy is for access and roll-up**, not a copy of the HR chart. Keep it shallow and stable.",
+    "**Account and opportunity teams** give per-record access with roles. Default teams make coverage consistent.",
+    "**Implicit sharing** (parent and child) is automatic. It's why seeing an opportunity gives read access to its account.",
+    "**Territories** add access independent of ownership. They're the right tool when coverage changes every year.",
+    "Avoid **ownership skew** and **account data skew** (~10,000+ records): distribute ownership, avoid catch-all accounts."
+  ],
+  "limitsAndGotchas": "- **Restriction rules** don't support Account or Opportunity [verify current supported objects]. Hiding records that the hierarchy or teams would grant has to be designed into the model (separate ownership branches, no sharing rules), or use an industry feature built for it.\n- **Sharing recalculation** after role changes, territory realignment or big ownership moves can take a long time in large orgs. Schedule realignments and use deferred sharing calculation where available.\n- **Account teams vs opportunity teams**: account team access doesn't automatically flow to opportunities beyond the access levels set on the team member. Check each level.\n- A catch-all account (*Unknown company*) with hundreds of thousands of contacts causes **lock contention** and slow sharing. Use a few bucket accounts or leads instead.\n- Removing a user from the role hierarchy (or changing it) recalculates access for everything they own. Integration and system users should own as little as possible.",
+  "interviewAngle": "> \"I start private for accounts and opportunities and open access deliberately: the role hierarchy for managers, teams for named collaborators, criteria-based rules for functions like deal desk, and territories when coverage is assignment-based and changes yearly. I check implicit sharing so I don't promise privacy the platform won't give, and I design ownership to avoid skew, especially for integration users and catch-all accounts.\"",
+  "tags": [
+    "sharing",
+    "security",
+    "ldv"
+  ],
+  "followUps": [
+    {
+      "followUp": "Two regional teams must never see each other's opportunities on shared global accounts. How?",
+      "answer": "Account access can be shared, but opportunity visibility must be split. Keep Opportunity OWD **Private**, put the regions in separate role branches with no cross-branch sharing rules, and don't use account-level grants that cascade to opportunities. Check child-implicit access: the account owner sees opportunities on their account, so a global account owner may need a neutral role or the global account owned by a central team. Because restriction rules don't cover Opportunity [verify], this must be achieved by not granting, not by hiding."
+    },
+    {
+      "followUp": "What is 'grant access using hierarchies', and when would you turn it off?",
+      "answer": "It's the OWD setting that lets users above the owner in the role hierarchy inherit access. It's always on for standard objects; for custom objects you can turn it off. You'd turn it off where managers must not automatically see their reports' records, for example confidential HR-related or deal-team-only custom objects, and grant access through teams or sharing instead."
+    }
+  ]
+}

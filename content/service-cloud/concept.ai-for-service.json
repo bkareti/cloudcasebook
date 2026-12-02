@@ -1,0 +1,33 @@
+{
+  "slug": "ai-for-service",
+  "title": "AI for service",
+  "summary": "Predictive AI (classification, recommendations), generative AI (replies, summaries), Einstein Bots vs Agentforce service agents, the Trust Layer, and measuring real deflection.",
+  "theme": "Self-service and AI",
+  "order": 10,
+  "simpleExplanation": "AI in Service Cloud comes in three layers:\n\n1. **Predictive**: *Case Classification* fills fields like type and reason from history, *Article Recommendations* suggest knowledge, and *Reply Recommendations* suggest replies. These are trained on your own data.\n2. **Generative assistance for agents**: *Service Replies* draft responses grounded on knowledge, *Work Summaries* summarise a conversation into the case, and *Knowledge Creation* drafts articles from resolved cases.\n3. **Autonomous agents**: an **Agentforce service agent** (formerly *Einstein Service Agent*) talks to customers on messaging, web and voice. It's configured with **topics**, **instructions** and **actions** (Flow, Apex, prompt templates, APIs), grounded on knowledge and data (Data 360, formerly Data Cloud), and **escalates to humans** through Omni-Channel.\n\n**Einstein Bots** are the older, rule- and dialog-based bots. They're still supported with no published end-of-life, but Agentforce is the successor, and a guided migration path exists [verify status].\n\nThe **Einstein Trust Layer** wraps generative calls: grounding, data masking, zero data retention with model providers, toxicity checks and audit.",
+  "analogy": "- **Predictive AI** is the experienced colleague who glances at the ticket and says \"that's a billing dispute, try article 42\".\n- **Generative assistance** is the colleague who drafts your reply and writes up your notes.\n- An **AI agent** is a trained front-desk assistant who can actually *do* things (check an order, book a return) within rules, and knows when to call a manager.",
+  "example": "**\"Where is my order?\" for a D2C brand.**\n\n- Topic: *Order status*. Instruction: \"Verify the customer before sharing order details. Never promise delivery dates the carrier didn't give.\"\n- Actions: `Get Orders by Contact` (Flow → OMS API), `Get Shipment Tracking` (Apex → carrier API), `Create Return` (Flow).\n- Grounding: return-policy articles from Knowledge.\n- Escalation: refund disputes over a threshold go to a human with the *Returns* skill, carrying the transcript.\n- Measurement: *resolved without human and not re-contacted within 7 days*, not just \"bot handled\".",
+  "diagramMermaid": "flowchart LR\n  U[Customer message] --> AG[Agentforce service agent]\n  AG --> T{Topic classification}\n  T -->|Order status| A1[Action: get order via Flow and API]\n  T -->|Returns| A2[Action: create return]\n  T -->|Policy question| G[Grounding: Knowledge articles]\n  A1 --> R[Response]\n  A2 --> R\n  G --> R\n  T -->|Out of scope or sensitive| ESC[Escalate via Omni-Channel to human]\n  TL[Einstein Trust Layer<br/>masking, zero retention, audit] -.wraps.- AG",
+  "keyPoints": [
+    "Predictive (classification, recommendations), generative assistance (replies, summaries) and autonomous agents (Agentforce) solve different problems.",
+    "Agentforce service agents use topics, instructions and actions, grounded on Knowledge and data, with escalation to humans through Omni-Channel.",
+    "Einstein Bots are still supported but are legacy relative to Agentforce. Migration is a rebuild, not a conversion.",
+    "The Trust Layer covers masking, zero data retention, toxicity detection and audit, which is key for regulated industries.",
+    "Measure *true* deflection: resolution without a human and no repeat contact within N days."
+  ],
+  "limitsAndGotchas": "- **Garbage in, confident garbage out.** Grounding on stale or conflicting articles produces fluent wrong answers. Do knowledge governance first.\n- **Actions are the risk surface.** Every action runs with the agent user's permissions, so apply least privilege, validate inputs and require verification for account-changing actions.\n- **Cost model**: Agentforce consumes credits per action or conversation [verify current pricing model], so model volumes before promising \"deflect everything\".\n- **Determinism**: regulated flows (complaints acknowledgement, KYC) may need deterministic Flow steps rather than free reasoning.\n- Name churn (Einstein → Agentforce, Data Cloud → Data 360) means documentation and interviewers may use different names for the same thing.",
+  "interviewAngle": "> \"I separate three things: predictive AI to classify and recommend, generative AI to help agents write and summarise, and autonomous agents to resolve end to end. For agents, I start from a narrow, high-volume, low-risk intent like order status, give the agent well-scoped actions with least-privilege permissions, ground it on governed knowledge, design the human handoff with full context, and measure true deflection, meaning no repeat contact, not just containment.\"",
+  "tags": [
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "The bot's containment rate is high but CSAT dropped. What's going on?",
+      "answer": "Containment counts conversations that didn't reach a human, which includes customers who gave up. Measure **resolution** (task completed or question answered), **repeat contact** within N days and **abandonment**. Review transcripts for the top failed intents, fix grounding and actions, and make escalation easier, not harder."
+    },
+    {
+      "followUp": "How do you stop an AI agent from leaking data or taking a wrong action?",
+      "answer": "Use least-privilege permissions for the agent user, actions that validate inputs and enforce business rules server-side, customer verification before account-specific topics, the Trust Layer's masking and audit, and explicit instructions plus guardrail topics for out-of-scope requests. Test with adversarial prompts before go-live, and monitor actions in production."
+    }
+  ]
+}

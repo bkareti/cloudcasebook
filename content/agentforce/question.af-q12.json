@@ -1,0 +1,39 @@
+{
+  "slug": "af-q12",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 12,
+  "question": "Which metrics do you monitor for a production agent, and why isn't deflection enough?",
+  "summary": "Verified resolution, escalation reasons, repeat contacts, satisfaction, cost per resolution, latency; deflection counts abandoned conversations as success.",
+  "modelAnswer": "- **Verified resolution**: task completed or confirmed.\n- **Escalation rate and reasons**.\n- **Repeat contact** within a period.\n- **Satisfaction** (surveys, sentiment).\n- **Cost per resolution** (credits, Data 360).\n- **Latency** (especially voice).\n- **Quality scores** (custom judges) and **citation rate**.\n\n**Deflection** counts any conversation not escalated, including customers who gave up.",
+  "keyPointsToHit": [
+    "Resolution",
+    "Escalation reasons",
+    "Repeat contact",
+    "Satisfaction",
+    "Cost",
+    "Latency",
+    "Why deflection misleads"
+  ],
+  "redFlagAnswers": [
+    "Deflection as the headline",
+    "No cost metric"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where do you see these?",
+      "answer": "Agentforce Observability with session traces and scores, plus service analytics."
+    },
+    {
+      "followUp": "What does Agent Optimizer do?",
+      "answer": "Analyses production sessions to find and rank recurring failure patterns and helps build and test fixes [verify availability]."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "observability"
+  ],
+  "implementation": null,
+  "concept": "agent-observability"
+}

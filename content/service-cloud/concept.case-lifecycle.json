@@ -1,0 +1,34 @@
+{
+  "slug": "case-lifecycle",
+  "title": "Case management lifecycle",
+  "summary": "How a Case moves from creation to closure: record types, support processes, statuses, case teams, parent/child, merge, feed, and where automation hooks in.",
+  "theme": "Work and routing",
+  "order": 1,
+  "simpleExplanation": "A **Case** is the unit of service work: one customer issue that is tracked to resolution. Everything else in Service Cloud (routing, SLAs, knowledge, analytics) hangs off it.\n\nThe lifecycle is driven by a small set of fields:\n\n- **Status** moves the case through its stages. Each status value is flagged *open* or *closed*, and `IsClosed` follows from that flag.\n- **Record type → support process**: a support process decides which Status values a record type may use. A *complaint* and a *service request* can then follow different paths on the same object.\n- **Owner** is a user or a **queue**. Ownership changes as the case is assigned, routed or escalated.\n- **Origin, Priority, Type/Reason** describe the case and feed routing, SLAs and reporting.\n- **Account, Contact, Asset** tie the case to the customer and what they own.\n\nAround those fields sit the collaboration features:\n\n- **Case Feed**, the timeline of emails, calls, posts and field changes.\n- **Case Teams**, predefined teams with roles that grant access.\n- **Parent/child cases** to group related issues.\n- **Case Merge**, to fold duplicates together.",
+  "analogy": "Think of a **hospital admission**.\n\n- The patient's file is the case. Triage sets *priority* and *type*.\n- The ward (record type) decides which *pathway* (support process) applies.\n- The file moves through *admitted → under treatment → awaiting test results → discharged*.\n- A consultant team (case team) can open the file.\n- A major incident might create one \"master\" file, with each patient linked to it as a child.",
+  "example": "**A hardware fault reported by email.**\n\n1. Email-to-Case creates the case: `Origin = Email`, `Status = New`, record type *Technical Support*.\n2. A record-triggered Flow classifies it and finds the Asset. Assignment rules place it in the *Hardware* queue, and Omni-Channel offers it to an agent, who becomes the owner.\n3. The agent sets `Status = Working`, then *Waiting on Customer* while waiting for logs.\n4. Engineering confirms a known defect. The agent links the case to a **parent case** for that defect, so one fix can close 200 child cases together.\n5. A customer opens a duplicate case by phone. The agent **merges** it into the original. Merge is irreversible.\n6. The fix ships, the parent closes, and automation closes the children with a templated email.\n\n```mermaid\nflowchart LR\n  P[Parent case: known defect] --- C1[Child case A]\n  P --- C2[Child case B]\n  P --- C3[Child case C]\n  D[Duplicate case] -.merge.-> C1\n```",
+  "diagramMermaid": "stateDiagram-v2\n  [*] --> New\n  New --> Working: routed and accepted\n  Working --> WaitingOnCustomer: info requested\n  WaitingOnCustomer --> Working: customer replies\n  Working --> Escalated: SLA or severity trigger\n  Escalated --> Working: specialist picks up\n  Working --> Closed: resolved\n  Closed --> Working: reopened within policy window\n  Closed --> [*]",
+  "keyPoints": [
+    "Status values carry an open/closed flag. `IsClosed` and reporting depend on it, so keep the list short and meaningful.",
+    "**Record type → support process** controls which statuses each kind of case can use. Add a record type only when the process, layout or statuses genuinely differ.",
+    "Owner can be a user or a queue. Routing (assignment rules, Omni-Channel) changes the owner.",
+    "Parent/child cases group related work, such as an outage master case. **Merge** consolidates duplicates (up to 3 cases at a time, irreversible).",
+    "Case Teams grant access by role without changing ownership.",
+    "Statuses should drive SLAs (pause the clock), capacity (status-based Omni-Channel) and reporting. Design them with those consumers in mind."
+  ],
+  "limitsAndGotchas": "- **Status sprawl.** One status per team (\"With L2\", \"With Billing\") breaks reporting and SLA logic. Use queues or ownership for *who* and status for *stage*.\n- **Case Merge** works on up to 3 cases at a time, can't be undone, and not everything moves to the master case. Check the merge documentation for what stays behind, such as milestones and case team membership [verify current list].\n- **Reopening** needs a policy: reopen within N days, or create a new linked case. Otherwise SLAs and reporting get muddled.\n- **Field history tracking** covers 20 fields per object and keeps 18 months in the UI (about 24 via the API). Use Field Audit Trail for longer or wider retention.\n- Parent/child is a self-lookup. Thousands of children under one parent create **lookup skew**, so for mass incidents consider a text reference or batching.",
+  "interviewAngle": "> \"I design the case model from the consumers backwards. Statuses drive SLAs, capacity and reporting, so I keep them few and stage-based. Record types exist only where the process genuinely differs, each with its own support process. Ownership answers *who*; status answers *where in the lifecycle*.\"\n\nThen mention the incident pattern: parent case plus children for mass issues, merge for duplicates, and a written reopen policy.",
+  "tags": [
+    "lifecycle"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you use a parent/child relationship instead of merging?",
+      "answer": "Merge when the cases are **the same request** from the same customer (true duplicates): it consolidates history into one record and can't be undone. Use **parent/child** when the cases are *related but distinct*. Many customers affected by one outage each need their own communication and SLA, while the parent coordinates the fix and lets automation close the children together."
+    },
+    {
+      "followUp": "A customer replies to a case closed last week. What should happen?",
+      "answer": "Follow an agreed policy, usually implemented in Flow on `EmailMessage` insert: within the reopen window, set the status back to Working and notify the owner; outside the window, create a new case linked to the old one (as parent or via a lookup). Nothing reopens a case automatically, so you have to build it."
+    }
+  ]
+}

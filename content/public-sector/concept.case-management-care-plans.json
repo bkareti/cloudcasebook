@@ -1,0 +1,35 @@
+{
+  "slug": "case-management-care-plans",
+  "title": "Case management, care plans and provider referrals",
+  "summary": "Composable case management for social services, case participants, care plans built from templates with goals, benefits and barriers, interaction summaries, assessments, and referrals to providers.",
+  "theme": "Social programs, grants and investigations",
+  "order": 9,
+  "simpleExplanation": "Social services casework is long-running: a family may be supported for months, with goals, services and many contacts.\n\n| Building block | Use |\n|---|---|\n| **Case** with **case participants** | The episode of support and everyone involved (client, household members, caseworker, provider) |\n| **Assessments** (Discovery Framework) | Needs assessments and risk screenings |\n| **CarePlanTemplate** → **CarePlan** | A plan created from a template with standard **goals** and **benefits** |\n| **GoalAssignment** | Goals for the client, with progress tracking |\n| **Care barriers** | Obstacles (transport, childcare) and how they're addressed |\n| **InteractionSummary** | Structured notes of meetings and calls, with confidentiality settings |\n| **Provider management** | Providers, their services and capacity; referrals, sessions and attendance |\n\n**Composable case management** lets agencies assemble case types from these pieces rather than building one rigid case process [verify current naming of the feature set].\n\n**Confidentiality** is central: some notes, participants or cases are restricted (domestic violence, child protection). Use restricted sharing, confidential interaction summaries and careful portal exposure.",
+  "analogy": "A care plan is a **training plan from a coach**: it starts from a standard programme (the template), sets personal goals, schedules sessions with specialists (providers), notes what's getting in the way, and records each check-in.",
+  "example": "A workforce program enrols a job seeker. The caseworker completes a needs assessment, creates a care plan from the \"Return to work\" template with goals for a certification and interview practice, refers the client to a training provider, and logs each meeting as an interaction summary. A transport barrier unlocks a bus pass benefit.",
+  "diagramMermaid": "flowchart LR\n  INT[Intake and assessment] --> CASE[Case with participants]\n  CASE --> CP[Care plan from template]\n  CP --> G[Goals]\n  CP --> B[Benefits and services]\n  CP --> BAR[Barriers]\n  B --> REF[Referral to provider]\n  REF --> SES[Sessions and attendance]\n  CASE --> IS[Interaction summaries]",
+  "keyPoints": [
+    "**Cases with participants** for long-running social services work.",
+    "**Care plans from templates** with goals, benefits and barriers.",
+    "**Interaction summaries** with confidentiality controls.",
+    "**Provider referrals** and session tracking.",
+    "Design **restricted access** for sensitive cases from the start."
+  ],
+  "limitsAndGotchas": "- Caseworker notes may be subject to disclosure requests; agree retention and redaction rules.\n- Restricted cases need a sharing design that works for supervisors and cover staff without opening access broadly.\n- Providers may be external: decide whether they use a partner portal, an integration or both.\n- Measure outcomes (goals met, services completed) for program reporting; design the data for it.",
+  "interviewAngle": "Talk about **people and confidentiality**: participants, plans and goals, then the access model for sensitive cases and how providers participate.",
+  "tags": [
+    "public-sector",
+    "benefits",
+    "sharing"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you restrict a domestic violence case so only two caseworkers and their supervisor see it?",
+      "answer": "Private OWD on the case and related objects, ownership by a restricted queue or user, explicit shares or a restricted team, confidential flags on interaction summaries, and exclusion from broad sharing rules and portal exposure."
+    },
+    {
+      "followUp": "How do external providers record attendance?",
+      "answer": "Through a partner portal with access only to their referrals and sessions, or by integration from the provider's system; either way, the provider sees only what the referral needs."
+    }
+  ]
+}

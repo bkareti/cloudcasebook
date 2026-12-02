@@ -1,0 +1,40 @@
+{
+  "slug": "rm-q19",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 19,
+  "question": "A global company with CPQ, three ERPs and direct, partner and web channels wants one quote-to-cash platform. Present your architecture.",
+  "summary": "Target capability map, catalog and pricing strategy, channel APIs, fulfilment, assets and billing boundaries, ERP integration per region, migration and coexistence, governance, roadmap.",
+  "modelAnswer": "**Capabilities:** Revenue Management for catalog, configuration, pricing, quoting, orders, DRO, assets, usage and billing (where suitable).\n\n**Catalog and pricing:** one global catalog with classifications; regional price books; pricing procedures with channel and region in context.\n\n**Channels:** seller UI, partner portal and web store via business APIs.\n\n**Fulfilment:** DRO plans per product family; integrations via middleware.\n\n**Billing boundary:** bill in Revenue Management for subscriptions and usage; ERPs keep ledgers per region; integration and reconciliation per ERP.\n\n**Migration:** assess and simplify CPQ; phase by product line and region; migrate active subscriptions as assets; coexistence rules.\n\n**Governance:** pricing council, catalog owners, config-as-data DevOps, regression testing.\n\n**Roadmap:** start with the product line that has the most pain and value; expand.",
+  "keyPointsToHit": [
+    "Capability map",
+    "Global catalog and regional pricing",
+    "Channel APIs",
+    "Fulfilment",
+    "Billing and ERP boundaries",
+    "Migration and coexistence",
+    "Governance and roadmap"
+  ],
+  "redFlagAnswers": [
+    "Big bang across regions",
+    "No ERP boundary"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you handle three ERPs?",
+      "answer": "Region-specific integration via a canonical API layer, with Revenue Management as the commercial system of record."
+    },
+    {
+      "followUp": "What's your first wave?",
+      "answer": "A product line with high complexity pain, moderate volume and supportive stakeholders."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "architecture",
+    "migration"
+  ],
+  "implementation": null,
+  "concept": "revenue-integration-performance"
+}

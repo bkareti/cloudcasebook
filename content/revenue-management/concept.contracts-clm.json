@@ -1,0 +1,33 @@
+{
+  "slug": "contracts-clm",
+  "title": "Contracts and contract lifecycle management",
+  "summary": "Contracts in the revenue lifecycle, generating contract documents from templates and clause libraries, redlining and negotiation, e-signature, storing obligations and terms that drive renewals and pricing, and integrating with legal tools.",
+  "theme": "Transact and fulfil",
+  "order": 10,
+  "simpleExplanation": "**Contracts** capture the legal agreement and the commercial terms that later drive renewals, pricing and billing.\n\n**Contract lifecycle management (CLM)** capabilities [verify current packaging]:\n- **Generate** contracts from templates with **clause libraries**.\n- **Negotiate**: redlines, versions, internal review.\n- **Approve** non-standard terms.\n- **Sign** electronically.\n- **Store** obligations and key terms (renewal uplift, price holds, termination notice).\n\n**Connecting terms to the system**\n| Term | Where it's used |\n|---|---|\n| Renewal uplift cap | Renewal pricing |\n| Price hold | Pricing procedure lookups |\n| Payment terms | Billing |\n| Notice period | Renewal and cancellation processes |\n\nMany companies keep their legal CLM tool; then integrate signed contracts and key terms back into Salesforce.",
+  "analogy": "The contract is the **rule book agreed with this customer**. Storing it as a PDF is like keeping the rule book in a drawer; storing its key terms as data means the referee (pricing, renewals, billing) actually applies them.",
+  "example": "A contract allows a maximum 3% renewal uplift and net-45 payment terms. These are stored as fields on the contract; the renewal pricing procedure caps uplift at 3%, and billing uses net-45 for invoices.",
+  "diagramMermaid": "flowchart LR\n  Q[Accepted quote] --> GEN[Generate from template and clauses]\n  GEN --> NEG[Negotiate and redline]\n  NEG --> APR[Approve non-standard terms]\n  APR --> SIGN[E-signature]\n  SIGN --> TERMS[Key terms as data]\n  TERMS --> REN[Renewal pricing]\n  TERMS --> BILL[Billing terms]",
+  "keyPoints": [
+    "Generate contracts from **templates and clauses**.",
+    "**Negotiate, approve and sign** with history.",
+    "Store **key terms as data**, not only PDFs.",
+    "Terms drive **renewals, pricing and billing**.",
+    "Integrate with a **legal CLM** if one exists."
+  ],
+  "limitsAndGotchas": "- Terms trapped in PDFs are ignored by automation.\n- Non-standard clauses need approval workflows and reporting.\n- Check which CLM features are licensed and available in your org [verify].",
+  "interviewAngle": "Show how **contract terms become data** that drive renewal pricing and billing.",
+  "tags": [
+    "revenue"
+  ],
+  "followUps": [
+    {
+      "followUp": "Legal already uses a separate CLM tool. What do you do?",
+      "answer": "Integrate: send quote data to generate contracts there, and bring signed status and key terms back as structured fields."
+    },
+    {
+      "followUp": "How do you report on non-standard clauses?",
+      "answer": "Track clause usage and deviations as data during negotiation, with approval records."
+    }
+  ]
+}

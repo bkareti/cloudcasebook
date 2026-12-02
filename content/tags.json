@@ -1,0 +1,284 @@
+{
+  "tags": [
+    {
+      "slug": "architecture",
+      "label": "Architecture"
+    },
+    {
+      "slug": "storytelling",
+      "label": "Storytelling"
+    },
+    {
+      "slug": "lifecycle",
+      "label": "Case lifecycle"
+    },
+    {
+      "slug": "routing",
+      "label": "Routing"
+    },
+    {
+      "slug": "omni-channel",
+      "label": "Omni-Channel"
+    },
+    {
+      "slug": "capacity",
+      "label": "Capacity"
+    },
+    {
+      "slug": "sla",
+      "label": "SLAs"
+    },
+    {
+      "slug": "entitlements",
+      "label": "Entitlements"
+    },
+    {
+      "slug": "email",
+      "label": "Email"
+    },
+    {
+      "slug": "intake",
+      "label": "Intake channels"
+    },
+    {
+      "slug": "knowledge",
+      "label": "Knowledge"
+    },
+    {
+      "slug": "productivity",
+      "label": "Agent productivity"
+    },
+    {
+      "slug": "messaging",
+      "label": "Messaging"
+    },
+    {
+      "slug": "voice",
+      "label": "Voice"
+    },
+    {
+      "slug": "ai",
+      "label": "AI and agents"
+    },
+    {
+      "slug": "portal",
+      "label": "Self-service portal"
+    },
+    {
+      "slug": "sharing",
+      "label": "Sharing"
+    },
+    {
+      "slug": "security",
+      "label": "Security"
+    },
+    {
+      "slug": "field-service",
+      "label": "Field Service"
+    },
+    {
+      "slug": "analytics",
+      "label": "Analytics"
+    },
+    {
+      "slug": "ldv",
+      "label": "Large data volumes"
+    },
+    {
+      "slug": "archiving",
+      "label": "Archiving"
+    },
+    {
+      "slug": "integration",
+      "label": "Integration"
+    },
+    {
+      "slug": "governance",
+      "label": "Governance and DevOps"
+    },
+    {
+      "slug": "regulated",
+      "label": "Regulated industries"
+    },
+    {
+      "slug": "data-model",
+      "label": "Data model"
+    },
+    {
+      "slug": "leads",
+      "label": "Leads"
+    },
+    {
+      "slug": "opportunities",
+      "label": "Opportunities"
+    },
+    {
+      "slug": "products-pricing",
+      "label": "Products and pricing"
+    },
+    {
+      "slug": "territories",
+      "label": "Territories"
+    },
+    {
+      "slug": "forecasting",
+      "label": "Forecasting"
+    },
+    {
+      "slug": "pipeline",
+      "label": "Pipeline"
+    },
+    {
+      "slug": "activity-capture",
+      "label": "Activity capture"
+    },
+    {
+      "slug": "sales-engagement",
+      "label": "Sales engagement"
+    },
+    {
+      "slug": "agentforce",
+      "label": "Agentforce"
+    },
+    {
+      "slug": "coaching",
+      "label": "Coaching"
+    },
+    {
+      "slug": "partner-channel",
+      "label": "Partner channel"
+    },
+    {
+      "slug": "apex",
+      "label": "Apex"
+    },
+    {
+      "slug": "async-apex",
+      "label": "Async Apex"
+    },
+    {
+      "slug": "design-patterns",
+      "label": "Design patterns"
+    },
+    {
+      "slug": "testing",
+      "label": "Testing"
+    },
+    {
+      "slug": "triggers",
+      "label": "Triggers"
+    },
+    {
+      "slug": "governor-limits",
+      "label": "Governor limits"
+    },
+    {
+      "slug": "identity",
+      "label": "Identity"
+    },
+    {
+      "slug": "oauth",
+      "label": "OAuth"
+    },
+    {
+      "slug": "sso",
+      "label": "Single sign-on"
+    },
+    {
+      "slug": "automation",
+      "label": "Automation"
+    },
+    {
+      "slug": "experience-cloud",
+      "label": "Experience Cloud"
+    },
+    {
+      "slug": "lwr",
+      "label": "LWR sites"
+    },
+    {
+      "slug": "licensing",
+      "label": "Licensing"
+    },
+    {
+      "slug": "cms",
+      "label": "CMS and content"
+    },
+    {
+      "slug": "public-sector",
+      "label": "Public sector"
+    },
+    {
+      "slug": "permitting",
+      "label": "Licensing and permitting"
+    },
+    {
+      "slug": "inspections",
+      "label": "Inspections"
+    },
+    {
+      "slug": "benefits",
+      "label": "Benefits and programs"
+    },
+    {
+      "slug": "grants",
+      "label": "Grants"
+    },
+    {
+      "slug": "omnistudio",
+      "label": "OmniStudio"
+    },
+    {
+      "slug": "business-rules",
+      "label": "Business rules"
+    },
+    {
+      "slug": "compliance",
+      "label": "Compliance and audit"
+    },
+    {
+      "slug": "data-360",
+      "label": "Data 360"
+    },
+    {
+      "slug": "identity-resolution",
+      "label": "Identity resolution"
+    },
+    {
+      "slug": "segmentation",
+      "label": "Segmentation and activation"
+    },
+    {
+      "slug": "zero-copy",
+      "label": "Zero copy"
+    },
+    {
+      "slug": "rag",
+      "label": "Retrieval and grounding"
+    },
+    {
+      "slug": "agent-design",
+      "label": "Agent design"
+    },
+    {
+      "slug": "ai-testing",
+      "label": "AI testing and evaluation"
+    },
+    {
+      "slug": "observability",
+      "label": "Observability"
+    },
+    {
+      "slug": "interoperability",
+      "label": "Interoperability (MCP, A2A)"
+    },
+    {
+      "slug": "revenue",
+      "label": "Revenue and quote-to-cash"
+    },
+    {
+      "slug": "migration",
+      "label": "Migration"
+    }
+  ]
+}

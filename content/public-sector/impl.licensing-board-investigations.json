@@ -1,0 +1,180 @@
+{
+  "slug": "licensing-board-investigations",
+  "title": "Complaints and disciplinary investigations for a professional licensing board",
+  "summary": "A state board that licenses health and trade professionals handles public complaints, triage, investigations with evidence and chain of custody, hearings and disciplinary outcomes that update licence status and public verification.",
+  "industry": "Regulation",
+  "scale": "Illustrative design parameters: 250,000 licensees, about 8,000 complaints a year, 1,500 investigations, 60 investigators and legal staff.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "Complaints were logged in a shared mailbox and spreadsheet; investigations lived in network folders; evidence handling wasn't auditable; disciplinary outcomes reached the public verification site weeks late.",
+  "businessContext": "A state licensing board already running professional licensing on Public Sector Solutions, a legal team that runs hearings, strict disclosure and retention rules, and a public licence verification service.",
+  "solution": "- **Public complaint intake** on the portal and by phone; an agent helps complainants describe issues and attach evidence.\n- **Triage** groups similar complaints about the same licensee and routes them by profession and severity.\n- **Investigative case management** for investigations: parties, interviews, evidence with chain of custody, proceedings and outcomes.\n- **Discipline** outcomes (reprimand, conditions, suspension, revocation) update the **licence** record and the public verification feed.\n- **Restricted access**: investigation teams only, complainant identity protected, staff conflicts excluded.\n- **Shield**: encryption, Event Monitoring and Field Audit Trail; legal hold on cases.",
+  "landscapeDiagramMermaid": "flowchart LR\n  PUB[Public complainants] --> PORT[Complaint portal and agent]\n  PORT --> PSS[Public Sector Solutions]\n  INV[Investigators and legal] --> PSS\n  PSS --> ICM[Investigative case management]\n  ICM --> EVS[(Secure evidence store)]\n  ICM -->|outcome| LIC[Licences]\n  LIC -->|events| VER[(Public verification service)]\n  PSS --> SH[Shield monitoring and audit]",
+  "dataModelDiagramMermaid": "erDiagram\n  PUBLIC_COMPLAINT }o--|| CASE : \"linked to\"\n  CASE ||--o{ CASE_PARTICIPANT : involves\n  CASE ||--o{ CUSTODY_ITEM : \"holds evidence\"\n  CUSTODY_ITEM ||--o{ CUSTODY_CHAIN_ENTRY : \"custody log\"\n  CASE ||--o{ CASE_PROCEEDING : \"heard in\"\n  CASE_PROCEEDING ||--o{ PENALTY : imposes\n  PENALTY }o--|| BUSINESS_LICENSE : affects",
+  "securityAndSharing": "- Investigation cases owned by a restricted queue; access through case teams per investigation; no sharing rules opening investigations broadly.\n- Complainant identity in restricted fields visible only to intake, the assigned investigator and legal.\n- Staff who hold a licence or have a declared relationship with the subject are excluded by a conflict check before team assignment.\n- Portal users see only their complaint's status, never investigation detail.\n- Event Monitoring and Field Audit Trail retained per retention schedule; legal hold blocks deletion and archiving.",
+  "ldvAndPerformance": "Evidence files (video, large documents) stored in a secure evidence repository referenced by custody items; Salesforce holds metadata and the custody log. Closed investigations archived after the retention period with outcomes retained on the licence.",
+  "governanceAndDevOps": "Legal owns disclosure and retention rules; changes to investigation access require security review; quarterly access recertification for investigation teams.",
+  "outcomesMetrics": "Measured: complaint triage time, investigation duration by severity, time from final order to public verification update, evidence custody exceptions, and access recertification completion.",
+  "lessonsLearned": "Design access first and prove it with test personas before building screens. Complainant protection rules had more edge cases than expected (anonymous complaints, complainants who are licensees).",
+  "tags": [
+    "public-sector",
+    "compliance",
+    "security",
+    "permitting"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "PublicComplaint",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Category",
+        "Severity__c",
+        "Anonymous__c"
+      ],
+      "relationships": "Linked to cases via ComplaintCase.",
+      "purpose": "Complaints from the public."
+    },
+    {
+      "objectName": "Case (investigation)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Legal_Hold__c",
+        "Profession__c"
+      ],
+      "relationships": "Parent of participants, custody items and proceedings.",
+      "purpose": "The investigation."
+    },
+    {
+      "objectName": "CustodyItem / CustodyChainEntry",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Item description",
+        "Location",
+        "Received by",
+        "Timestamp"
+      ],
+      "relationships": "Custody items linked to the case; entries log each transfer.",
+      "purpose": "Evidence and chain of custody [verify object names in your release]."
+    },
+    {
+      "objectName": "Case proceeding",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Proceeding type",
+        "Hearing date",
+        "Outcome"
+      ],
+      "relationships": "Linked to case.",
+      "purpose": "Hearings and orders [verify object names]."
+    },
+    {
+      "objectName": "BusinessLicense",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Discipline_Status__c"
+      ],
+      "relationships": "Updated by outcomes.",
+      "purpose": "The professional licence affected."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Evidence storage",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Secure evidence repository",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Large evidence files need secure storage with access controls and retention.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST API with pre-signed upload",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands of files a year.",
+      "errorHandlingRetry": "Upload verified by checksum before custody entry is created.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Public verification feed",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Public licence verification service",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Disciplinary status must appear publicly soon after final orders.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform events",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hundreds a month.",
+      "errorHandlingRetry": "Retries; nightly full reconciliation.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Hearing calendar",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Administrative hearings office system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Hearings are scheduled by another office; Salesforce requests slots and receives confirmations.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "REST APIs",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Tens a week.",
+      "errorHandlingRetry": "Conflicts flagged to legal staff.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Notices to complainants and licensees",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Email and SMS provider",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Parties must receive formal notices and status updates; content is generated from approved templates.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Provider REST API via integration layer",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a month.",
+      "errorHandlingRetry": "Delivery status written back; failed formal notices create tasks for mailed copies.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Same org or separate org for investigations",
+      "context": "Investigations are highly sensitive; licensing already runs on PSS.",
+      "decision": "Same org with restricted access design and Shield.",
+      "optionsConsidered": [
+        "Separate org for investigations",
+        "Same org with restricted access"
+      ],
+      "chosenOption": "Same org with restricted access",
+      "rationale": "Outcomes update licences directly, one constituent and licensee view; access proven with test personas and monitoring.",
+      "tradeoffs": "Access model must be rigorously designed and recertified."
+    },
+    {
+      "title": "Evidence storage",
+      "context": "Video and forensic files are large and must be tamper-evident.",
+      "decision": "External secure evidence repository with custody metadata in Salesforce.",
+      "optionsConsidered": [
+        "Salesforce Files",
+        "External evidence repository"
+      ],
+      "chosenOption": "External evidence repository",
+      "rationale": "Storage, retention and integrity controls built for evidence.",
+      "tradeoffs": "Two systems for investigators; links embedded on custody items."
+    },
+    {
+      "title": "Complaint grouping",
+      "context": "Many duplicate complaints about the same licensee or incident.",
+      "decision": "Agent-assisted grouping of similar complaints with staff confirmation.",
+      "optionsConsidered": [
+        "Manual grouping",
+        "Automatic merge",
+        "Agent-suggested grouping with confirmation"
+      ],
+      "chosenOption": "Agent-suggested grouping with confirmation",
+      "rationale": "Saves triage time while keeping a person accountable.",
+      "tradeoffs": "Needs tuning and monitoring of suggestions."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A professional licensing board added complaints and investigations to its existing Public Sector Solutions org: complaint intake with an agent, triage and grouping, investigative case management with chain of custody in an external evidence store, hearings, and outcomes that update licences and the public verification service, all behind a restricted access model with Shield.",
+    "starStory": "Situation: security reviewers challenged running investigations in the licensing org. Task: prove isolation. Action: restricted queue ownership, case teams, conflict checks, protected complainant fields and Event Monitoring, demonstrated with test personas. Result: approval to proceed in the same org, avoiding duplicate licensee data.",
+    "whatIdDoDifferently": "Build the access test personas and recertification process before any screens, and agree complainant protection edge cases with legal early."
+  }
+}

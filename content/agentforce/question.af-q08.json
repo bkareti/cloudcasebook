@@ -1,0 +1,36 @@
+{
+  "slug": "af-q08",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "What does the Agentforce Trust Layer do, and what must you still design yourself?",
+  "summary": "Secure retrieval and grounding, masking, toxicity detection, audit trail, zero data retention; you still own permissions, verification, scope, testing and output quality.",
+  "modelAnswer": "**Trust Layer (formerly Einstein Trust Layer):**\n- Secure data retrieval and dynamic grounding.\n- **Masking** of sensitive data before the model and unmasking after.\n- **Toxicity detection** on outputs.\n- **Audit trail** and feedback.\n- **Zero data retention** agreements with third-party model providers.\n\n**You still design:** agent user permissions, verification, action scope, retrieval access, prompt injection defences, testing and monitoring, and model choice by region.",
+  "keyPointsToHit": [
+    "Trust Layer controls",
+    "Zero data retention",
+    "Your responsibilities",
+    "Region and model availability"
+  ],
+  "redFlagAnswers": [
+    "'The Trust Layer makes it secure'",
+    "Not knowing the rename"
+  ],
+  "followUps": [
+    {
+      "followUp": "Does masking affect quality?",
+      "answer": "It can if needed context is masked; test which fields to mask."
+    },
+    {
+      "followUp": "Where do audit records go?",
+      "answer": "Into audit and feedback data you can analyse and retain per policy [verify storage location]."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "models-trust-layer"
+}

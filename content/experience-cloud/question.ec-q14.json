@@ -1,0 +1,39 @@
+{
+  "slug": "ec-q14",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "How would you deploy an AI agent on a customer site safely?",
+  "summary": "Messaging deployment, grounding, guest vs authenticated scope, least-privilege actions, guardrails, hand-off and measurement.",
+  "modelAnswer": "- **Deployment** through messaging embedded on the site.\n- **Grounding** on Knowledge and site content; for authenticated users, their own records through actions.\n- **Scope:** guests get general answers only; personal data only for authenticated sessions.\n- **Actions:** flows or Apex with least privilege; verification for sensitive actions.\n- **Guardrails:** topics, instructions, Trust Layer, no unapproved commitments (refunds, discounts).\n- **Hand-off** to humans with summary; **measure** containment, escalations and satisfaction; model **cost**.",
+  "keyPointsToHit": [
+    "Deployment channel",
+    "Grounding",
+    "Guest vs authenticated",
+    "Least-privilege actions",
+    "Guardrails",
+    "Hand-off and metrics"
+  ],
+  "redFlagAnswers": [
+    "An agent with access to all records",
+    "No human hand-off"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep answers accurate?",
+      "answer": "Maintain Knowledge, test the agent with real questions before release, monitor escalations and fix content gaps."
+    },
+    {
+      "followUp": "What do you do with conversations the agent can't handle?",
+      "answer": "Escalate to a human with the transcript and summary, and analyse those topics to improve content or actions."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "agentforce",
+    "ai"
+  ],
+  "implementation": null,
+  "concept": "ai-agents-on-sites"
+}

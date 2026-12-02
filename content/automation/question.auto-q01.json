@@ -1,0 +1,35 @@
+{
+  "slug": "auto-q01",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Before-save vs after-save record-triggered flows: what's the difference and when do you use each?",
+  "summary": "Before-save updates the triggering record in memory with no extra DML; after-save handles related records, actions, scheduled and async paths.",
+  "modelAnswer": "| Before-save | After-save |\n|---|---|\n| Runs **before** the record is written | Runs **after** the record is saved (before commit) |\n| Can only **update the triggering record's fields** | Can create or update **related records**, send emails, call actions, subflows |\n| **No extra DML**; very fast | Updating the triggering record causes another save cycle |\n| No scheduled or async paths | **Scheduled paths** and **asynchronous path** available |\n\n**Use before-save** for defaults, derived fields and normalisation on the same record. **Use after-save** for anything touching other records or the outside world, with async paths for callouts.",
+  "keyPointsToHit": [
+    "What each can do",
+    "Performance difference",
+    "Scheduled and async paths only after save",
+    "Typical uses"
+  ],
+  "redFlagAnswers": [
+    "Using after-save to update the same record's fields",
+    "Thinking before-save can send emails"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where do before-save flows run in the order of execution?",
+      "answer": "Before before-triggers, after the system's initial validation. After-save flows run after after-triggers and other automation such as assignment rules (simplified)."
+    },
+    {
+      "followUp": "Can a before-save flow read the old value?",
+      "answer": "Yes, through `$Record__Prior`, which also lets you set entry conditions on what changed."
+    }
+  ],
+  "tags": [
+    "automation"
+  ],
+  "implementation": null,
+  "concept": "flow-types"
+}

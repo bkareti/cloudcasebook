@@ -1,0 +1,35 @@
+{
+  "slug": "apex-transactions-limits",
+  "title": "Synchronous Apex: transactions, order of execution and governor limits",
+  "summary": "What runs when a record is saved, what a transaction is, and the per-transaction governor limits every design must respect.",
+  "theme": "Synchronous Apex",
+  "order": 1,
+  "simpleExplanation": "**Synchronous Apex** runs while the user (or API caller) waits: triggers, controllers behind Lightning components, invocable actions called from Flow, and REST or SOAP Apex services.\n\n**A transaction** is everything that runs from the first entry point until the final commit. All DML in it commits together or rolls back together, and **every governor limit is counted per transaction**.\n\n**Order of execution on save (simplified):**\n1. Load the record, apply new values, run system validation.\n2. **Before-save record-triggered flows**, then **before triggers**.\n3. System validation again, then **custom validation rules**, duplicate rules.\n4. Save to the database (not committed yet).\n5. **After triggers**, assignment and auto-response rules, workflow rules (legacy).\n6. **After-save record-triggered flows** (and entitlement, escalation and roll-up summary processing).\n7. Commit, then post-commit work: emails, **async jobs enqueued** in the transaction, platform events published *after commit*.\n\n**Key synchronous limits per transaction:**\n\n| Limit | Synchronous | Asynchronous |\n|---|---|---|\n| SOQL queries | 100 | 200 |\n| Rows returned by SOQL | 50,000 | 50,000 |\n| DML statements | 150 | 150 |\n| Rows processed by DML | 10,000 | 10,000 |\n| CPU time | 10,000 ms | 60,000 ms |\n| Heap size | 6 MB | 12 MB |\n| Callouts | 100 | 100 |\n| Future calls / queueable jobs enqueued | 50 / 50 | 0 in future and batch / 1 from a queueable |\n\nLimits change rarely, but check the current *Execution Governors and Limits* page before quoting edge values [verify].",
+  "analogy": "A transaction is a **shopping basket at a self-checkout**. You can add and remove items (DML) as you go, but nothing is paid for until you press *Pay* (commit). If the card is declined (an unhandled exception), the whole basket goes back on the shelves. The store also limits how many items, scans and minutes each basket may use (governor limits), so one customer can't block the shared tills.",
+  "example": "A Flow updates 200 opportunities in one save. Each opportunity's trigger runs **once for the whole chunk of 200**, not 200 times. If the trigger queried inside a loop, it would issue 200 queries and fail at query 101:\n\n```apex\n// ✖ Anti-pattern: a query per record. Fails with \"Too many SOQL queries: 101\" on a 200-record save.\nfor (Opportunity opp : Trigger.new) {\n    Account acc = [SELECT Id, Industry FROM Account WHERE Id = :opp.AccountId];\n}\n\n// ✔ One query for the whole chunk, then a map lookup.\nSet<Id> accountIds = new Set<Id>();\nfor (Opportunity opp : (List<Opportunity>) Trigger.new) {\n    accountIds.add(opp.AccountId);\n}\nMap<Id, Account> accounts = new Map<Id, Account>(\n    [SELECT Id, Industry FROM Account WHERE Id IN :accountIds WITH USER_MODE]\n);\nfor (Opportunity opp : (List<Opportunity>) Trigger.new) {\n    Account acc = accounts.get(opp.AccountId);\n    // ... use acc\n}\n```",
+  "diagramMermaid": "flowchart TD\n  A[Record save starts] --> B[Before-save flows]\n  B --> C[Before triggers]\n  C --> D[Validation and duplicate rules]\n  D --> E[\"Save to database (not committed)\"]\n  E --> F[After triggers]\n  F --> G[Assignment, auto-response, workflow]\n  G --> H[After-save flows, roll-ups]\n  H --> I{Any unhandled error?}\n  I -- yes --> R[Roll back everything]\n  I -- no --> J[Commit]\n  J --> K[Post-commit: emails, async jobs, platform events]",
+  "keyPoints": [
+    "A **transaction** commits or rolls back as one unit, and **limits are counted per transaction**.",
+    "Triggers run once per **chunk of up to 200 records**, so code must be bulk-safe.",
+    "Know the **order of execution**: before-save flows → before triggers → validation → after triggers → after-save flows → commit.",
+    "Async jobs and emails happen **after commit**. If the transaction rolls back, they never run.",
+    "Async contexts get **higher limits** (200 SOQL, 60 s CPU, 12 MB heap).",
+    "Use the `Limits` class to measure consumption, and design for the **largest realistic chunk**, not one record."
+  ],
+  "limitsAndGotchas": "- **Mixed DML:** you can't insert setup objects (User, Group membership, permission set assignments) and non-setup objects in one transaction. Move one part to async.\n- **Callouts after DML:** a callout after uncommitted DML in the same transaction throws an error. Do the callout first or move it to async.\n- **Recursion:** an after-update trigger that updates the same records fires the trigger again. Guard it (see trigger frameworks).\n- **Field updates in workflow rules** re-run before and after triggers once more. Legacy automation makes the order harder to reason about; migrate it to Flow.\n- **CPU time** counts Apex *and* Flow and validation work in the same transaction. Heavy declarative automation can push code over the limit.",
+  "interviewAngle": "Interviewers ask \"what happens when a record is saved?\" to see whether you can reason about **where to put logic** (before-save flow vs before trigger vs after trigger) and **why a deployment failed only with bulk data**. Draw the order of execution, then name two limits and how you designed around them.",
+  "tags": [
+    "apex",
+    "governor-limits"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you use a before-save flow instead of a before trigger?",
+      "answer": "For simple field updates on the same record, a before-save flow is fast (no extra DML) and maintainable by admins. Use a before trigger when logic is complex, needs to be unit-tested in Apex, or must share code with other entry points. Don't split the same responsibility across both."
+    },
+    {
+      "followUp": "A trigger works in testing but fails on data loads. Why?",
+      "answer": "Almost always non-bulk code: queries or DML inside loops, or logic that assumes `Trigger.new[0]`. Data loads send chunks of 200, so the limits are hit. Fix with set-based queries and maps, and test with 200+ records."
+    }
+  ]
+}

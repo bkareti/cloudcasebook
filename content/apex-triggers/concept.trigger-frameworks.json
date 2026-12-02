@@ -1,0 +1,36 @@
+{
+  "slug": "trigger-frameworks",
+  "title": "Trigger frameworks",
+  "summary": "One trigger per object, logic in handler classes, bypass switches, recursion control, and metadata-driven frameworks that order actions and let Flow and Apex coexist.",
+  "theme": "Triggers and testing",
+  "order": 9,
+  "simpleExplanation": "A **trigger framework** is a convention plus a small amount of shared code that keeps triggers predictable.\n\n**The rules**\n1. **One trigger per object**, covering all events. Several triggers on one object run in an undefined order.\n2. **No logic in the trigger.** The trigger calls a dispatcher; logic lives in handler or action classes.\n3. **One method per event** (before insert, after update…), each bulk-safe.\n4. **Bypass switches** to turn off automation for data loads or specific users, from custom metadata, custom settings or a custom permission.\n5. **Recursion control** that prevents re-processing the *same records for the same event*, not a blunt static boolean that blocks legitimate second updates.\n\n**Two common styles**\n- **Handler class per object** (a virtual base class with `beforeInsert`, `afterUpdate`… methods). Simple and widely understood.\n- **Metadata-driven frameworks** (for example the open-source *Trigger Actions Framework*): each action is a small class or a Flow, registered in custom metadata with an **order** and a **bypass** flag. Admins can see and reorder automation, and Apex and Flow actions run in one defined sequence.",
+  "analogy": "A trigger framework is a **switchboard operator**. Every call (record event) comes into one switchboard (one trigger per object). The operator connects it to the right extensions (handlers) in a fixed order, and can put lines on hold (bypass) during maintenance.",
+  "example": "A minimal, production-style handler framework:\n\n```apex\n// Trigger: one per object, no logic.\ntrigger OpportunityTrigger on Opportunity (\n    before insert, before update, after insert, after update, after delete, after undelete\n) {\n    new OpportunityTriggerHandler().run();\n}\n```\n\n```apex\npublic virtual class TriggerHandler {\n    private static Set<String> bypassed = new Set<String>();\n    // Records already processed per handler + event, to stop true recursion only.\n    private static Map<String, Set<Id>> processed = new Map<String, Set<Id>>();\n\n    public void run() {\n        String name = String.valueOf(this).substringBefore(':');\n        if (bypassed.contains(name) || FeatureSwitch.isBypassed(name)) {\n            return;\n        }\n        switch on Trigger.operationType {\n            when BEFORE_INSERT { beforeInsert(); }\n            when BEFORE_UPDATE { beforeUpdate(); }\n            when AFTER_INSERT  { afterInsert(); }\n            when AFTER_UPDATE  { afterUpdate(); }\n            when AFTER_DELETE  { afterDelete(); }\n            when AFTER_UNDELETE { afterUndelete(); }\n            when else { }\n        }\n    }\n\n    /** Returns only the records this handler hasn't processed yet for the current event. */\n    protected List<SObject> unprocessed(List<SObject> records) {\n        String key = String.valueOf(this).substringBefore(':') + '|' + Trigger.operationType;\n        Set<Id> done = processed.containsKey(key) ? processed.get(key) : new Set<Id>();\n        List<SObject> fresh = new List<SObject>();\n        for (SObject r : records) {\n            if (r.Id == null || !done.contains(r.Id)) {\n                fresh.add(r);\n                if (r.Id != null) { done.add(r.Id); }\n            }\n        }\n        processed.put(key, done);\n        return fresh;\n    }\n\n    public static void bypass(String handlerName) { bypassed.add(handlerName); }\n    public static void clearBypass(String handlerName) { bypassed.remove(handlerName); }\n\n    protected virtual void beforeInsert() {}\n    protected virtual void beforeUpdate() {}\n    protected virtual void afterInsert() {}\n    protected virtual void afterUpdate() {}\n    protected virtual void afterDelete() {}\n    protected virtual void afterUndelete() {}\n}\n```\n\n```apex\npublic with sharing class OpportunityTriggerHandler extends TriggerHandler {\n    protected override void afterUpdate() {\n        List<Opportunity> changed = (List<Opportunity>) unprocessed(Trigger.new);\n        OpportunityAfterUpdateHandler.handle(changed, (Map<Id, Opportunity>) Trigger.oldMap);\n    }\n}\n```\n\n`FeatureSwitch.isBypassed` reads a custom metadata record or a custom permission, so a data-load user can bypass automation without a deployment.",
+  "diagramMermaid": "flowchart TD\n  E[Record event] --> T[One trigger per object]\n  T --> D[Dispatcher / base handler]\n  D --> B{Bypassed?}\n  B -- yes --> X[Skip]\n  B -- no --> R{Already processed for this event?}\n  R -- yes --> X\n  R -- no --> A1[Action 1: Apex]\n  A1 --> A2[Action 2: Flow]\n  A2 --> A3[Action 3: Apex]\n  A1 & A2 & A3 --> S[Services and selectors]",
+  "keyPoints": [
+    "**One trigger per object**, no logic in it; a dispatcher calls handlers or actions.",
+    "Handlers are **bulk-safe** and delegate to services.",
+    "**Bypass** via custom metadata, custom settings or custom permissions, for data loads and integrations.",
+    "**Recursion control by record and event**, not a single static boolean.",
+    "**Metadata-driven frameworks** order Apex and Flow actions and make automation visible.",
+    "Decide where Flow ends and Apex begins, per object, and document it."
+  ],
+  "limitsAndGotchas": "- A static `hasRun` boolean stops legitimate second updates in the same transaction (for example a workflow field update or a second DML on different fields). Track processed record IDs per event instead.\n- Bypass switches must be **audited**: who bypassed what and when. Don't leave them on after a load.\n- Record-triggered flows and Apex triggers both run on the same save. Without an agreed order, behaviour is hard to predict. A metadata-driven framework, or clear before/after ownership, solves this.\n- Trigger code must handle **delete and undelete**, where `Trigger.new` or `Trigger.old` is null.",
+  "interviewAngle": "\"Describe your trigger framework\" is near-certain in a technical round. Cover the five rules, show the bypass and recursion approach, and say how Flow and Apex coexist on the same object. Mention that you'd adopt an established open-source framework rather than invent one.",
+  "tags": [
+    "apex",
+    "triggers",
+    "design-patterns"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why is a static boolean a poor recursion guard?",
+      "answer": "It blocks all re-entry for the rest of the transaction, including legitimate updates such as a second DML on different records or a workflow field update that should re-run logic. Tracking processed record IDs per event (or comparing old and new values) is precise."
+    },
+    {
+      "followUp": "How do you let admins use Flow without fighting the Apex triggers?",
+      "answer": "Agree ownership per object (for example before-save field defaults in Flow, complex logic in Apex), or use a metadata-driven framework where Flow actions are registered alongside Apex actions with an explicit order and bypass."
+    }
+  ]
+}

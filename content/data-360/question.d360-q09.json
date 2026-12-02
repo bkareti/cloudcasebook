@@ -1,0 +1,36 @@
+{
+  "slug": "d360-q09",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "Multiple orgs need unified data. One Data 360 instance with Data Cloud One, or several instances?",
+  "summary": "One instance with companion orgs for shared profiles; several instances only for legal, regional or business separation.",
+  "modelAnswer": "| Option | Pros | Cons |\n|---|---|---|\n| **One instance + Data Cloud One** | One unified profile, one consumption pool, shared segments and models | Central governance needed; companion usage consumes home org credits |\n| **One instance + CRM connectors only** | Simple data feed | Other orgs can't use unified data natively |\n| **Multiple instances** | Legal, regional or BU separation | Separate profiles; duplicated work and cost |\n\nUse **data spaces** for brand or regional separation inside one instance.",
+  "keyPointsToHit": [
+    "Data Cloud One companion orgs",
+    "Data spaces",
+    "When separate instances are right",
+    "Consumption impact"
+  ],
+  "redFlagAnswers": [
+    "One instance per org by default",
+    "Ignoring legal residency"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you charge companion org usage back?",
+      "answer": "Track consumption by data space and feature, and agree an internal chargeback model."
+    },
+    {
+      "followUp": "What decides the home org?",
+      "answer": "Where most Data 360 usage and administration sit, region, and ownership."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "architecture"
+  ],
+  "implementation": "bank-real-time-service-context",
+  "concept": "provisioning-org-strategy"
+}

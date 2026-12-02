@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q21",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 21,
+  "question": "Design a call-coaching programme that uses AI ratings of recorded sales calls. What do you need to get right beyond the configuration?",
+  "summary": "Competencies, calibration, consent and recording law, works councils, data retention, fairness, and positioning as development.",
+  "modelAnswer": "**Configuration is the easy part:** recorded calls (conversation intelligence), a small set of **competencies** (for example discovery questions, agreed next step, objection handling) and ratings, either manual by managers or automatic by an AI coaching agent [verify current limits and licensing].\n\n**What actually decides success**\n1. **Legal basis and consent:** call recording law differs by country (one-party vs all-party consent), and customers must be told. Employee monitoring rules apply to the reps.\n2. **Works councils and HR:** in many countries, AI evaluation of employees needs consultation. Agree in writing whether ratings may be used in **performance decisions** or only for development.\n3. **Calibration:** run AI and manager ratings side by side on a sample. Measure agreement per competency, and only rely on AI ratings where they match well.\n4. **Fairness:** check rating distributions across languages, accents, regions and call types. Transcription quality varies, and that affects ratings.\n5. **Retention and access:** how long recordings, transcripts and ratings are kept, and who can see them (the rep, the manager, enablement).\n6. **Positioning:** make it a development tool. Show reps their own data first, and combine it with **role-play** practice (Sales Coach) grounded in their real deals.\n\n**Measure:** competency trends per team, the link to win rates and cycle times, and rep satisfaction with coaching.",
+  "keyPointsToHit": [
+    "Competencies, recorded calls, manual vs AI rating",
+    "Recording consent law and employee monitoring",
+    "Works council and HR agreement on use",
+    "Calibration against managers",
+    "Fairness across languages and regions",
+    "Retention, access and development positioning"
+  ],
+  "redFlagAnswers": [
+    "Treating it as a pure configuration task",
+    "Using AI scores in performance reviews without agreement",
+    "No calibration",
+    "Ignoring recording consent"
+  ],
+  "followUps": [
+    {
+      "followUp": "A works council refuses AI ratings. What can you still offer?",
+      "answer": "Manager ratings with the same competencies, AI summaries of calls without scores, and role-play practice the rep controls. Revisit AI ratings with evidence from calibration later."
+    },
+    {
+      "followUp": "How would you prove the programme works?",
+      "answer": "Compare competency trends and win rates or cycle times for coached vs not-yet-coached teams over two or three quarters, and collect rep feedback. Be careful about claiming causation."
+    }
+  ],
+  "tags": [
+    "coaching",
+    "agentforce",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "agentforce-sales-coaching"
+}

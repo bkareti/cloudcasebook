@@ -1,0 +1,40 @@
+{
+  "slug": "apex-q02",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 2,
+  "question": "A trigger works in the UI but fails with 'Too many SOQL queries: 101' during a data load. Walk me through the fix.",
+  "summary": "Find the query in the loop (or the recursion), make it set-based, re-test with 200+ records, and check the whole transaction.",
+  "modelAnswer": "1. **Reproduce** with a test that inserts or updates **200+ records**. The UI saves one record, the load sends chunks of 200.\n2. **Find the cause** in the debug log (`SOQL_EXECUTE_BEGIN` counts) or by reading the code. Typical causes:\n   - a query inside a `for` loop over `Trigger.new`;\n   - a helper method that queries and is called per record;\n   - **recursion**: the trigger updates records that fire the trigger again;\n   - other automation in the same transaction (flows, other triggers) adding queries.\n3. **Fix** with the set-and-map pattern: collect IDs, one query, a map for lookups, one DML per object. Move per-record helper queries into bulk methods.\n4. **Guard recursion** by tracking processed records per event, not with a blunt static boolean.\n5. **Check the whole transaction**: use `Limits.getQueries()` in tests to assert headroom, and review flows on the same object.\n6. **Prevent regressions:** keep the bulk test, and add a code review rule (\"no SOQL or DML in loops\") plus static analysis (PMD rules) in CI.",
+  "keyPointsToHit": [
+    "Reproduce with 200+ records",
+    "Find the per-record query or recursion in the log",
+    "Sets → one query → maps",
+    "Recursion control by record and event",
+    "Whole-transaction view, including flows",
+    "Bulk test and CI static analysis"
+  ],
+  "redFlagAnswers": [
+    "Asking for a limit increase",
+    "Wrapping the query in try/catch",
+    "Reducing the data-load batch size as the permanent fix"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you catch a LimitException?",
+      "answer": "No. Governor limit exceptions can't be caught. You must design to stay under the limits, or move work to async contexts with higher limits."
+    },
+    {
+      "followUp": "How do you find which automation used the queries?",
+      "answer": "The debug log shows code units in order (triggers, flows, validation) with their SOQL and DML. Filter by `CODE_UNIT_STARTED` and `SOQL_EXECUTE_BEGIN`, or use the Apex Log Analyzer to see the call tree and counts."
+    }
+  ],
+  "tags": [
+    "apex",
+    "governor-limits",
+    "triggers"
+  ],
+  "implementation": null,
+  "concept": "apex-transactions-limits"
+}

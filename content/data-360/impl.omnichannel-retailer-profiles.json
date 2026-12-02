@@ -1,0 +1,178 @@
+{
+  "slug": "omnichannel-retailer-profiles",
+  "title": "Unified customer profiles for an omnichannel retailer",
+  "summary": "A retailer unifies web, app, store, loyalty and service data into Data 360 profiles, federates transaction history from its warehouse, builds segments for email and ads, and gives service reps and agents the same customer context.",
+  "industry": "Retail",
+  "scale": "Illustrative design parameters: 20 million customer records across sources, about 1 billion web and app events a year, 5 years of transactions in a cloud warehouse, 800 service reps.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Marketing, e-commerce, stores and service each had their own customer list. The same customer got conflicting offers, service reps couldn't see online orders, and segment building took days of data team work.",
+  "businessContext": "A mid-market fashion and home retailer with an e-commerce platform, a mobile app, 300 stores whose sales land in a cloud warehouse, a loyalty program, Service Cloud and Marketing Cloud.",
+  "solution": "- **Ingest** CRM contacts and cases (CRM connector), loyalty members (cloud storage, daily), and web and app events (Web and Mobile SDK).\n- **Federate** five years of store and online transactions from the warehouse (zero copy), with cached acceleration for insight jobs.\n- **Model** on standard DMOs: `Individual`, contact points, `SalesOrder`, engagement DMOs; loyalty ID as party identification.\n- **Identity resolution**: loyalty ID, normalised email, normalised phone with name; source priority for address.\n- **Insights**: 12-month spend, category affinity, days since last purchase.\n- **Segments** daily to Marketing Cloud and ad platforms; suppression of open complaints.\n- **Service console**: unified profile and recent orders component; the service agent uses a focused data graph.",
+  "landscapeDiagramMermaid": "flowchart LR\n  WEB[Web and app SDK] --> D360[Data 360]\n  CRM[Service Cloud org] -->|CRM connector| D360\n  LOY[(Loyalty files)] -->|cloud storage| D360\n  WH[(Cloud warehouse)] -->|zero copy| D360\n  D360 --> MC[Marketing Cloud]\n  D360 --> ADS[Ad platforms]\n  D360 --> CON[Service console and agent]\n  D360 -->|data sharing| WH",
+  "dataModelDiagramMermaid": "erDiagram\n  UNIFIED_INDIVIDUAL ||--o{ INDIVIDUAL : links\n  INDIVIDUAL ||--o{ CONTACT_POINT_EMAIL : has\n  INDIVIDUAL ||--o{ PARTY_IDENTIFICATION : \"loyalty ID\"\n  INDIVIDUAL ||--o{ SALES_ORDER : places\n  SALES_ORDER ||--o{ SALES_ORDER_PRODUCT : contains\n  INDIVIDUAL ||--o{ WEB_ENGAGEMENT : generates",
+  "securityAndSharing": "- Marketing users can build segments but can't see raw contact point values beyond what activation needs.\n- Service reps see the profile component with order history and loyalty tier only.\n- Consent per channel ingested from the preference centre and applied to all activations.\n- Data subject deletion requests orchestrated across Data 360, Marketing Cloud and the warehouse.",
+  "ldvAndPerformance": "- Web events ingested with only the fields used; raw clickstream stays in the warehouse.\n- Transaction history federated rather than ingested; insight jobs use cached acceleration overnight.\n- Data graph limited to profile, last 10 orders, open cases and three insights for agent latency.",
+  "governanceAndDevOps": "Data 360 sandbox with sample data for mapping and identity tests; DevOps data kits for promotion; consumption reviewed monthly per use case against the estimate.",
+  "outcomesMetrics": "Measured: identity consolidation rate, segment build time, duplicate or conflicting offers, service handle time for order questions, campaign conversion, and credits per use case.",
+  "lessonsLearned": "Agreeing on the canonical customer definition with marketing and service took longer than the build. Start federation with the data platform team early: network and access approvals took weeks.",
+  "tags": [
+    "data-360",
+    "identity-resolution",
+    "segmentation",
+    "zero-copy"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Individual / UnifiedIndividual",
+      "kind": "STANDARD",
+      "keyFields": [
+        "FirstName",
+        "LastName",
+        "Loyalty tier (reconciled)"
+      ],
+      "relationships": "Unified via identity resolution; link objects to source records.",
+      "purpose": "Data 360 DMOs for people and unified profiles."
+    },
+    {
+      "objectName": "ContactPointEmail / ContactPointPhone",
+      "kind": "STANDARD",
+      "keyFields": [
+        "EmailAddress",
+        "TelephoneNumber",
+        "Consent status"
+      ],
+      "relationships": "Child of Individual.",
+      "purpose": "Matching and activation contact points."
+    },
+    {
+      "objectName": "PartyIdentification",
+      "kind": "STANDARD",
+      "keyFields": [
+        "IdentificationNumber",
+        "PartyIdentificationType"
+      ],
+      "relationships": "Child of Individual.",
+      "purpose": "Loyalty ID used in match rules."
+    },
+    {
+      "objectName": "SalesOrder (federated)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "OrderDate",
+        "TotalAmount",
+        "Channel"
+      ],
+      "relationships": "Related to Individual.",
+      "purpose": "Transactions from the warehouse via zero copy."
+    },
+    {
+      "objectName": "Customer insights CI",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Spend12m",
+        "TopCategory",
+        "DaysSincePurchase"
+      ],
+      "relationships": "Per unified individual.",
+      "purpose": "Calculated insight used in segments and the data graph."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Transaction history federation",
+      "sourceSystem": "Cloud warehouse",
+      "targetSystem": "Data 360",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Five years of transactions is large and already governed in the warehouse.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Zero copy query federation with cached acceleration",
+      "middleware": null,
+      "frequencyVolume": "Billions of rows; nightly cache refresh.",
+      "errorHandlingRetry": "Cache refresh failures alert the data team; insights use last good cache.",
+      "securityAuth": "Zero copy connection with a dedicated service account and key-pair or OAuth authentication; network via private connectivity where available [verify]."
+    },
+    {
+      "name": "Web and app events",
+      "sourceSystem": "Website and mobile app",
+      "targetSystem": "Data 360",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Behaviour must feed segments and personalisation within minutes.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Web and Mobile SDK",
+      "middleware": null,
+      "frequencyVolume": "Millions of events a day.",
+      "errorHandlingRetry": "SDK batching and retry; consent checked before tracking.",
+      "securityAuth": "SDK configured with the tenant endpoint; consent-aware tracking."
+    },
+    {
+      "name": "Loyalty members",
+      "sourceSystem": "Loyalty platform",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Loyalty platform exports daily files only.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Cloud storage connector (upsert)",
+      "middleware": null,
+      "frequencyVolume": "Daily, about 2 million changed rows at peak.",
+      "errorHandlingRetry": "Malformed files quarantined; row counts reconciled.",
+      "securityAuth": "Storage bucket with read-only role for Data 360."
+    },
+    {
+      "name": "Segment activation",
+      "sourceSystem": "Data 360",
+      "targetSystem": "Marketing Cloud and ad platforms",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Audiences are refreshed daily for campaigns.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Native activation targets",
+      "middleware": null,
+      "frequencyVolume": "Daily publishes.",
+      "errorHandlingRetry": "Activation status monitored; failed publishes retried.",
+      "securityAuth": "Platform-managed connections; minimum attributes."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Ingest or federate transactions",
+      "context": "Five years of transactions in the warehouse, governed by the data team.",
+      "decision": "Federate with cached acceleration; ingest only recent web events.",
+      "optionsConsidered": [
+        "Ingest all transactions",
+        "Federate transactions"
+      ],
+      "chosenOption": "Federate transactions",
+      "rationale": "Avoids duplicating billions of rows and keeps the warehouse as the system of record.",
+      "tradeoffs": "Depends on warehouse availability and network set-up."
+    },
+    {
+      "title": "Identity match strategy",
+      "context": "Families share emails; phone formats vary.",
+      "decision": "Loyalty ID first, then email plus first name, then phone plus name.",
+      "optionsConsidered": [
+        "Email only",
+        "Layered deterministic rules"
+      ],
+      "chosenOption": "Layered deterministic rules",
+      "rationale": "Reduces false merges while consolidating most profiles.",
+      "tradeoffs": "Some duplicates remain where data is sparse."
+    },
+    {
+      "title": "Agent context access",
+      "context": "The service agent needs order and loyalty context quickly.",
+      "decision": "A focused data graph rather than ad hoc queries.",
+      "optionsConsidered": [
+        "Query DMOs at run time",
+        "Focused data graph"
+      ],
+      "chosenOption": "Focused data graph",
+      "rationale": "Fast, predictable lookups at lower cost.",
+      "tradeoffs": "Graph must be maintained when fields change."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An omnichannel retailer unified web, app, store, loyalty and service data in Data 360. We ingested behaviour and loyalty, federated five years of transactions from the warehouse, used layered deterministic identity rules, built spend and affinity insights, activated daily segments with consent, and gave reps and the service agent one profile through a focused data graph.",
+    "starStory": "Situation: the first identity run merged 4% of profiles incorrectly because families shared emails. Task: fix it without losing consolidation. Action: added first-name to the email rule and made loyalty ID the primary rule, tested in a Data 360 sandbox with known family cases. Result: false merges dropped sharply in sampling and consolidation stayed high.",
+    "whatIdDoDifferently": "Start the consumption model and the network set-up for federation in week one, and agree the customer definition across teams before mapping."
+  }
+}

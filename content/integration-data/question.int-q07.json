@@ -1,0 +1,38 @@
+{
+  "slug": "int-q07",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "Point-to-point callouts from Salesforce, or an integration layer such as MuleSoft?",
+  "summary": "Number of systems and consumers, transformation, resilience, monitoring, network, cost and team skills.",
+  "modelAnswer": "| Direct (Named Credential callouts) | Integration layer (MuleSoft or another iPaaS) |\n|---|---|\n| One or two well-behaved APIs | Many back ends and many consumers |\n| Little transformation | Mapping, enrichment, orchestration |\n| Salesforce-only consumer | Same APIs reused by web, mobile, partners |\n| Low cost, fewer moving parts | Central retries, throttling, monitoring, security policies |\n| Cloud APIs | On-premises systems behind firewalls |\n\n**API-led connectivity** (system, process and experience APIs) pays off when reuse is real. Don't introduce a platform for one integration, and don't build ten point-to-point links that each reimplement retries and mappings.",
+  "keyPointsToHit": [
+    "Decide by number of systems, reuse, transformation, resilience",
+    "API-led layering",
+    "Network and on-premises reach",
+    "Cost and skills",
+    "Avoid both extremes"
+  ],
+  "redFlagAnswers": [
+    "'Always use MuleSoft'",
+    "'Middleware is just extra latency'",
+    "No mention of monitoring"
+  ],
+  "followUps": [
+    {
+      "followUp": "What belongs in Salesforce and what in middleware?",
+      "answer": "Business rules about Salesforce data in Salesforce; transformation, routing, protocol translation and back-end orchestration in middleware. Keep business decisions in one place."
+    },
+    {
+      "followUp": "How do you secure Salesforce-to-middleware calls?",
+      "answer": "Named Credentials with External Credentials (OAuth client credentials or mutual TLS), IP allowlisting where possible, and least-privilege scopes on the middleware side."
+    }
+  ],
+  "tags": [
+    "integration",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "callouts-named-credentials-middleware"
+}

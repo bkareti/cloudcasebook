@@ -1,0 +1,36 @@
+{
+  "slug": "id-q04",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 4,
+  "question": "What's the difference between authentication and authorization in Salesforce?",
+  "summary": "Identity proof vs permissions; methods on each side; SSO changes authN only.",
+  "modelAnswer": "- **Authentication** proves **who** a person or system is: password + MFA, SAML or OIDC single sign-on, social sign-on, OAuth JWT bearer or client credentials for systems.\n- **Authorization** decides **what** they can do: licence and user type; **permission sets** for objects, fields and system permissions; **sharing** for records; **OAuth scopes** for API tokens; session security levels for sensitive actions.\n- SSO changes **authentication** only. Authorization still lives in Salesforce.",
+  "keyPointsToHit": [
+    "Who vs what",
+    "AuthN methods",
+    "AuthZ layers",
+    "SSO affects authN only"
+  ],
+  "redFlagAnswers": [
+    "'SSO gives users their permissions'",
+    "Confusing OAuth scopes with record access"
+  ],
+  "followUps": [
+    {
+      "followUp": "Do OAuth scopes control which records an integration sees?",
+      "answer": "No. Scopes control which APIs the token may call. Records are controlled by the user's permissions and sharing."
+    },
+    {
+      "followUp": "Where do profiles fit now?",
+      "answer": "Profiles still exist for login settings and defaults, but Salesforce recommends granting permissions through permission sets and permission set groups."
+    }
+  ],
+  "tags": [
+    "identity",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "authn-vs-authz"
+}

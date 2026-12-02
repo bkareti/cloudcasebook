@@ -1,0 +1,35 @@
+{
+  "slug": "record-triggered-flow-design",
+  "title": "Designing record-triggered flows",
+  "summary": "Entry conditions, when to run, before vs after save, how many flows per object, trigger order, recursion, fault paths, and coexistence with Apex triggers.",
+  "theme": "Lightning Flow",
+  "order": 2,
+  "simpleExplanation": "**Design decisions for each record-triggered flow**\n1. **Object and event:** created, updated, created or updated, deleted.\n2. **Entry conditions:** narrow them (for example *Status changed to Escalated*), and use **\"only when a record is updated to meet the condition requirements\"** to avoid re-running on every edit.\n3. **Before or after save:** same-record field updates → before; anything else → after.\n4. **Paths:** immediate, **scheduled paths**, **asynchronous path**.\n5. **Error handling:** **fault paths** on elements that can fail (DML, actions, callouts), logging to a record or platform event.\n\n**How many flows per object?** Either one flow per object and timing (a \"dispatcher\" with decision branches and subflows) or several focused flows with **trigger order** values. Many orgs use **several focused flows with tight entry conditions and explicit order**, which is easier to maintain than one giant flow.\n\n**Coexistence with Apex:** agree ownership per object, or use a trigger framework that orders Apex and Flow actions. Before-save flows run **before** before triggers; after-save flows run after after triggers (simplified).",
+  "analogy": "Entry conditions are a **bouncer at the door**: the stricter the guest list, the fewer people inside to manage. Trigger order is the **running order of a show**: without it, acts walk on stage at random.",
+  "example": "Opportunity automation with focused flows:\n\n| Flow | Timing | Entry condition | Order |\n|---|---|---|---|\n| Opp – Defaults | Before save | Created, or Stage changed | 10 |\n| Opp – Discount approval | After save | Discount changed to > 15% | 20 |\n| Opp – Won handover | After save + async path | Stage changed to Closed Won | 30 |\n| Opp – Close date reminder | Scheduled path | Open and CloseDate in 7 days | 40 |\n\nEach after-save flow has fault paths that create an `Automation_Error__c` record with the flow name, record ID and error message, and an admin alert.",
+  "diagramMermaid": "flowchart TD\n  S[Record save] --> E{Entry conditions met?}\n  E -- no --> X[Skip]\n  E -- yes --> T{Timing}\n  T -->|before save| B[Update same record]\n  T -->|after save| A[Related records and actions]\n  A --> F{Element fails?}\n  F -- yes --> FP[Fault path: log and alert]\n  F -- no --> OK[Done]\n  A --> SP[Scheduled path]\n  A --> AP[Async path]",
+  "keyPoints": [
+    "Tight **entry conditions** and **run only when updated to meet** criteria.",
+    "**Before-save** for same-record updates; **after-save** for everything else.",
+    "**Trigger order** values for multiple flows on one object.",
+    "**Fault paths** with logging on every element that can fail.",
+    "Agree **Flow vs Apex ownership** per object.",
+    "Use **subflows** to share logic across flows."
+  ],
+  "limitsAndGotchas": "- Flows **bulkify** element by element across records in the same transaction, but loops with DML or Get Records inside still hit limits.\n- After-save flows updating the triggering record cause **another save** (and re-run automation); prefer before-save for that.\n- **Recursion:** a flow that updates related records whose own flows update the original record can loop; design entry conditions to prevent it.\n- Deactivating and reactivating flows changes versions; deploy carefully.",
+  "interviewAngle": "Interviewers look for **entry conditions, before vs after save, order, fault paths and coexistence with Apex**. Show a small table of flows for one object like the example above.",
+  "tags": [
+    "automation",
+    "triggers"
+  ],
+  "followUps": [
+    {
+      "followUp": "One big flow per object or many small ones?",
+      "answer": "Many small, focused flows with tight entry conditions and explicit trigger order are usually easier to test and change. A single dispatcher flow can work for simple objects, but it grows hard to maintain."
+    },
+    {
+      "followUp": "How do you handle errors in record-triggered flows?",
+      "answer": "Fault paths on DML, actions and callouts that log to an error object or platform event and notify admins. Decide whether the user's save should fail (rollback) or succeed with the error logged."
+    }
+  ]
+}

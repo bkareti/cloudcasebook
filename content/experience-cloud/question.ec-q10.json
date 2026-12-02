@@ -1,0 +1,36 @@
+{
+  "slug": "ec-q10",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 10,
+  "question": "What is a guest user and what can it do?",
+  "summary": "Unauthenticated visitor; Private OWD; read-only guest sharing rules; created records get default owner; minimal permissions.",
+  "modelAnswer": "- One **guest user** per site represents all anonymous visitors.\n- Guest OWD is **Private**; access only through **guest user sharing rules** (criteria-based, read-only).\n- Records created by guests are owned by a **default internal user**; guests can't see them afterwards.\n- The **guest profile** should have minimal object and field permissions; guest-accessible Apex and flows need special care.",
+  "keyPointsToHit": [
+    "One guest user per site",
+    "Private OWD and read-only rules",
+    "Default owner",
+    "Minimal profile",
+    "Apex and flow risk"
+  ],
+  "redFlagAnswers": [
+    "'Guests can edit their own submissions'"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can a guest update a record?",
+      "answer": "Not through sharing. Only controlled server logic can, after verifying the visitor."
+    },
+    {
+      "followUp": "Where do you review guest access?",
+      "answer": "The guest user access report, the guest profile, sharing rules and guest-accessible Apex classes and flows."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "guest-user-security"
+}

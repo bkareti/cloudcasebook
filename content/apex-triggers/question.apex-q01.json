@@ -1,0 +1,40 @@
+{
+  "slug": "apex-q01",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Future, Queueable, Batch or Scheduled Apex: when do you use each?",
+  "summary": "Decision by need: callouts and chaining → Queueable; volume → Batch or Cursor + Queueable; timetable → Scheduled; decoupling → Platform Events.",
+  "modelAnswer": "**Start from what the work needs**, not from the tool.\n\n| Need | Choice | Why |\n|---|---|---|\n| Callout or follow-up work after a save; objects as input; chaining; monitoring | **Queueable** | Job ID, complex parameters, chaining, Finalizers, delay and duplicate control |\n| Process millions of records in chunks | **Batch Apex** | QueryLocator up to 50 million rows, chunk-level transactions, `finish` step |\n| Large volumes but batch slots are busy, or more flexible chunking | **Apex Cursor + chained Queueable** | No batch slot used; fetch chunks across a chain |\n| Run at a time or on a schedule | **Scheduled Apex** that starts a batch or queueable | Keeps timing separate from processing |\n| Producer shouldn't wait for or know the consumer | **Platform Events** | Separate subscriber transaction with retries |\n| Tiny legacy fire-and-forget | **@future** | Still works, but Queueable is recommended for new code |\n\n**Then mention operations:** monitoring through `AsyncApexJob`, error handling (Finalizers, `BatchApexErrorEvent`), and idempotency so retries are safe.",
+  "keyPointsToHit": [
+    "Decide by need",
+    "Queueable as the default",
+    "Batch for volume; 5 active jobs and the flex queue",
+    "Cursor + Queueable as a modern alternative",
+    "Scheduled only starts work",
+    "Monitoring and idempotency"
+  ],
+  "redFlagAnswers": [
+    "'Future is the fastest, so I always use it'",
+    "Batch for 10 records",
+    "Doing heavy processing inside the Schedulable class",
+    "No mention of error handling"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you call a future method from a batch?",
+      "answer": "No. Future methods can't be called from batch or future contexts. Use a Queueable (one per execute is allowed) or handle the work in the batch itself."
+    },
+    {
+      "followUp": "What happens to queued jobs if the transaction rolls back?",
+      "answer": "They're discarded. Async jobs, like emails, are only released after a successful commit."
+    }
+  ],
+  "tags": [
+    "apex",
+    "async-apex"
+  ],
+  "implementation": null,
+  "concept": "async-apex-choosing"
+}

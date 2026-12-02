@@ -1,0 +1,35 @@
+{
+  "slug": "grantmaking",
+  "title": "Grantmaking: funding opportunities, reviews, awards and disbursements",
+  "summary": "The Grantmaking data model shared with Nonprofit Cloud: funding opportunities and budgets, applications, panel reviews and conflicts of interest, awards and requirements, disbursements, and the difference from the older Grants Management package.",
+  "theme": "Social programs, grants and investigations",
+  "order": 10,
+  "simpleExplanation": "| Object | Meaning |\n|---|---|\n| **FundingOpportunity** | A funding round with criteria, dates and amount |\n| **Budget** (with allocations and periods) | Money available and how it's allocated |\n| **IndividualApplication** or **Application Form** | The grant application (Spring '26 introduced an Application Form-based model; the older one remains) |\n| **ApplicationReview** | Reviewer scores and comments |\n| **FundingAward** | The grant awarded, with amendments |\n| **FundingAwardRequirement** | Reports, milestones, documents owed by the grantee |\n| **FundingDisbursement** | Each payment, often tied to requirements |\n| **FundingAwardParticipant** / application participants | Who is involved and has access |\n\n**Lifecycle:** publish opportunity → applicants apply on a portal → eligibility screening → panel review and scoring (with **conflict of interest** declarations) → award → agreement and conditions → disbursements against milestones → progress and final reports → closeout.\n\n**Grantmaking vs Grants Management:** *Grantmaking* is the integrated platform feature set used by Public Sector Solutions and Nonprofit Cloud; *Grants Management* is an older managed package built on the Outbound Funds Module. New projects should normally use Grantmaking [verify for your edition].",
+  "analogy": "Grantmaking is a **talent competition with a prize fund**: open call, entries, judges who declare whether they know any contestant, winners announced, and prize money paid in instalments as they deliver.",
+  "example": "An economic development agency opens a small-business resilience fund of 10 million. 2,000 applications arrive; eligibility rules screen out 300; panels score the rest. 400 awards are made; each award has three disbursements tied to milestone reports, paid through the state ERP.",
+  "diagramMermaid": "flowchart LR\n  FO[Funding opportunity and budget] --> APP[Applications]\n  APP --> SCR[Eligibility screening]\n  SCR --> REV[Panel reviews and scores]\n  REV --> AW[Funding award]\n  AW --> REQ[Requirements and reports]\n  REQ --> DIS[Disbursements]\n  DIS --> ERP[(Finance system)]",
+  "keyPoints": [
+    "**Opportunity → application → review → award → requirements → disbursements.**",
+    "Shared **Grantmaking** model with Nonprofit Cloud.",
+    "Design **reviewer access and conflicts of interest** carefully.",
+    "Tie **disbursements to requirements** (reports, milestones).",
+    "Prefer **Grantmaking** over the older Grants Management package for new builds."
+  ],
+  "limitsAndGotchas": "- Two application models exist (Individual Application and newer Application Form); pick one deliberately and check which features support it [verify].\n- External reviewers need portal access limited to assigned applications only.\n- Payments are executed in the finance system; keep award and disbursement status in sync.\n- Federal pass-through grants may carry reporting obligations to the funder; model the reporting data early.",
+  "interviewAngle": "Show the lifecycle, then the hard parts: **reviewer access and conflicts**, **budgets**, **milestone-based payments** and **finance integration**.",
+  "tags": [
+    "public-sector",
+    "grants",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop a reviewer from scoring an application from their brother-in-law's company?",
+      "answer": "Collect conflict-of-interest declarations per application before access, assign reviews only to non-conflicted reviewers, and grant access through application-specific sharing rather than broad rules."
+    },
+    {
+      "followUp": "How do you prevent over-commitment of a budget?",
+      "answer": "Track budget allocations and committed amounts on award approval, block approvals above the remaining balance, and reconcile with finance regularly."
+    }
+  ]
+}

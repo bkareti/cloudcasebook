@@ -1,0 +1,37 @@
+{
+  "slug": "sec-q04",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 4,
+  "question": "Deterministic or probabilistic encryption for a field?",
+  "summary": "Probabilistic: strongest, no filtering. Deterministic: exact-match filtering, slightly weaker. Choose per field by how it's used.",
+  "modelAnswer": "| Probabilistic | Deterministic |\n|---|---|\n| Same value encrypts differently each time | Same value encrypts the same way (per key and settings) |\n| Strongest protection | Allows **exact-match** filters, duplicate rules, lookups |\n| Can't filter, sort or match | Still can't sort or do partial matches |\n\n**Choose deterministic** when the business must **find records by the value** (national ID lookup, matching email). **Choose probabilistic** for data that's only displayed (notes, diagnoses). Test feature impact either way, and remember encryption doesn't replace permissions.",
+  "keyPointsToHit": [
+    "How each works",
+    "What each allows",
+    "Choice tied to field usage",
+    "Test feature impact",
+    "Encryption ≠ access control"
+  ],
+  "redFlagAnswers": [
+    "'Always deterministic so everything works'",
+    "Encrypting every field"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you switch a field from probabilistic to deterministic later?",
+      "answer": "Yes, by changing the scheme and running a background encryption sync for existing data. Plan it like a data change and test first [verify current process]."
+    },
+    {
+      "followUp": "What about case sensitivity?",
+      "answer": "Deterministic encryption has case-sensitive and case-insensitive options; choose the one that matches how users search."
+    }
+  ],
+  "tags": [
+    "security",
+    "regulated"
+  ],
+  "implementation": null,
+  "concept": "data-protection-encryption"
+}

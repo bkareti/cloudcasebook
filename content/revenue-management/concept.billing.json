@@ -1,0 +1,34 @@
+{
+  "slug": "billing",
+  "title": "Billing: schedules, invoices, legal entities and tax",
+  "summary": "Revenue Cloud Billing: billing schedules and groups from order items, billing policies and treatments (advance, arrears, milestones), invoice runs and invoice lines, legal entities and accounting periods, tax engine integration, credit memos, billing arrangements, and suspending billing.",
+  "theme": "Bill and collect",
+  "order": 12,
+  "simpleExplanation": "**Billing schedules** define **when and how much** to bill for each order item (one-time, subscription, usage). **Billing schedule groups** combine schedules from the same source.\n\n**Rules**\n| Object | Purpose |\n|---|---|\n| **Billing policy / treatment** | In advance or in arrears, frequency, milestones |\n| **Payment term** | Due dates (net 30) |\n| **Legal entity** and **accounting periods** | Which company invoices and the periods for accounting |\n| **Billing arrangements** | Who pays and how billing is grouped [verify] |\n\n**Invoicing**\n- **Invoice runs** pick up due billing schedules and create **invoices** with **invoice lines** and **tax**.\n- **Preview invoices** before sending.\n- **Credit memos** for corrections and cancellations.\n- **Suspend and resume** billing (for example a subscription on hold).\n\n**Tax**: integrate a tax engine for calculation; store tax lines.\n\n**Accounting**: billing produces accounting data (GL accounts by rules) for the **ERP**, which usually keeps the general ledger and revenue recognition.",
+  "analogy": "Billing schedules are a **standing order calendar**: for each thing the customer owns, the calendar says when to bill and how much; the invoice run is the **monthly post-room** that sends all bills due that day.",
+  "example": "An annual subscription billed quarterly in advance plus monthly usage in arrears: two billing schedules on the order items. The monthly invoice run produces one invoice per billing account with subscription and usage lines, tax from the tax engine, and net-30 payment terms.",
+  "diagramMermaid": "flowchart LR\n  OI[Order items and assets] --> BS[Billing schedules]\n  POL[Billing policy and treatment] --> BS\n  BS --> RUN[Invoice run]\n  RUN --> INV[Invoice and lines]\n  TAX[Tax engine] --> INV\n  INV --> CM[Credit memos when needed]\n  INV --> GL[Accounting data to ERP]",
+  "keyPoints": [
+    "**Billing schedules** per order item; grouped by source.",
+    "**Policies and treatments**: advance, arrears, milestones.",
+    "**Invoice runs** create invoices with tax.",
+    "**Legal entities and accounting periods** for multi-company billing.",
+    "Feed **accounting data** to ERP."
+  ],
+  "limitsAndGotchas": "- Invoice runs at scale need scheduling and monitoring.\n- Billing correctness depends on assets and order data; validate upstream.\n- Billing package (blng) and Revenue Cloud Billing are different products; don't mix documentation.",
+  "interviewAngle": "Show how an **order item becomes billing schedules and invoices**, and where **tax and ERP** fit.",
+  "tags": [
+    "revenue",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "Bill in Salesforce or keep billing in the ERP?",
+      "answer": "Billing in Salesforce when subscriptions, usage and amendments are complex and must stay in sync with assets; keep it in the ERP when finance requires it and the model is simple, integrating orders."
+    },
+    {
+      "followUp": "How do you handle a price correction after invoicing?",
+      "answer": "Issue a credit memo and a corrected invoice, with the asset and billing schedule updated through an amendment."
+    }
+  ]
+}

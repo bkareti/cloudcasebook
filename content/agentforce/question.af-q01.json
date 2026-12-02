@@ -1,0 +1,40 @@
+{
+  "slug": "af-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through an Agentforce agent you designed and put into production.",
+  "summary": "Use case and scope → subagents and Agent Script → actions → grounding → security → channels and hand-off → testing → observability → cost → results.",
+  "modelAnswer": "1. **Use case and scope:** why this one; what it may do, must not do, and when it hands over.\n2. **Design:** subagents, deterministic steps in Agent Script, key instructions.\n3. **Actions:** the main ones, built with what, and how errors are handled.\n4. **Grounding:** data graphs, retrievers, live APIs.\n5. **Security:** agent user, verification, least privilege, injection tests.\n6. **Channels and hand-off.**\n7. **Testing:** suites, thresholds, adversarial tests.\n8. **Observability and improvement loop.**\n9. **Cost:** credits per conversation and levers.\n10. **Results** and what you'd change.\n\n> Each Agentforce case study's *Interview Talk Track* tab is a worked example.",
+  "keyPointsToHit": [
+    "Scope and guardrails",
+    "Hybrid reasoning",
+    "Actions and grounding",
+    "Security",
+    "Testing and observability",
+    "Cost",
+    "Measured results"
+  ],
+  "redFlagAnswers": [
+    "Only describing the demo",
+    "No testing or monitoring",
+    "Deflection as the only metric"
+  ],
+  "followUps": [
+    {
+      "followUp": "What went wrong after launch?",
+      "answer": "A concrete issue found through observability and how you fixed and tested it."
+    },
+    {
+      "followUp": "How did you prove value?",
+      "answer": "Verified resolution, repeat contacts, satisfaction and cost per resolution compared with the baseline."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "storytelling"
+  ],
+  "implementation": "retail-service-agent",
+  "concept": null
+}

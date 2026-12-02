@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Architect Compass · Mockup</title>
+<!-- Allowed CDNs only: Tailwind (browser build) and Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+  :root { --accent: #4f46e5; }
+  html, body { height: 100%; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  /* Markdown prose */
+  .md > * + * { margin-top: .75rem; }
+  .md h2 { font-size: 1.15rem; font-weight: 650; color: #0f172a; margin-top: 1.25rem; }
+  .md h3 { font-size: 1rem; font-weight: 650; color: #0f172a; margin-top: 1rem; }
+  .md h4 { font-size: .9rem; font-weight: 650; color: #334155; text-transform: uppercase; letter-spacing: .04em; margin-top: 1rem; }
+  .md p, .md li { color: #334155; line-height: 1.65; }
+  .md ul { list-style: disc; padding-left: 1.25rem; }
+  .md ol { list-style: decimal; padding-left: 1.4rem; }
+  .md li + li { margin-top: .3rem; }
+  .md strong { color: #0f172a; font-weight: 650; }
+  .md code { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: .3rem; padding: 0 .3rem; font-size: .85em; color: #0f172a; }
+  .md pre { background: #0f172a; color: #e2e8f0; border-radius: .6rem; padding: .9rem 1rem; overflow-x: auto; font-size: .82rem; }
+  .md pre code { background: none; border: 0; color: inherit; padding: 0; }
+  .md blockquote { border-left: 3px solid var(--accent); background: #eef2ff; padding: .6rem .9rem; border-radius: 0 .5rem .5rem 0; }
+  .md blockquote p { color: #312e81; }
+  .md table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  .md th { text-align: left; background: #f8fafc; color: #0f172a; font-weight: 600; }
+  .md th, .md td { border: 1px solid #e2e8f0; padding: .45rem .6rem; vertical-align: top; color: #334155; }
+  .md a { color: var(--accent); text-decoration: underline; }
+  .verify { display: inline-flex; align-items: center; gap: .2rem; font-size: .7rem; font-weight: 600; letter-spacing: .02em;
+            background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 999px; padding: 0 .45rem; vertical-align: .1em; white-space: nowrap; }
+  /* Mermaid containers */
+  .mmd { display: flex; justify-content: center; overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem; min-height: 4rem; }
+  .mmd svg { max-width: 100%; height: auto; }
+  .mmd.loading::before { content: "Rendering diagram…"; color: #94a3b8; font-size: .8rem; }
+  .mmd-error { border-color: #fca5a5; background: #fef2f2; color: #991b1b; font-size: .8rem; justify-content: flex-start; white-space: pre-wrap; }
+  /* Small helpers */
+  .tab-btn[aria-selected="true"] { color: #312e81; border-color: var(--accent); background: #fff; }
+  .chip { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 600; border-radius: 999px; padding: .1rem .55rem; }
+  .fade-in { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .chev { transform: rotate(90deg); }
+  textarea { resize: vertical; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div class="min-h-full flex">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white sticky top-0 h-screen">
+    <a href="#/" class="flex items-center gap-2.5 px-5 h-16 border-b border-slate-100">
+      <svg viewBox="0 0 32 32" class="w-8 h-8" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+        <path d="M16 6 L19.5 16 L16 26 L12.5 16 Z" fill="#4f46e5"/>
+        <path d="M16 16 L19.5 16 L16 26 Z" fill="#a5b4fc"/>
+        <circle cx="16" cy="16" r="1.6" fill="#fff"/>
+      </svg>
+      <div>
+        <div class="font-semibold text-slate-900 leading-tight">Architect Compass</div>
+        <div class="text-[11px] text-slate-500 leading-tight">Salesforce architect interview guide</div>
+      </div>
+    </a>
+    <nav id="sidenav" class="flex-1 overflow-y-auto px-3 py-4 text-sm"></nav>
+    <div class="px-5 py-3 border-t border-slate-100 text-[11px] text-slate-500">
+      <span class="chip bg-amber-100 text-amber-800">MOCKUP</span>
+      <span class="ml-1">Static · sample data</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
+      <div class="h-16 px-4 md:px-8 flex items-center gap-4">
+        <nav id="crumbs" class="text-sm text-slate-500 truncate flex-1" aria-label="Breadcrumb"></nav>
+        <div class="md:hidden flex gap-2 text-sm" id="mobilenav">
+          <a href="#/" class="px-2 py-1 rounded bg-slate-100">Home</a>
+          <a href="#/interview" class="px-2 py-1 rounded bg-slate-100">Prep</a>
+          <a href="#/admin/concept" class="px-2 py-1 rounded bg-slate-100">Admin</a>
+        </div>
+        <a href="#/practice" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+          <span aria-hidden="true">▶</span> Practice
+        </a>
+      </div>
+    </header>
+    <main id="app" class="flex-1 px-4 md:px-8 py-6 max-w-6xl w-full"></main>
+    <footer class="px-4 md:px-8 py-4 border-t border-slate-200 bg-white text-xs text-slate-500 flex flex-wrap items-center gap-3">
+      <span>Architect Compass · Phase 1 mockup</span>
+      <span class="hidden sm:inline">·</span>
+      <span>Implementations are <strong>realistic composites</strong>, not real customers.</span>
+      <span class="flex-1"></span>
+      <span id="diagram-status" class="chip bg-slate-100 text-slate-600">Checking diagrams…</span>
+    </footer>
+  </div>
+</div>
+<div id="toast" class="fixed bottom-5 right-5 hidden max-w-sm rounded-lg bg-slate-900 text-white text-sm px-4 py-3 shadow-lg"></div>
+<script>
+/* ==========================================================================
+   SAMPLE CONTENT: shaped like the Phase 2 /content/<cloud>/*.json files.
+   Markdown fields are real Markdown, and Mermaid fields are real Mermaid source.
+   ========================================================================== */
+window.DATA = (() => {
+
+const PATTERNS = {
+  REQUEST_REPLY:       { label: "Request and Reply",            full: "Remote Process Invocation — Request and Reply" },
+  FIRE_AND_FORGET:     { label: "Fire and Forget",              full: "Remote Process Invocation — Fire and Forget" },
+  BATCH_DATA_SYNC:     { label: "Batch Data Synchronization",   full: "Batch Data Synchronization" },
+  REMOTE_CALL_IN:      { label: "Remote Call-In",               full: "Remote Call-In" },
+  UI_UPDATE:           { label: "UI Update on Data Changes",    full: "UI Update Based on Data Changes" },
+  DATA_VIRTUALIZATION: { label: "Data Virtualization",          full: "Data Virtualization" },
+};
+
+const clouds = [
+  { slug: "service-cloud", name: "Service Cloud", status: "ACTIVE", accent: "indigo",
+    summary: "Case management, omni-channel routing, SLAs, knowledge, voice, digital channels and AI for customer service at scale.",
+    sampleConfidence: 58, counts: { concepts: 14, implementations: 5, questions: 25 },
+    conceptMapMermaid: `mindmap
+  root((Service Cloud))
+    Intake channels
+      Email-to-Case and Web-to-Case
+      Messaging and digital engagement
+      Service Cloud Voice
+    Work and routing
+      Case lifecycle
+      Assignment, escalation, auto-response
+      Omni-Channel routing
+    Commitments
+      Entitlements and milestones
+    Agent productivity
+      Service Console and macros
+      Lightning Knowledge
+    Self-service and AI
+      Experience Cloud portal
+      AI for service
+    Operate and scale
+      Field Service
+      Service analytics
+      LDV, archiving, sharing` },
+  { slug: "sales-cloud", name: "Sales Cloud", status: "PLANNED", accent: "sky",
+    summary: "Lead-to-cash: territories, forecasting, opportunity management, CPQ touchpoints and revenue intelligence.",
+    sampleConfidence: 0, counts: { concepts: 0, implementations: 0, questions: 0 } },
+  { slug: "experience-cloud", name: "Experience Cloud", status: "PLANNED", accent: "emerald",
+    summary: "Portals and sites: licensing, external sharing, LWR vs Aura, guest security and scale.",
+    sampleConfidence: 0, counts: { concepts: 0, implementations: 0, questions: 0 } },
+  { slug: "public-sector", name: "Public Sector Solutions", status: "PLANNED", accent: "rose",
+    summary: "Licensing and permitting, benefits management, inspections and grants on the Public Sector data model.",
+    sampleConfidence: 0, counts: { concepts: 0, implementations: 0, questions: 0 } },
+];
+
+const THEMES = ["Intake channels", "Work and routing", "Commitments", "Agent productivity", "Self-service and AI", "Operate and scale"];
+
+/* ---------------- Concepts (14) ---------------- */
+const concepts = [
+  { slug: "case-lifecycle", order: 1, theme: "Work and routing", title: "Case management lifecycle", confidence: 4,
+    summary: "How a Case moves from creation to closure: record types, support processes, statuses, case teams, parent/child, merge, feed, and where automation hooks in." },
+  { slug: "rules-assignment-escalation", order: 2, theme: "Work and routing", title: "Assignment, escalation and auto-response rules", confidence: 3,
+    summary: "The classic rule engines (one active rule per type, ordered entries, business hours) and how they coexist with Omni-Channel and Flow without fighting it." },
+  { slug: "email-web-to-case", order: 3, theme: "Intake channels", title: "Email-to-Case and Web-to-Case", confidence: 3,
+    summary: "Inbound channel plumbing: On-Demand Email-to-Case, routing addresses, threading, loop protection, the Web-to-Case daily cap [verify], and when to use an API or a portal form instead." },
+  { slug: "omni-channel", order: 4, theme: "Work and routing", title: "Omni-Channel routing", confidence: 4, full: true,
+    tags: ["routing", "omni-channel", "capacity"],
+    summary: "Push-based work distribution: service channels, queue-based vs skills-based vs Omni-Channel Flow, routing configurations, presence, capacity models and Omni Supervisor.",
+    simpleExplanation: `Omni-Channel **pushes** work to the right available agent, so agents don't cherry-pick from list views. Every routable item (a case, a messaging session, a voice call, a lead, or a custom-object record) becomes a work request. Omni-Channel matches it against each agent's **presence** and **capacity**, and records the assignment as an \`AgentWork\` record.
+
+Three building blocks:
+
+- **Service channels** say *what* kind of work it is: one per object type, such as Case, Messaging or Voice.
+- **Routing** says *who* is eligible. That can be a **queue** (queue-based), a set of **skills** (skills-based), or logic in an **Omni-Channel Flow** that routes to a queue, a specific agent, or by skills.
+- **Presence and capacity** say whether an agent is online for that channel and how much work they can hold. Capacity is either *tab-based* or *status-based*.`,
+    analogy: `Think of an airport taxi rank with a dispatcher. Passengers (work items) arrive at different ranks (queues).
+
+- **Queue-based:** the dispatcher sends the next passenger to whichever driver at *that rank* is free.
+- **Skills-based:** the dispatcher reads each passenger's needs ("speaks Tamil, needs a wheelchair-accessible car") and sends them to a free driver with those skills, wherever that driver is parked.
+
+**Presence** is the driver's roof light. **Capacity** is how many seats are still free.`,
+    example: `**Scenario:** a postpaid customer writes in Hindi on WhatsApp about a disputed roaming charge.
+
+1. The messaging session starts the channel's inbound **Omni-Channel Flow**.
+2. The flow identifies the customer and sets \`Language = Hindi\`, \`Product = Postpaid\` and \`Tier = VIP\`.
+3. A **Route Work** action uses skills-based routing with *Hindi* and *Billing* as required skills. *VIP handling* is an **additional skill** that is dropped after a timeout, so the work never starves.
+4. The routing configuration gives the item a high priority and a capacity weight.
+5. Omni-Channel offers it to a matching agent who is online with spare capacity. If that agent declines, or the push timeout elapses, the item goes to the next match.
+6. The team lead watches the **skills backlog** in Omni Supervisor.
+
+\`\`\`mermaid
+sequenceDiagram
+  participant C as Customer (WhatsApp)
+  participant F as Omni-Channel Flow
+  participant O as Omni-Channel
+  participant A as Agent (Hindi, Billing)
+  C->>F: New messaging session
+  F->>F: Identify customer, classify
+  F->>O: Route Work (skills: Hindi, Billing, +VIP)
+  O->>A: Offer work (push)
+  A-->>O: Accept
+  O-->>C: Agent joins conversation
+\`\`\``,
+    diagramMermaid: `flowchart TD
+  A[Work item created<br/>Case, Messaging, Voice] --> B{Routing method}
+  B -->|Queue-based| Q[Queue plus routing configuration<br/>priority, model, capacity]
+  B -->|Skills-based| S[Skill requirements<br/>required plus additional]
+  B -->|Omni-Channel Flow| F[Flow: Route Work action]
+  F --> Q
+  F --> S
+  F --> D[Direct to agent]
+  Q --> M[Match on presence and capacity]
+  S --> M
+  D --> M
+  M --> O[Offer to agent<br/>push timeout]
+  O -->|Accept| W[AgentWork created<br/>owner becomes agent]
+  O -->|Decline or timeout| M`,
+    keyPoints: [
+      "Omni-Channel routes work. It does not decide *what* the work is, so classify first (Flow, Einstein Case Classification).",
+      "Queue-based: the routing configuration sets routing priority, routing model (Most Available or Least Active) and capacity weight.",
+      "Skills-based: required skills, optionally with levels. Additional skills can be dropped after a timeout to prevent starvation.",
+      "An Omni-Channel Flow is the modern single entry point: classification, routing and fallback live in one place.",
+      "Capacity is tab-based (held until the tab closes) or status-based (freed according to the record's status).",
+      "Omni Supervisor gives real-time agent, queue and skills-backlog views, and lets supervisors reassign work.",
+    ],
+    limitsAndGotchas: `- **The owner changes on accept.** Accepted work becomes owned by the agent, so automation keyed on queue ownership must allow for that.
+- **Don't double-route.** If assignment rules also fire on the same case, you get race conditions. Choose one routing owner per channel.
+- **Skills starvation.** An over-specific skill set with no timeout or fallback leaves work stuck while agents sit idle.
+- **Presence configuration is not presence status.** Capacity and auto-accept live on the *configuration*. Which channels an agent is online for live on the *status*.
+- **Enhanced Omni-Channel** changes some behaviour, such as interruptible capacity, so confirm which architecture the org runs on [verify].
+- Status-based capacity is available only for some objects, so check the supported list [verify].`,
+    interviewAngle: `**Lead with the decision rule, then the mechanics.**
+
+> "I default to queue-based routing for back-office work where any agent in the team can take the item. I use skills-based routing when the match depends on attributes of the work, like language, product or tier, that would otherwise explode into dozens of queues. I put that decision in an Omni-Channel Flow so classification, routing and fallback live in one place, and I always add a skills timeout or a fallback queue so nothing starves. Capacity is status-based for email cases that wait on the customer, and tab-based for real-time channels."
+
+Then show you've *run* it, not just configured it: tuning the push timeout, decline reasons, time-in-queue, and the skills backlog in Omni Supervisor.`,
+    followUps: [
+      { q: "How do you stop VIP work starving when no VIP-skilled agent is online?",
+        a: "Model *VIP handling* as an **additional skill** with a drop timeout, so after N seconds the item routes on its required skills alone. Alternatively, have the Omni-Channel Flow check whether a skilled agent is available and route to a fallback queue if not [verify current action name]. Back this up with a supervisor alert on skills-backlog age." },
+      { q: "Does an email case that's waiting on the customer still use up the agent's capacity?",
+        a: "With **tab-based** capacity, yes: until the agent closes the tab. With **status-based** capacity, you map statuses such as *Waiting on Customer* to release capacity, so the agent can take new work while still owning the case." },
+      { q: "Can Omni-Channel route records other than cases?",
+        a: "Yes. Any supported object with a **service channel**: cases, leads, messaging sessions, voice calls and custom objects. That's why it suits back-office work queues as well as contact-centre work." },
+    ] },
+  { slug: "entitlements-milestones", order: 5, theme: "Commitments", title: "Entitlements, milestones and SLAs", confidence: 3, full: true,
+    tags: ["sla", "entitlements"],
+    summary: "Entitlement processes, versioned milestones, success, warning and violation actions, business hours, stopping the clock, and why entitlement and milestone completion need automation.",
+    simpleExplanation: `An **entitlement** says *what support a customer is owed*, for example "Gold support: 1-hour first response, 8-hour resolution."
+
+An **entitlement process** enforces that promise on each case. It's a timeline of **milestones** (First Response, Resolution) with target times measured in **business hours**. Each milestone can fire **warning**, **violation** and **success** actions: field updates, email alerts, tasks or outbound messages.
+
+The case page shows a **Milestone Tracker**, so the agent can see the countdown.`,
+    analogy: `It's a pizza chain's "30 minutes or it's free" promise.
+
+- The **entitlement** is your loyalty card, which proves you qualify.
+- The **entitlement process** is the kitchen's ticket timer, with checkpoints: confirmed in 2 minutes, out of the oven in 15, delivered in 30.
+- The **warning** pings the manager at 25 minutes, and the **violation** triggers the free pizza.
+- If *you* ask for a later delivery, the timer **stops**. That's stopping the clock.`,
+    example: `**A Gold support case with High priority, created at 17:30 on a Friday.** Business hours are Mon–Fri, 09:00–18:00.
+
+1. A Flow on case creation finds the active entitlement for the account or asset and sets \`Case.EntitlementId\`. **This doesn't happen on its own.**
+2. The entitlement's process starts two milestones: *First Response* (1 business hour) and *Resolution* (8 business hours).
+3. Because business hours apply, the First Response target is 09:30 on Monday, not 18:30 on Friday.
+4. The agent sends the first reply, and automation sets \`CompletionDate\` on the First Response \`CaseMilestone\`.
+5. The agent asks for logs and sets the status to *Waiting on Customer*. Flow sets \`IsStopped = true\`, which **pauses** the clock.
+6. The customer replies, \`IsStopped\` goes back to \`false\`, and the targets move out by the time spent paused.
+7. 30 minutes before the Resolution target, a **warning** action alerts the team lead. On a breach, a **violation** action escalates to the duty manager.`,
+    diagramMermaid: `flowchart TD
+  E[Entitlement<br/>Account, Asset or Service Contract] --> P[Entitlement Process v3<br/>entry criteria, business hours]
+  C[Case<br/>EntitlementId set by Flow] --> P
+  P --> M1[Milestone: First Response<br/>1 business hour]
+  P --> M2[Milestone: Resolution<br/>8 business hours]
+  M1 --> W1[Warning action<br/>30 min before target]
+  M1 --> V1[Violation action<br/>escalate]
+  M1 --> S1[Success action<br/>on completion]
+  C -->|IsStopped = true| PAUSE[Clock paused]
+  PAUSE -->|IsStopped = false| P`,
+    keyPoints: [
+      "Entitlement Management must be enabled. Entitlement processes are **versioned**: new cases use the default version, and existing cases can be moved deliberately.",
+      "`Case.EntitlementId` must be populated (Flow, Apex or the agent). No entitlement means no milestones.",
+      "Milestones run on business hours and have a recurrence type: no recurrence, independent or sequential.",
+      "Actions are time triggers relative to the milestone target: warning, violation and success.",
+      "`IsStopped` pauses all milestones on the case, and `StoppedSince` records when the pause began.",
+      "Completing milestones is usually your job: automation sets `CaseMilestone.CompletionDate` [verify newer declarative options].",
+      "Service contracts and contract line items model what was sold, and entitlement templates on products automate entitlement creation.",
+    ],
+    limitsAndGotchas: `- **Stopping the clock is a policy decision, not a convenience.** Some regulators don't allow pausing, so get compliance sign-off.
+- **Business-hours holidays need yearly upkeep.** A missing holiday silently creates breaches.
+- **Changing a case's entitlement mid-life** changes the process it runs under, so define and document the rule for upgrades and downgrades.
+- **Queue-owned cases** complicate milestone alerts addressed to the "case owner". Use explicit recipients.`,
+    interviewAngle: `> "Entitlements define what the customer is owed, and the entitlement process enforces it on every case through milestones measured in business hours. The two things teams forget are putting the entitlement on the case and completing milestones, and both need automation. I also treat stopping the clock as a policy decision that the business, and compliance in regulated industries, must sign off."
+
+Then sketch the **timeline** on the whiteboard: first response, resolution, the warning point and the violation point.`,
+    followUps: [
+      { q: "A customer upgrades from Silver to Gold mid-case. What happens?",
+        a: "Update the case's entitlement, which changes the entitlement process that applies. Agree up front whether completed milestones carry over and how targets are recalculated, then encode that in the automation and document it. Test it, because it's a classic source of reporting disputes." },
+      { q: "How would you report SLA attainment?",
+        a: "Use a report type on **cases with milestones** (the `CaseMilestone` object), grouped by entitlement, priority and milestone type, showing violated vs completed on time. Add a trend dashboard, plus a reporting snapshot if you need history beyond the live data [verify field names]." },
+    ] },
+  { slug: "lightning-knowledge", order: 6, theme: "Agent productivity", title: "Lightning Knowledge", confidence: 2,
+    summary: "The single Knowledge object with record types, article lifecycle (draft, published, archived, versions, translations), data categories [verify limits], channels and visibility." },
+  { slug: "service-console-macros", order: 7, theme: "Agent productivity", title: "Service Console and macros", confidence: 4,
+    summary: "The agent workspace: console navigation, split view, utility bar, case feed actions, quick text, macros and bulk macros, and Dynamic Forms." },
+  { slug: "messaging-digital-engagement", order: 8, theme: "Intake channels", title: "Messaging and digital engagement", confidence: 2,
+    summary: "Messaging for In-App and Web plus enhanced third-party channels (WhatsApp, SMS, Messenger, Apple Messages for Business), sessions vs conversations, and the retirement of legacy Chat [verify date]." },
+  { slug: "service-cloud-voice", order: 9, theme: "Intake channels", title: "Service Cloud Voice", confidence: 2,
+    summary: "Native telephony in the console: Amazon Connect-based vs partner telephony [verify current options], the VoiceCall object, real-time transcription, and voice in Omni-Channel." },
+  { slug: "ai-for-service", order: 10, theme: "Self-service and AI", title: "AI for service", confidence: 2,
+    summary: "Predictive AI (case classification, article and reply recommendations), generative AI (service replies, work summaries), bots vs Agentforce for Service [verify naming], the Trust Layer, and measuring deflection." },
+  { slug: "self-service-experience-cloud", order: 11, theme: "Self-service and AI", title: "Self-service via Experience Cloud", confidence: 3,
+    summary: "Help-centre portals: templates, licence choice (Customer Community vs Plus), sharing sets, guest-user security, case deflection and embedded messaging." },
+  { slug: "field-service-overview", order: 12, theme: "Operate and scale", title: "Field Service (overview)", confidence: 1,
+    summary: "Case → Work Order → Service Appointment; resources, territories, operating hours, scheduling policies, the dispatcher console and the mobile app." },
+  { slug: "service-analytics", order: 13, theme: "Operate and scale", title: "Service analytics", confidence: 3,
+    summary: "Operational vs strategic metrics (AHT, FCR, backlog, SLA attainment, CSAT, deflection): standard reports, Omni-Channel report types, CRM Analytics, field history [verify limits]." },
+  { slug: "case-ldv-archiving-sharing", order: 14, theme: "Operate and scale", title: "Case data volume, archiving and sharing at scale", confidence: 3,
+    summary: "LDV for Case: selectivity, skinny tables, ownership and parent skew, sharing recalculation, and archive options (Salesforce Archive [verify], Big Objects, off-platform with Salesforce Connect)." },
+];
+
+/* ---------------- Implementations (5) ---------------- */
+const implementations = [
+  { slug: "telecom-contact-centre", order: 1, full: true, confidence: 3,
+    title: "Telecom contact-centre modernisation", industry: "Telecommunications",
+    scale: "Illustrative design parameters: ~2,500 agents (in-house plus 2 outsourced BPO sites), several million cases a year, voice-heavy with growing messaging.",
+    summary: "A mobile and broadband operator replaces a legacy CRM plus a standalone CTI with Service Cloud, Service Cloud Voice (Amazon Connect), skills-based Omni-Channel and an archive strategy for a very high case volume.",
+    tags: ["voice", "omni-channel", "ldv", "integration"],
+    problemStatement: `Agents juggle a 15-year-old on-premise CRM, a separate CTI softphone, a billing green screen and a wiki. Customers repeat themselves on every transfer, network outages trigger call spikes that nobody sees coming, and years of closed-case history are slowing the CRM down.
+
+The operator wants **one agent desktop across voice, messaging and email**, routing by **language, product and customer tier**, and a **data-volume strategy** that will still hold in five years.`,
+    businessContext: `- **Drivers:** churn sensitivity in a saturated market, cost-to-serve pressure, an on-premise ACD contract that is up for renewal, and BPO contracts being re-tendered.
+- **Constraints:** MuleSoft is already the enterprise integration platform, AWS is the strategic cloud, customer data must stay in-region, and BPO vendors must be strictly segregated from each other.
+- **Stakeholders:** Head of Customer Operations (sponsor), contact-centre workforce management, Network Operations, Billing IT, Information Security, Legal (retention).
+- **Out of scope for phase 1:** field engineer dispatch and the retail stores.`,
+    solution: `**Salesforce Service Cloud is the engagement layer. Billing, network and fault systems stay the systems of record.**
+
+- **Agent workspace:** a Lightning Service Console with case feed, macros and Knowledge in the sidebar, plus a billing summary component fed by MuleSoft.
+- **Channels:** Service Cloud Voice with Amazon Connect for telephony (real-time transcription in the console), Messaging for WhatsApp and in-app, On-Demand Email-to-Case, and an Experience Cloud help centre.
+- **Routing:** Omni-Channel Flow with **skills-based routing** (language, product, tier) for real-time channels and **queue-based** routing for back-office email. Skill timeouts and fallback queues stop work from starving.
+- **SLAs:** entitlement processes for the SMB tiers, with milestones on first response and resolution.
+- **Outage awareness:** OSS events arrive as Platform Events and drive a console banner, case tagging and proactive messaging.
+- **Knowledge:** Lightning Knowledge with data categories by product and channel, and article recommendations on cases.`,
+    securityAndSharing: `- **Case, Account and Contact OWDs are Private.** "Grant Access Using Hierarchies" can't be switched off for standard objects, so **the role hierarchy has separate branches** for in-house, BPO-A and BPO-B.
+- **Queues and skills are vendor-specific**, so Omni-Channel never offers vendor-A work to vendor-B agents.
+- **No sharing rule targets a BPO role.** Escalations to in-house teams change ownership; they don't share.
+- **Shield Event Monitoring** with Transaction Security policies blocks report exports for BPO permission sets. **Platform Encryption** protects identity-verification fields; deterministic encryption is used only where exact-match filtering is needed.
+- SSO through the corporate IdP, MFA for everyone, and login IP ranges on BPO profiles.`,
+    ldvAndPerformance: `- **Person Accounts** for consumers, so there is no "bucket" account and no account data skew.
+- **Ownership skew:** closed cases stay owned by the closing agent, and system-created cases are spread across queues rather than one integration user.
+- **Lookup skew avoided:** during a big outage thousands of cases can relate to one outage, so cases hold an **indexed text reference** (\`Outage_Ref__c\`) instead of a lookup (see the talk track).
+- **Selective list views:** every console list view filters on owner or queue plus status. There is no org-wide "All Open Cases" view.
+- **Custom indexes** on external reference fields. Query plans are reviewed for the top 20 SOQL statements.
+- **Archive:** closed cases older than 24 months, with their EmailMessages and files, go to the data lake and can be read back through Salesforce Connect.
+- **Migration:** only 24 months of history is migrated, using Bulk API 2.0 loads ordered by parent, a bypass for non-essential automation, and deferred sharing calculations.`,
+    governanceAndDevOps: `- A **design authority** meets weekly, and an architecture decision record (ADR) log keeps decisions traceable.
+- **Source-driven delivery:** Salesforce CLI, Git and a CI pipeline deploying through dev → SIT (partial copy) → UAT (full copy) → production.
+- **Amazon Connect contact flows live in the same Git repository** and are deployed with infrastructure-as-code on the same release train.
+- Regression runs on **sandbox preview** before every Salesforce seasonal release.
+- Performance tests run in the full-copy sandbox, following Salesforce's performance-testing request process.`,
+    outcomesMetrics: `KPIs the design is measured against. **This is a composite, so no figures are claimed.**
+
+| KPI | Why it matters to this design |
+|---|---|
+| Average handle time (AHT) | Single desktop, screen pop, billing in context |
+| First contact resolution (FCR) | Skills-based routing, Knowledge |
+| Transfer rate | Correct skill matching on the first offer |
+| % of calls identified before answer | Caller-ID data dip |
+| Digital share of contacts | Messaging and help-centre adoption |
+| SLA attainment (SMB tiers) | Entitlements and milestones |
+| Data storage growth | Archive policy working as intended |`,
+    lessonsLearned: `- Build the skills matrix **with operations**, not IT, and version it like code.
+- Load-test routing with realistic presence and decline patterns **before** UAT.
+- Agree the retention policy with Legal in month one, because it drives the data model.
+- Platform Event consumers must be **idempotent**, since replays happen.`,
+    landscapeDiagramMermaid: `flowchart LR
+  subgraph CH[Customer channels]
+    PH[Phone]
+    WA[WhatsApp and in-app]
+    EM[Email]
+    WEB[Help centre]
+  end
+  subgraph AWS[AWS]
+    AC[Amazon Connect<br/>IVR and telephony]
+  end
+  subgraph SF[Salesforce]
+    SC[Service Cloud<br/>Console, Omni-Channel, Knowledge]
+    MSG[Messaging]
+    EXP[Experience Cloud]
+    PE[[Platform Events]]
+  end
+  subgraph MS[MuleSoft Anypoint]
+    XAPI[Experience APIs]
+    PAPI[Process APIs]
+    SAPI[System APIs]
+  end
+  BSS[(BSS billing)]
+  OSS[(OSS network monitoring)]
+  FM[(Fault management)]
+  LAKE[(Enterprise data lake<br/>case archive)]
+  IDP[Corporate IdP]
+  PH --> AC --> SC
+  WA --> MSG --> SC
+  EM --> SC
+  WEB --> EXP --> SC
+  SC <--> XAPI
+  XAPI --> PAPI --> SAPI
+  SAPI <--> BSS
+  SAPI <--> FM
+  OSS --> SAPI
+  PAPI --> PE --> SC
+  SC -. Bulk API extract .-> LAKE
+  LAKE -. OData via Salesforce Connect .-> SC
+  IDP --> SC`,
+    dataModelDiagramMermaid: `erDiagram
+  ACCOUNT ||--o{ ASSET : "owns line, SIM, broadband"
+  ACCOUNT ||--o{ CASE : raises
+  ASSET ||--o{ CASE : "is subject of"
+  ACCOUNT ||--o{ ENTITLEMENT : "is entitled to"
+  ENTITLEMENT ||--o{ CASE : governs
+  CASE ||--o{ VOICE_CALL : "related calls"
+  CASE ||--o{ MESSAGING_SESSION : "related sessions"
+  MESSAGING_END_USER ||--o{ MESSAGING_SESSION : participates
+  CASE ||--o{ EMAIL_MESSAGE : threads
+  NETWORK_OUTAGE ||..o{ CASE : "referenced by Outage_Ref (text, no lookup)"
+  ACCOUNT ||..o{ ARCHIVED_CASE_X : "read-only via Salesforce Connect"
+  ACCOUNT {
+    string Name
+    boolean IsPersonAccount
+    string Customer_Tier
+  }
+  CASE {
+    string CaseNumber
+    string Status
+    string Origin
+    string Language
+    string Outage_Ref
+    string Fault_Ticket_Id
+  }
+  ASSET {
+    string MSISDN_or_LineId
+    string Product
+    string Status
+  }
+  NETWORK_OUTAGE {
+    string Outage_Ref
+    string Region
+    datetime Started
+    string State
+  }
+  ARCHIVED_CASE_X {
+    string ExternalId
+    string CaseNumber
+    date ClosedDate
+  }`,
+    dataEntities: [
+      { objectName: "Account (Person Account)", kind: "STANDARD", keyFields: ["Customer_Tier__c", "PersonEmail", "PersonMobilePhone"], relationships: "Parent of Asset, Case and Entitlement", purpose: "Consumer customer. Person Accounts avoid bucket-account skew." },
+      { objectName: "Asset", kind: "STANDARD", keyFields: ["Line_Id__c (External ID)", "Product2Id", "Status"], relationships: "Account → Asset; Asset → Case", purpose: "A subscribed line, SIM or broadband service, and the subject of most cases." },
+      { objectName: "Case", kind: "STANDARD", keyFields: ["Status", "Origin", "Language__c", "Outage_Ref__c (indexed text)", "Fault_Ticket_Id__c"], relationships: "Account, Asset, Entitlement; children VoiceCall, MessagingSession, EmailMessage", purpose: "The unit of work routed by Omni-Channel." },
+      { objectName: "VoiceCall", kind: "STANDARD", keyFields: ["CallType", "CallDurationInSeconds", "RelatedRecordId"], relationships: "Related to Case", purpose: "Created by Service Cloud Voice for each call, with the transcript." },
+      { objectName: "MessagingSession", kind: "STANDARD", keyFields: ["Status", "CaseId", "MessagingEndUserId"], relationships: "MessagingEndUser → MessagingSession → Case", purpose: "A WhatsApp or in-app conversation session." },
+      { objectName: "Network_Outage__c", kind: "CUSTOM", keyFields: ["Outage_Ref__c (External ID, unique)", "Region__c", "State__c"], relationships: "None by lookup; matched by Outage_Ref__c", purpose: "Upserted from the outage Platform Event; drives the banner and proactive messaging." },
+      { objectName: "Network_Outage__e", kind: "PLATFORM_EVENT", keyFields: ["Outage_Ref__c", "Region__c", "State__c"], relationships: "Published by MuleSoft", purpose: "High-volume event used for ingestion and the UI update." },
+      { objectName: "Archived_Case__x", kind: "EXTERNAL_OBJECT", keyFields: ["ExternalId", "CaseNumber__c", "ClosedDate__c"], relationships: "Indirect lookup to Account", purpose: "Read-only view of archived cases from the data lake (OData)." },
+    ],
+    integrations: [
+      { name: "Caller identification (SCV data dip)", source: "Amazon Connect", target: "Salesforce", pattern: "REMOTE_CALL_IN", direction: "INBOUND",
+        protocol: "REST API called from the Salesforce-provided Lambda in the contact flow [verify function name]", middleware: "None (AWS Lambda)",
+        frequency: "Every inbound call; peaks during outages", errorHandling: "A short timeout in the contact flow. On failure the IVR falls back to default routing and the agent searches manually.",
+        security: "OAuth JWT bearer for a dedicated integration user with a minimal permission set",
+        rationale: "The IVR needs customer context **before** it routes the call (tier, open case, language). The external system has to call into Salesforce synchronously, which makes this Remote Call-In. Bulk replication into Connect would be stale and duplicate PII." },
+      { name: "Billing summary in the console", source: "Salesforce", target: "BSS billing", pattern: "REQUEST_REPLY", direction: "OUTBOUND",
+        protocol: "LWC → Apex → Named Credential (External Credential, OAuth 2.0 client credentials) → MuleSoft Experience API", middleware: "MuleSoft (Experience → Process → System API)",
+        frequency: "On case open for billing cases; Platform Cache (session) for 5 minutes", errorHandling: "A 10-second callout timeout and a circuit breaker in MuleSoft. The UI shows 'Billing unavailable' and the last-known statement date.",
+        security: "Named Credential, mutual TLS to MuleSoft, field-level masking of card details at the API layer",
+        rationale: "The agent needs **current** balance and invoice data while the customer is on the line, and it comes from an orchestrated, computed response. That makes it synchronous Request and Reply. Data Virtualization suits row-level reads that need little orchestration, which this isn't." },
+      { name: "Network outage feed", source: "OSS network monitoring", target: "Salesforce", pattern: "REMOTE_CALL_IN", direction: "INBOUND",
+        protocol: "Pub/Sub API publishes Network_Outage__e; a platform event-triggered Flow upserts Network_Outage__c", middleware: "MuleSoft (System API on OSS alarms, correlation in the Process API)",
+        frequency: "Bursty: quiet for days, then hundreds of updates an hour during incidents", errorHandling: "MuleSoft retries with Outage_Ref__c as the idempotency key. Subscribers replay from the last replay ID within the event retention window.",
+        security: "Integration user limited to publishing that event; mTLS between MuleSoft and OSS",
+        rationale: "OSS pushes state changes into Salesforce (Remote Call-In). Using an **event** decouples OSS from Salesforce limits and lets one message drive several consumers. The console banner subscribes through \`lightning/empApi\`, which is the **UI Update Based on Data Changes** pattern on the same event." },
+      { name: "Fault ticket creation", source: "Salesforce", target: "Fault management", pattern: "FIRE_AND_FORGET", direction: "OUTBOUND",
+        protocol: "Flow publishes Fault_Ticket_Request__e; MuleSoft subscribes via Pub/Sub API and calls back REST to set Fault_Ticket_Id__c", middleware: "MuleSoft",
+        frequency: "Tens to hundreds an hour", errorHandling: "MuleSoft dead-letter queue with alerting. The case shows 'Ticket pending' until the callback arrives, and a nightly reconciliation catches gaps.",
+        security: "Callback through a dedicated integration user and permission set; no inbound credentials stored in Salesforce",
+        rationale: "The agent doesn't need to wait for the fault system, so the case can be saved and the conversation can continue. **Fire and Forget** keeps the save transaction fast and isolates Salesforce from fault-system outages. The callback is a separate Remote Call-In." },
+      { name: "Closed-case archive extract", source: "Salesforce", target: "Enterprise data lake", pattern: "BATCH_DATA_SYNC", direction: "OUTBOUND",
+        protocol: "Bulk API 2.0 query (Case, EmailMessage, file metadata); verified counts; then Bulk API 2.0 hard delete", middleware: "Data lake ingestion pipeline (scheduled)",
+        frequency: "Nightly, off-peak, in date-range batches", errorHandling: "Delete runs only after row-count and checksum reconciliation. Failed batches are retried, and nothing is deleted without a verified copy.",
+        security: "Dedicated integration user with Bulk API Hard Delete granted only to it; archive encrypted at rest; Legal-approved retention",
+        rationale: "Large volume, no real-time need, and a set-based reconcile-then-delete flow is exactly the **Batch Data Synchronization** use case. CDC streaming would add cost and complexity without improving anything." },
+      { name: "Archived case read-back", source: "Enterprise data lake", target: "Salesforce (console)", pattern: "DATA_VIRTUALIZATION", direction: "INBOUND",
+        protocol: "Salesforce Connect OData adapter → Archived_Case__x external object", middleware: "OData service in front of the lake",
+        frequency: "On demand, when an agent opens the related list", errorHandling: "Read-only. If the OData service is down, the related list shows an error and nothing else is affected.",
+        security: "Named principal identity on the external data source (a read-only service account). Agents hold no lake credentials, and access is gated by object and field permissions in Salesforce",
+        rationale: "Agents only occasionally need **old** history, and it must not consume storage again. **Data Virtualization** shows it in context without copying it back." },
+    ],
+    decisions: [
+      { title: "Telephony platform", context: "The on-premise ACD contract was up for renewal, AWS was strategic, and agents had to alt-tab to a separate softphone.",
+        decision: "How should voice be integrated with the Service Console?",
+        options: ["Open CTI with the incumbent on-premise ACD", "Service Cloud Voice with partner telephony", "Service Cloud Voice with Amazon Connect"], chosenIdx: 2,
+        chosen: "Service Cloud Voice with Amazon Connect",
+        rationale: "It gives native VoiceCall records, real-time transcription in the console, and voice work in the same Omni-Channel capacity model as digital channels. It also aligns with the AWS strategy and avoids renewing the on-premise ACD.",
+        tradeoffs: "- The IVR has to be rebuilt as Amazon Connect contact flows.\n- Two consoles to govern (Salesforce and AWS) and a consumption-based telephony cost model.\n- The team needs AWS skills, and there is more dependency on one ecosystem." },
+      { title: "Routing model", context: "5 languages × 6 product lines × 3 tiers would mean dozens of queues if done with queues alone.",
+        decision: "How should work be routed across voice, messaging and email?",
+        options: ["Queue-based everywhere", "Skills-based everywhere", "Omni-Channel Flow with skills-based routing for real-time channels and queue-based routing for back-office"], chosenIdx: 2,
+        chosen: "Omni-Channel Flow: skills-based for real-time channels, queue-based for back-office email",
+        rationale: "Skills match on the attributes of the work without a queue explosion. Back-office teams are homogeneous, so queues stay simple there. A single Flow keeps classification, routing and fallback in one place. Voice uses Omni-Channel routing for unified capacity [verify SCV support for the chosen setup].",
+        tradeoffs: "- The skills matrix needs owners and change control.\n- Mis-tagged skills cause starvation, so timeouts and fallback queues are mandatory.\n- Harder for supervisors to reason about than queue ownership, which means training on Omni Supervisor." },
+      { title: "Archive strategy", context: "Case and EmailMessage volume grows fast. Legal requires multi-year retention for some cases, while agents rarely need history older than 2 years.",
+        decision: "Where should closed cases older than 24 months live?",
+        options: ["Keep everything and buy more storage", "Salesforce Archive [verify]", "Custom Big Objects", "Off-platform data lake plus Salesforce Connect"], chosenIdx: 3,
+        chosen: "Off-platform data lake plus Salesforce Connect (read-only)",
+        rationale: "The enterprise lake already had retention and legal-hold tooling and the analytics team's access. Salesforce Connect gives agents in-context reads without consuming data storage.",
+        tradeoffs: "- Salesforce Connect licensing, plus an OData service to run.\n- External objects have reporting and search limitations compared with native records.\n- Restoring a case into Salesforce is a manual, exceptional process.\n- Salesforce Archive would have been simpler to run but adds a licence. Revisit at contract renewal." },
+      { title: "Consumer data model", context: "Most customers are individuals, with a growing SMB base.",
+        decision: "How should consumers be modelled?",
+        options: ["Person Accounts", "Business Account + Contact with a shared 'bucket' account", "Individual-model Account per Contact (custom pattern)"], chosenIdx: 0,
+        chosen: "Person Accounts for consumers; Business Accounts + Contacts for SMB",
+        rationale: "It's native B2C support, avoids bucket-account data skew, and works with Messaging and Voice identity matching.",
+        tradeoffs: "- Enabling Person Accounts can't be undone.\n- Some packages and features need checking for Person Account compatibility.\n- Reports and automation must handle both account types." },
+    ],
+    talkTrack: {
+      twoMinutePitch: `> This is a composite scenario. Use it as a structure, then put in the facts from your own projects.
+
+"I led the Service Cloud architecture for a mobile and broadband operator that was replacing a legacy CRM and a standalone CTI. The goal was one agent desktop across voice, WhatsApp and email for about 2,500 in-house and outsourced agents, plus a data-volume strategy that would still hold in five years.
+
+**The landscape:** Service Cloud Voice on Amazon Connect for telephony, Messaging for WhatsApp and in-app, Omni-Channel as the single router, and MuleSoft's API-led layer in front of billing, network monitoring and fault management.
+
+**Three decisions shaped it.** First, Service Cloud Voice rather than Open CTI. The voice contract was up for renewal, AWS was the strategic cloud, and native call records with real-time transcription removed a whole integration. Second, skills-based routing through an Omni-Channel Flow on language, product and tier, instead of a queue explosion, with skill timeouts so nothing starves. Third, an archive policy agreed with Legal up front: closed cases older than 24 months move to the data lake and stay visible, read-only, through Salesforce Connect.
+
+**The hardest moment** was a major outage in pilot that hit us with lock contention. Happy to go into that. **If I did it again,** I'd load-test routing with realistic presence patterns much earlier."`,
+      starStory: `#### Situation
+During pilot, a regional fibre outage caused a surge of contacts, and every new case was linked by lookup to a single *Network Outage* record.
+
+#### Task
+Stop the record-lock errors that were failing case creation from Messaging and Voice, without losing the outage-to-case reporting that Operations relied on.
+
+#### Action
+- Traced the failing transactions and confirmed **lookup skew**: thousands of child inserts against one parent within minutes.
+- Replaced the lookup with an **indexed text reference** (\`Outage_Ref__c\`), so case inserts no longer lock the outage record.
+- Moved the "affected customers" count to a scheduled aggregate, and fed the console banner from the Platform Event rather than the record.
+- Added an "outage storm" scenario to the performance regression pack.
+
+#### Result
+Case creation stayed stable through the next outage simulation, and reporting moved to the aggregate with no loss of insight. The fix became a design-authority guideline: *no lookups to hot parent records from high-volume objects*.`,
+      whatIdDoDifferently: `- Run a routing and capacity load test (presence patterns, decline rates) **before** UAT, not after it.
+- Agree the archive and retention policy with Legal in the first month.
+- Put the Amazon Connect contact flows on the same release train and in the same Git repository as Salesforce metadata from day one.
+- Start with fewer skills. Every extra skill multiplies the routing matrix the business has to govern.`,
+    } },
+  { slug: "bank-complaints", order: 2, confidence: 2, title: "Retail bank complaints management", industry: "Banking",
+    scale: "Illustrative: multi-brand retail bank, complaints across branch, phone, digital and social channels.",
+    summary: "Complaints are logged in any channel, tracked against regulator-mandated response deadlines [verify jurisdiction rules], with full audit, Shield, and a core-banking integration.",
+    integrationTitles: ["Core-banking customer and account lookup (Request and Reply)", "Transaction history (Data Virtualization)", "Redress payment instruction (Fire and Forget, idempotent, with callback)", "Regulatory MI extract (Batch Data Synchronization)", "Letter generation (Fire and Forget)"],
+    decisionTitles: ["Industry complaint model vs custom on Case [verify FSC feature]", "Regulatory clock design: business days, and when the clock must not stop", "Deterministic vs probabilistic encryption", "One case per complaint vs one per product"] },
+  { slug: "insurance-claims", order: 3, confidence: 1, title: "Insurance claims service", industry: "Insurance",
+    scale: "Illustrative: general insurer, policyholder self-service plus contact centre.",
+    summary: "A policyholder portal on Experience Cloud handles FNOL, claim status and document upload. MuleSoft connects to the claims core, which stays the system of record.",
+    integrationTitles: ["FNOL submission (Request and Reply)", "Claim status events from the core (Remote Call-In)", "Policy lookup (Data Virtualization)", "Documents to enterprise DMS with malware scan (Fire and Forget)", "E-signature completion callback (Remote Call-In)"],
+    decisionTitles: ["System of record for claims", "Salesforce Files vs external DMS", "Customer Community vs Customer Community Plus", "API-led vs point-to-point"] },
+  { slug: "d2c-retail-omnichannel", order: 4, confidence: 2, title: "D2C retail omnichannel service", industry: "Retail / D2C",
+    scale: "Illustrative: direct-to-consumer brand with strong seasonal peaks.",
+    summary: "Messaging (web, in-app, WhatsApp), an ERP/OMS integration for orders and returns, and Agentforce deflection for 'where is my order' and returns, built for seasonal peaks.",
+    integrationTitles: ["Order status (Request and Reply via cached Experience API)", "Return and refund creation (Fire and Forget + callback)", "Carrier tracking webhooks (Remote Call-In)", "Customer profile unification (Batch Data Synchronization / streaming) [verify Data 360 naming]", "Product catalogue (Data Virtualization)"],
+    decisionTitles: ["Agent deflection scope and guardrails", "Live API vs replicated order objects", "Peak staffing model and licences", "Channel mix"] },
+  { slug: "utilities-asset-service", order: 5, confidence: 1, title: "Utilities and manufacturing asset service", industry: "Utilities / Manufacturing",
+    scale: "Illustrative: a large installed base of connected assets with field engineers.",
+    summary: "IoT asset alerts arrive as Platform Events and are correlated into a single Case per incident, which then becomes a Field Service work order that is scheduled and dispatched.",
+    integrationTitles: ["IoT anomaly → Platform Event via Pub/Sub API (Remote Call-In)", "EAM/ERP asset master sync (Batch Data Synchronization)", "Work completion back to EAM (Fire and Forget)", "Spare-parts availability (Request and Reply)", "GIS asset location (Data Virtualization)"],
+    decisionTitles: ["Where alert correlation happens", "Platform Events vs direct REST case insert [verify event allocations]", "Field Service vs EAM-native work management", "Asset hierarchy modelling"] },
+];
+
+/* ---------------- Interview questions (25) ---------------- */
+const Q = (slug, type, difficulty, question, summary, tags, extra = {}) => ({ slug, type, difficulty, question, summary, tags, mustPrepare: false, ...extra });
+const questions = [
+  Q("sc-q01", "SCENARIO", "INTERMEDIATE", "Walk me through a Service Cloud implementation you architected end to end.",
+    "Structured 2-minute walk-through: context → landscape → key decisions → outcomes → what you'd change.", ["storytelling", "architecture"], { mustPrepare: true, implementation: "telecom-contact-centre", full: true,
+    modelAnswer: `Use a **fixed structure** and keep it to about 2 minutes, then invite them to drill in.
+
+1. **Context in one sentence:** the industry, the scale and *why* the project existed.
+2. **Landscape:** channels → Salesforce → middleware → systems of record. Offer to draw it.
+3. **Three decisions with trade-offs.** This is what separates an architect from a configurer.
+4. **The hardest problem, as a short STAR:** what broke and how you fixed it.
+5. **Outcomes:** the KPIs you were measured on, and only numbers you can defend.
+6. **What you'd do differently.** It shows judgement and honesty.
+
+> Use the *Interview Talk Track* tab of the telecom implementation as a worked version of this structure.`,
+    keyPoints: ["Business driver before technology", "A clear landscape with systems of record named", "At least three decisions, each with a trade-off", "Your personal role versus the team's", "Measurable outcomes, or a clear statement of what was measured", "A reflection: what you'd change"],
+    redFlags: ["Listing features without decisions ('we used Omni-Channel and Knowledge…')", "Claiming you did everything alone, or never saying what *you* did", "Numbers you can't explain under follow-up", "Being unable to sketch the landscape when asked"],
+    followUps: [
+      { q: "What was the hardest trade-off you made?", a: "Pick one with real tension, such as Service Cloud Voice vs Open CTI or archive vs storage. Name the options, the criteria, what you gave up and how you mitigated it. End with whether you'd make the same call again." },
+      { q: "What would you do differently?", a: "Give a specific, credible change, like earlier load testing or agreeing retention with Legal sooner, plus what it would have prevented. Avoid answers like 'nothing' or 'more time'." },
+    ] }),
+  Q("sc-q02", "CONCEPTUAL", "INTERMEDIATE", "Queue-based vs skills-based routing in Omni-Channel: how do they work and when do you choose each?",
+    "Mechanics, capacity, skills timeout, Omni-Channel Flow, and a hybrid recommendation.", ["routing", "omni-channel"], { mustPrepare: true, concept: "omni-channel", full: true,
+    modelAnswer: `**Both are push routing. The difference is how the eligible agents are found.**
+
+**Queue-based routing:** work lands in a queue. The queue's *routing configuration* sets its priority against other queues, the routing model (*Most Available* or *Least Active*) and how much capacity the item uses. Agents get work from the queues they belong to. It's simple, transparent and easy for supervisors.
+
+**Skills-based routing:** each work item has *skill requirements*, such as Hindi + Billing, optionally with skill levels. Agents are *service resources* with skills. Omni-Channel offers the item to an available agent who has every required skill and spare capacity. Optional *additional skills* can be dropped after a timeout so work doesn't starve.
+
+| Use queue-based when | Use skills-based when |
+|---|---|
+| Teams are homogeneous, so anyone can take any item | The match depends on attributes of the work (language, product, tier) |
+| Back-office or low-volume work | Queues would multiply (5 languages × 6 products × 3 tiers = 90 queues) |
+| Supervisors want simple ownership | You want one pool of agents matched dynamically |
+
+**In practice I use both, orchestrated by an Omni-Channel Flow.** It classifies the item, routes by skills for real-time channels with a fallback queue, and uses queues for back-office email.`,
+    keyPoints: ["Both are push. Agents don't pick work.", "Routing configuration: priority, routing model, capacity weight", "Skills, levels, service resources, additional skills with a drop timeout", "Omni-Channel Flow as the orchestration point, with fallback", "Presence and capacity decide availability", "Operating it: Omni Supervisor, push timeout, decline reasons"],
+    redFlags: ["'With skills-based routing, agents choose the cases that match their skills'", "A queue for every combination of attributes", "No fallback when no skilled agent is online", "Ignoring presence and capacity", "Assignment rules and Omni-Channel both owning the same cases"],
+    followUps: [
+      { q: "When would you NOT use skills-based routing?", a: "For small, homogeneous teams. When skill data is poor or nobody will own it. Or when segregation is better expressed through queue membership. Skills add governance overhead that only pays off when matching really varies." },
+      { q: "How do you get an urgent case ahead of everything else?", a: "Use **routing priority** on the routing configuration (a lower number means higher priority) and, for skills-based routing, a secondary priority based on a field [verify current feature name]. Watch for starvation of lower-priority work and set a backlog-age alert." },
+    ] }),
+  Q("sc-q03", "CONCEPTUAL", "INTERMEDIATE", "How do entitlements, entitlement processes and milestones enforce SLAs, and how do you pause the clock?",
+    "Process versions, milestone actions, business hours, IsStopped, completion automation.", ["sla", "entitlements"], { mustPrepare: true, concept: "entitlements-milestones", full: true,
+    modelAnswer: `- An **entitlement** records what the customer is owed. It links to an account, asset or service contract and names an **entitlement process**.
+- The **entitlement process** (which is versioned) defines **milestones** such as First Response and Resolution, each with a target time measured in **business hours** and with **warning, violation and success actions**.
+- The case must carry \`EntitlementId\`. **Populating it is not automatic**, so use Flow or Apex.
+- **Completing** a milestone is usually automation setting \`CaseMilestone.CompletionDate\` [verify newer declarative options].
+- **Pausing:** set \`Case.IsStopped = true\` (often from a status such as *Waiting on Customer*). Targets move out by the paused duration.
+- **Governance:** stopping the clock is a policy decision, and some regulators don't allow it.`,
+    keyPoints: ["Entitlement vs process vs milestone", "Business hours and holidays", "Warning, violation and success actions", "EntitlementId population", "Milestone completion automation", "IsStopped and its policy implications", "Process versioning"],
+    redFlags: ["'Entitlements are assigned to cases automatically'", "'Milestones complete themselves when the case closes'", "Using escalation rules as the only SLA mechanism for contractual SLAs", "Stopping the clock with no business or regulatory sign-off"],
+    followUps: [
+      { q: "SLA breaches spiked right after go-live. Where do you look first?", a: "Business hours and holidays, whether EntitlementId is populated on new cases, which process version applies, and whether milestone-completion automation is actually firing. Then check whether 'violations' are really breaches or just milestones that were never completed." },
+      { q: "How do you report SLA attainment?", a: "Use a report on cases with milestones, grouped by entitlement, priority and milestone type, showing violated vs completed. Use reporting snapshots or an analytics dataset for trends [verify field names]." },
+    ] }),
+  Q("sc-q04", "CONCEPTUAL", "INTERMEDIATE", "How does Email-to-Case work end to end, covering routing addresses, threading, limits and loops?",
+    "On-Demand Email-to-Case, header- and token-based threading, daily limits, loop protection.", ["email", "intake"], { mustPrepare: true, concept: "email-web-to-case", full: true,
+    modelAnswer: `**On-Demand Email-to-Case** is the standard approach and runs on Salesforce email services, with no on-premise agent [verify the legacy agent's status].
+
+1. **Flow of mail:** the customer writes to \`support@brand.com\`. The corporate mail server **forwards** to the routing address's Salesforce email-services address, and a Case is created with the routing address's defaults (origin, priority, owner or queue). The email itself is stored as an \`EmailMessage\` and attachments become Files.
+2. **Routing addresses:** use one per brand, mailbox or language. Each is verified, and you can choose whether to create a Task or set defaults.
+3. **Threading:** replies are matched to the existing case through **Lightning threading**, which uses email headers plus a token [verify: replaced the legacy Ref ID]. Matching on the subject line is unreliable.
+4. **Limits:** there is a daily processing limit tied to licences, and size limits per email [verify exact figures]. Peaks over the limit are queued and rejected, so size high-volume mailboxes carefully.
+5. **Loops:** auto-replies can bounce back and forth between systems. Exclude auto-submitted mail and your own domains in auto-response rule criteria, use the built-in loop protection settings [verify], and add a Flow guard on repeat senders.
+6. **Routing after creation:** hand off to Omni-Channel, either from the routing address queue or through a flow.`,
+    keyPoints: ["On-Demand Email-to-Case, not the legacy agent", "Forwarding from the corporate mailbox to the routing address", "Header- and token-based threading", "Daily and size limits [verify]", "Loop prevention in layers", "EmailMessage storage impact on LDV"],
+    redFlags: ["'Replies are matched on the subject line'", "'There are no limits'", "Pointing the MX record straight at Salesforce with no corporate mail server in front", "No plan for replies to closed cases"],
+    followUps: [
+      { q: "A customer replies to a closed case. What happens and what should happen?", a: "The email threads to the closed case as an EmailMessage, and nothing reopens it by default. Define a policy, such as: within N days, reopen via Flow on EmailMessage insert; after N days, create a new case linked as a child. Notify the previous owner." },
+      { q: "One mailbox gets a very high volume at peak. What worries you?", a: "The daily processing limit [verify], storage growth from EmailMessages and attachments, threading accuracy, and routing load. Mitigate with multiple routing addresses or brands, pre-filtering spam upstream, an archive policy, and possibly the web form or messaging for structured requests." },
+    ] }),
+  Q("sc-q05", "TRADE_OFF", "ADVANCED", "You have tens of millions of closed cases and the console is slowing down. What's your data volume and archiving strategy?",
+    "Diagnose first; selectivity, skew, retention policy; compare the three archive options.", ["ldv", "archiving"], { mustPrepare: true, concept: "case-ldv-archiving-sharing", full: true,
+    modelAnswer: `**First, diagnose. Don't assume volume is the cause.**
+- Look at slow list views and reports: are they **non-selective**? Use the Query Plan tool and check the filters on indexed fields [verify selectivity thresholds].
+- Check for **ownership skew** (one user or queue owning huge numbers of records) and **parent skew** (one account with a very large number of cases) [verify ~10k guidance].
+- Check sharing recalculation times and the number of sharing rules.
+
+**Then set the policy with Legal and the business:** what must stay live, what must be retained (and for how long), and who needs to read old cases.
+
+**Then pick the archive option:**
+| Option | Strengths | Weaknesses |
+|---|---|---|
+| Salesforce Archive [verify] | Native, policy-driven, stays in the Salesforce trust boundary | Additional licence; confirm how archived data can be accessed |
+| Custom Big Objects | On-platform, scales to billions of rows | Limited query (index-based), no standard UI or reporting; you build the access layer |
+| Off-platform + Salesforce Connect | Uses the enterprise lake and its retention tooling; in-context read-only access | Connect licence, an OData service to run, external-object limitations |
+
+**Finally, tune what stays:** selective list views, custom indexes, skinny tables (requested through Support), and EmailMessage and Files clean-up.`,
+    keyPoints: ["Diagnose before archiving", "Selectivity, indexes, skinny tables", "Ownership and parent skew", "Retention policy signed off by Legal", "Three archive options with trade-offs", "Include EmailMessage and Files, not just Case", "Safe deletion: verify, then hard delete"],
+    redFlags: ["'Just buy more storage'", "'Big Objects support normal SOQL and reports'", "Deleting without legal retention sign-off", "Forgetting EmailMessages and attachments", "No way for agents to read archived history"],
+    followUps: [
+      { q: "How do you delete millions of cases safely?", a: "Extract and verify (counts and checksums) first. Then use a Bulk API 2.0 hard delete in date-range batches, off-peak, by a dedicated user with Hard Delete permission. Children cascade, so confirm what's included. Monitor lock errors and plan sharing-recalculation impact. Keep an audit log of every batch." },
+      { q: "Agents still need 7 years of history for complaints. Now what?", a: "Keep a read path: an external object via Salesforce Connect on the account, or the archive's native access [verify], plus a documented restore-on-request process for the rare case that needs re-opening." },
+    ] }),
+  Q("sc-q06", "CONCEPTUAL", "FOUNDATION", "Walk me through the Case lifecycle. How would you design statuses, record types and support processes?", "Few, meaningful statuses that drive SLAs and reporting, not one per team.", ["lifecycle"]),
+  Q("sc-q07", "CONCEPTUAL", "ADVANCED", "Tab-based vs status-based capacity: when does status-based capacity matter?", "Long-running work (email cases on hold) that shouldn't block an agent's capacity.", ["routing", "omni-channel"]),
+  Q("sc-q08", "CONCEPTUAL", "INTERMEDIATE", "How do data categories control Knowledge visibility, and how is that different from record sharing?", "Category visibility combined with channels vs record-level sharing; common traps.", ["knowledge"]),
+  Q("sc-q09", "SCENARIO", "INTERMEDIATE", "Assignment rules, escalation rules, Omni-Channel and Flow all route work. How do you stop them fighting each other?", "One routing owner per channel; a documented order of execution.", ["routing", "lifecycle"]),
+  Q("sc-q10", "SCENARIO", "ADVANCED", "Cases sit in queues while agents show as Available. How do you diagnose it?", "Presence configuration, capacity, routing configuration, skills mismatch, push timeout, Supervisor.", ["routing", "omni-channel"]),
+  Q("sc-q11", "SCENARIO", "INTERMEDIATE", "SLA breaches spiked the week after go-live. How do you investigate?", "Business hours, entitlement population, process versions, milestone completion automation.", ["sla"]),
+  Q("sc-q12", "SCENARIO", "INTERMEDIATE", "An auto-reply loop created thousands of cases overnight. Contain it and prevent it recurring.", "Deactivate the address/rule, loop settings, mass clean-up with hard delete considerations.", ["email", "intake"]),
+  Q("sc-q13", "SCENARIO", "INTERMEDIATE", "The bot's containment is low and customers abandon. What do you change?", "Intent coverage, grounding, handoff with context, measuring true deflection.", ["ai", "messaging"]),
+  Q("sc-q14", "DESIGN", "CTA", "Design a multi-channel contact centre for ~2,000 agents (voice, messaging, email) on Service Cloud.", "Channels → routing → capacity → workspace → knowledge → analytics → LDV → DevOps.", ["architecture", "voice", "routing"], { implementation: "telecom-contact-centre" }),
+  Q("sc-q15", "DESIGN", "ADVANCED", "Design a self-service portal for millions of consumers, covering licensing, sharing and deflection.", "Login-based Customer Community, sharing sets, guest security, deflection funnel.", ["portal", "security"]),
+  Q("sc-q16", "DESIGN", "ADVANCED", "Design automatic case creation from IoT asset alerts without creating case storms.", "Correlate upstream, Platform Events, idempotent upsert, case-per-incident.", ["integration", "field-service"], { implementation: "utilities-asset-service" }),
+  Q("sc-q17", "DESIGN", "INTERMEDIATE", "Show order status and return eligibility from an ERP in the console. Design the integration.", "Request and Reply via an Experience API with cache and timeout, vs virtualization vs replication.", ["integration"], { implementation: "d2c-retail-omnichannel" }),
+  Q("sc-q18", "TRADE_OFF", "ADVANCED", "Service Cloud Voice vs keeping existing telephony with Open CTI.", "Native data model and transcription vs sunk cost, IVR migration and vendor lock-in.", ["voice"], { implementation: "telecom-contact-centre", full: true,
+    modelAnswer: `**Frame it as a decision with criteria, not as a product preference.**
+
+| Criterion | Service Cloud Voice | Open CTI with existing telephony |
+|---|---|---|
+| Agent experience | Native softphone in Omni-Channel; VoiceCall record; real-time transcript in the console | Softphone in the console via an adapter; quality depends on the vendor's adapter |
+| Routing and capacity | Voice can share Omni-Channel capacity with digital channels [verify setup options] | Routing stays in the ACD, so capacity across channels is split |
+| Data model | Standard VoiceCall object; calls are reportable alongside cases | You model call records yourself (often as Task records) |
+| AI | Transcription feeds conversation insights and generative features [verify] | Depends on the telephony vendor |
+| Cost and contracts | Telephony consumption plus Salesforce licences [verify] | Uses sunk investment; no IVR rebuild |
+| Risk | IVR and contact-flow migration; new skills | Integration upkeep; a weaker unified view |
+
+**My recommendation logic:** if the telephony contract is up for renewal, or the platform is end-of-life, and unified routing and AI matter, choose Service Cloud Voice (Amazon Connect, or partner telephony if the org is standardised on one of the supported vendors). If the telephony is recent, deeply customised and contracted, keep it behind Open CTI and revisit at renewal.`,
+    keyPoints: ["Criteria-driven comparison", "VoiceCall object and transcription", "Unified Omni-Channel capacity", "IVR migration cost", "Contract timing", "Partner telephony as a middle path"],
+    redFlags: ["'Open CTI is deprecated'", "Ignoring the IVR rebuild effort", "No mention of contract or renewal timing", "Assuming Service Cloud Voice means Amazon Connect only"],
+    followUps: [
+      { q: "The customer has a five-year contract with a cloud contact-centre vendor. Now what?", a: "Check whether that vendor is a supported Service Cloud Voice partner telephony provider [verify list]. If it is, partner telephony gives the native experience without switching vendor. If not, use Open CTI now and revisit at renewal." },
+      { q: "How do you migrate the IVR with zero downtime?", a: "Run in parallel: port a small set of numbers or a single line of business first, replicate the contact flows as code, run both platforms side by side, and cut over number by number with a rollback path at the carrier." },
+    ] }),
+  Q("sc-q19", "TRADE_OFF", "INTERMEDIATE", "Flow vs Apex for high-volume case automation.", "Bulkification, order of execution, testability, ownership, a hybrid pattern.", ["governance"]),
+  Q("sc-q20", "TRADE_OFF", "ADVANCED", "Agentforce agent vs scripted bot vs no bot for a given use case.", "Determinism, risk, cost model [verify], data readiness, measurable deflection.", ["ai"]),
+  Q("sc-q21", "TRADE_OFF", "INTERMEDIATE", "Customer Community vs Customer Community Plus for a support portal.", "Roles and sharing rules and reporting vs scale and cost; sharing sets.", ["portal"]),
+  Q("sc-q22", "DESIGN", "ADVANCED", "How do you protect regulated case data: encryption, monitoring and audit?", "Shield Platform Encryption, Event Monitoring, Field Audit Trail, plus classic controls.", ["security"], { implementation: "bank-complaints" }),
+  Q("sc-q23", "CTA_BOARD", "CTA", "CTA board: present a complaints solution with regulatory SLAs and defend your stop-the-clock design under challenge.", "Where the regulation allows pausing, and how you prove it to an auditor.", ["sla", "security"], { implementation: "bank-complaints" }),
+  Q("sc-q24", "CTA_BOARD", "CTA", "CTA board: two outsourced BPO vendors share one org. Prove vendor A can never see vendor B's cases.", "OWD Private, role branches, queue membership, restriction rules, monitoring.", ["security", "sharing"], { implementation: "telecom-contact-centre", full: true,
+    modelAnswer: `**Layer the controls, then show how you'd *prove* it.**
+
+1. **OWD Private** for Case, Account and Contact, and for any custom object holding case data.
+2. **Role hierarchy with separate branches** per vendor. "Grant Access Using Hierarchies" can't be turned off for standard objects, so no vendor role may sit above another vendor's.
+3. **Vendor-specific queues and skills**, so Omni-Channel only offers vendor-A work to vendor-A agents.
+4. **Sharing rules never target a vendor role** outside its own branch. Escalations transfer ownership; they don't share.
+5. **Defence in depth:**
+   - No *View All* or *Modify All* on Case. Vendor-specific report and dashboard folders.
+   - Restriction Rules where the object supports them [verify Case support].
+   - Field-level security on sensitive fields.
+   - Shield Event Monitoring with Transaction Security policies on exports.
+6. **Knowledge and files:** data category visibility, and files shared only through the record.
+7. **Proof:**
+   - Automated tests that run as vendor users (\`System.runAs\`) and assert zero cross-vendor visibility.
+   - A periodic access review.
+   - Event Monitoring dashboards for anomalous access.
+
+**Expect the challenge "What about a case transferred from A to B?"** Ownership moves visibility with it, and history becomes visible to the new owner. That's intended, so document it and make it part of the vendor contract.`,
+    keyPoints: ["OWD Private", "Grant Access Using Hierarchies can't be disabled for standard objects", "Separate role branches", "Vendor-specific queues and skills", "No cross-branch sharing rules", "Monitoring and export controls", "Automated proof with runAs tests"],
+    redFlags: ["'Just use profiles to hide cases'", "Putting a shared 'BPO manager' role above both vendors", "Using public read-only OWD with page-layout hiding", "No way to evidence the control to an auditor"],
+    followUps: [
+      { q: "Would you put vendors in separate orgs instead?", a: "Only if isolation requirements outweigh the cost of a shared customer view, duplicated configuration and cross-org integration. Usually a single org with a tight sharing model and monitoring is the better trade-off. State the conditions that would flip that decision." },
+      { q: "A vendor-A supervisor needs a cross-vendor dashboard. How?", a: "Give the supervisor aggregated metrics only: a dashboard run as an internal user, or an analytics dataset with row-level security that exposes counts but not records. Never widen their record access." },
+    ] }),
+  Q("sc-q25", "CTA_BOARD", "CTA", "CTA board: three business units want different service processes. Single org or multi-org?", "Org strategy criteria, shared customer, governance, licensing, integration cost.", ["governance", "architecture"]),
+];
+
+const TAGS = ["architecture", "storytelling", "routing", "omni-channel", "sla", "entitlements", "email", "intake", "ldv", "archiving", "lifecycle", "knowledge", "ai", "messaging", "voice", "portal", "security", "sharing", "integration", "field-service", "governance"];
+
+return { PATTERNS, clouds, THEMES, concepts, implementations, questions, TAGS };
+})();
+</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: "strict",
+  theme: "base",
+  themeVariables: {
+    primaryColor: "#eef2ff", primaryBorderColor: "#6366f1", primaryTextColor: "#1e1b4b",
+    lineColor: "#64748b", secondaryColor: "#f1f5f9", tertiaryColor: "#fff7ed",
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif", fontSize: "14px",
+  },
+  // SVG text labels: Mermaid measures and wraps them itself, so they are never clipped.
+  htmlLabels: false,
+  flowchart: { curve: "basis" },
+});
+
+const D = window.DATA;
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+/* ======================= Utilities ======================= */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+/* Mermaid registry: md() and views call mm(code) to place a diagram container. */
+const MMD = [];
+const mm = (code, extraClass = "") => { const i = MMD.push(code) - 1; return `<div class="mmd loading ${extraClass}" data-mmd="${i}"></div>`; };
+let mmdSeq = 0;
+window.__renderErrors = [];
+window.__rendered = 0;
+async function renderMermaidIn(root) {
+  for (const el of $$(".mmd[data-mmd]:not([data-done])", root)) {
+    el.setAttribute("data-done", "1");
+    const code = MMD[+el.dataset.mmd];
+    const id = `mmd-${++mmdSeq}`;
+    try {
+      const { svg } = await mermaid.render(id, code);
+      el.classList.remove("loading");
+      el.innerHTML = svg;
+      window.__rendered++;
+    } catch (e) {
+      document.getElementById("d" + id)?.remove();
+      el.classList.remove("loading");
+      el.classList.add("mmd-error");
+      el.textContent = "Diagram error: " + (e?.message || e);
+      window.__renderErrors.push({ code: code.slice(0, 80), error: String(e?.message || e) });
+    }
+  }
+}
+
+/* ---- Minimal Markdown (GFM subset): headings, lists (nested), tables, quotes, code, mermaid fences ---- */
+function inline(s) {
+  s = esc(s);
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\[verify([^\]]*)\]/g, (m, r) => `<span class="verify" title="Needs verification. Listed in PLAN.md">⚑ verify${r}</span>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*/g, "$1<em>$2</em>");
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${codes[+i]}</code>`);
+  return s;
+}
+function mdTable(rows) {
+  const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  const head = cells(rows[0]);
+  const body = rows.slice(1).filter((r) => !/^\|\s*:?-{2,}/.test(r));
+  return `<div class="overflow-x-auto"><table><thead><tr>${head.map((h) => `<th>${inline(h)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function mdList(items) {
+  let html = ""; const stack = [];
+  for (const it of items) {
+    while (stack.length && it.indent < stack.at(-1).indent) html += `</li></${stack.pop().tag}>`;
+    if (!stack.length || it.indent > stack.at(-1).indent) {
+      const tag = it.ordered ? "ol" : "ul"; html += `<${tag}><li>${inline(it.text)}`; stack.push({ indent: it.indent, tag });
+    } else html += `</li><li>${inline(it.text)}`;
+  }
+  while (stack.length) html += `</li></${stack.pop().tag}>`;
+  return html;
+}
+function md(src) {
+  if (!src) return "";
+  const lines = String(src).replace(/\r/g, "").split("\n");
+  const out = []; let i = 0;
+  const isBlockStart = (l) => /^```|^#{1,4}\s|^\||^>|^\s*([-*]|\d+\.)\s+/.test(l);
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) {
+      const lang = l.slice(3).trim(); const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      out.push(lang === "mermaid" ? mm(buf.join("\n")) : `<pre><code>${esc(buf.join("\n"))}</code></pre>`);
+      continue;
+    }
+    if (/^\s*$/.test(l)) { i++; continue; }
+    const h = l.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { const lvl = Math.min(h[1].length + 1, 4); out.push(`<h${lvl}>${inline(h[2])}</h${lvl}>`); i++; continue; }
+    if (/^\|/.test(l)) { const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]); out.push(mdTable(rows)); continue; }
+    if (/^>/.test(l)) { const buf = []; while (i < lines.length && /^>/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, "")); out.push(`<blockquote>${md(buf.join("\n"))}</blockquote>`); continue; }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const items = [];
+      while (i < lines.length) {
+        const m = lines[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+        if (m) { items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), text: m[3] }); i++; }
+        else if (items.length && /^\s{2,}\S/.test(lines[i])) { items.at(-1).text += " " + lines[i].trim(); i++; }
+        else break;
+      }
+      out.push(mdList(items)); continue;
+    }
+    const buf = [];
+    while (i < lines.length && !/^\s*$/.test(lines[i]) && !isBlockStart(lines[i])) buf.push(lines[i++]);
+    out.push(`<p>${inline(buf.join(" "))}</p>`);
+  }
+  return out.join("\n");
+}
+
+/* ======================= Labels & chips ======================= */
+const TYPE = { SCENARIO: "Scenario", CONCEPTUAL: "Conceptual", DESIGN: "Design", TRADE_OFF: "Trade-off", CTA_BOARD: "CTA board" };
+const TYPE_CLS = { SCENARIO: "bg-sky-50 text-sky-700", CONCEPTUAL: "bg-violet-50 text-violet-700", DESIGN: "bg-emerald-50 text-emerald-700", TRADE_OFF: "bg-orange-50 text-orange-700", CTA_BOARD: "bg-rose-50 text-rose-700" };
+const DIFF = { FOUNDATION: "Foundation", INTERMEDIATE: "Intermediate", ADVANCED: "Advanced", CTA: "CTA" };
+const DIFF_LVL = { FOUNDATION: 1, INTERMEDIATE: 2, ADVANCED: 3, CTA: 4 };
+const KIND_CLS = { STANDARD: "bg-slate-100 text-slate-700", CUSTOM: "bg-indigo-50 text-indigo-700", BIG_OBJECT: "bg-amber-50 text-amber-800", EXTERNAL_OBJECT: "bg-teal-50 text-teal-700", PLATFORM_EVENT: "bg-fuchsia-50 text-fuchsia-700" };
+const PATTERN_HELP = {
+  REQUEST_REPLY: "Salesforce calls out and waits for the response before continuing. Use it when the user or process needs the answer now. Mind callout timeouts and governor limits.",
+  FIRE_AND_FORGET: "Salesforce sends a message and doesn't wait for it to be processed. Use it when the transaction mustn't depend on the remote system. You need acknowledgement, a callback and retries.",
+  BATCH_DATA_SYNC: "Scheduled bulk movement of data in either direction. Use it for large volumes with no real-time need. Plan reconciliation and processing windows.",
+  REMOTE_CALL_IN: "An external system creates, reads, updates or deletes Salesforce data through APIs or events. Use it when the external system owns the trigger.",
+  UI_UPDATE: "The Salesforce UI reflects changes without a manual refresh, for example Platform Events or CDC via empApi. Use it when users must see changes as they happen.",
+  DATA_VIRTUALIZATION: "Data stays in the external system and is read in real time, for example Salesforce Connect external objects. Use it when data is needed in context but shouldn't be copied.",
+};
+const typeChip = (t) => `<span class="chip ${TYPE_CLS[t]}">${TYPE[t]}</span>`;
+const diffChip = (d) => `<span class="chip bg-slate-100 text-slate-700" title="Difficulty">${"●".repeat(DIFF_LVL[d])}${"○".repeat(4 - DIFF_LVL[d])} ${DIFF[d]}</span>`;
+const starChip = `<span class="chip bg-amber-100 text-amber-800" title="Must-prepare">★ Must-prepare</span>`;
+const compositeBadge = `<span class="chip bg-teal-50 text-teal-700 border border-teal-200" title="Implementations are realistic composites, not real customers">◆ Realistic composite</span>`;
+const patternChip = (p) => `<span class="chip bg-indigo-50 text-indigo-700" title="${esc(D.PATTERNS[p].full)}">${esc(D.PATTERNS[p].label)}</span>`;
+
+/* ======================= Progress (sample, in memory) ======================= */
+const PROGRESS = {};
+D.concepts.forEach((c) => (PROGRESS[`CONCEPT:${c.slug}`] = c.confidence));
+D.implementations.forEach((m) => (PROGRESS[`IMPLEMENTATION:${m.slug}`] = m.confidence));
+Object.assign(PROGRESS, { "QUESTION:sc-q01": 3, "QUESTION:sc-q02": 4, "QUESTION:sc-q03": 3, "QUESTION:sc-q05": 2, "QUESTION:sc-q18": 3 });
+const CONF_LABEL = ["", "Not yet", "Shaky", "Getting there", "Solid", "Interview-ready"];
+function dots(v, size = "w-2 h-2") {
+  return `<span class="inline-flex gap-0.5 align-middle" title="Confidence ${v || 0}/5">${[1, 2, 3, 4, 5].map((n) => `<span class="${size} rounded-full ${n <= (v || 0) ? "bg-indigo-500" : "bg-slate-200"}"></span>`).join("")}</span>`;
+}
+function rater(key) {
+  const v = PROGRESS[key] || 0;
+  return `<div class="flex items-center gap-2 flex-wrap" data-rater="${key}">
+    <span class="text-xs text-slate-500">Your confidence:</span>
+    ${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${n}" title="${CONF_LABEL[n]}" class="w-8 h-8 rounded-lg text-sm font-semibold border ${n === v ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"}">${n}</button>`).join("")}
+    <span class="text-xs text-slate-500" data-rate-label>${v ? CONF_LABEL[v] : "Not rated"}</span></div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rate]"); if (!b) return;
+  const wrap = b.closest("[data-rater]"); const key = wrap.dataset.rater; const n = +b.dataset.rate;
+  PROGRESS[key] = n;
+  $$("[data-rate]", wrap).forEach((x) => { const on = +x.dataset.rate === n; x.className = `w-8 h-8 rounded-lg text-sm font-semibold border ${on ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"}`; });
+  $("[data-rate-label]", wrap).textContent = CONF_LABEL[n];
+  toast(`Saved confidence ${n}/5 (${CONF_LABEL[n]}). In the app this upserts StudyProgress through /api/progress.`);
+});
+function ring(pct, size = 64) {
+  const r = (size - 8) / 2, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="${pct}% confidence">
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#4f46e5" stroke-width="6" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
+    <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" font-size="${size / 4.4}" font-weight="700" fill="#1e1b4b">${pct}%</text></svg>`;
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 3800);
+}
+
+/* ======================= Layout pieces ======================= */
+const card = (inner, cls = "") => `<div class="bg-white border border-slate-200 rounded-xl ${cls}">${inner}</div>`;
+const sectionTitle = (t, sub = "") => `<div class="mb-3"><h2 class="text-lg font-semibold text-slate-900">${t}</h2>${sub ? `<p class="text-sm text-slate-500">${sub}</p>` : ""}</div>`;
+const findCloud = (s) => D.clouds.find((c) => c.slug === s);
+const findConcept = (s) => D.concepts.find((c) => c.slug === s);
+const findImpl = (s) => D.implementations.find((c) => c.slug === s);
+const findQ = (s) => D.questions.find((q) => q.slug === s);
+
+function setCrumbs(parts) {
+  $("#crumbs").innerHTML = parts.map((p, i) => i < parts.length - 1 && p[1]
+    ? `<a class="hover:text-indigo-700" href="${p[1]}">${esc(p[0])}</a><span class="mx-2 text-slate-300">/</span>`
+    : `<span class="text-slate-800 font-medium">${esc(p[0])}</span>`).join("");
+}
+function renderSidenav(route) {
+  const link = (href, label, active, extra = "") => `<a href="${href}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg ${active ? "bg-indigo-50 text-indigo-800 font-medium" : "text-slate-600 hover:bg-slate-50"}">${label}${extra}</a>`;
+  const r = route.join("/");
+  $("#sidenav").innerHTML = `
+    ${link("#/", "⌂&nbsp; Home", r === "")}
+    <div class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Clouds</div>
+    ${D.clouds.map((c) => link(`#/cloud/${c.slug}`, esc(c.name), route[0] === "cloud" && route[1] === c.slug,
+      c.status === "PLANNED" ? `<span class="ml-auto chip bg-slate-100 text-slate-500">planned</span>` : `<span class="ml-auto">${dots(Math.round(c.sampleConfidence / 20), "w-1.5 h-1.5")}</span>`)).join("")}
+    <div class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Interview prep</div>
+    ${link("#/interview", "Question bank", route[0] === "interview", `<span class="ml-auto text-xs text-slate-400">${D.questions.length}</span>`)}
+    ${link("#/practice", "Practice mode", route[0] === "practice")}
+    <div class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Admin</div>
+    ${link("#/admin/concept", "Content forms", route[0] === "admin" && route[1] !== "transfer", `<span class="ml-auto text-xs">🔒</span>`)}
+    ${link("#/admin/transfer", "Export / Import", route[0] === "admin" && route[1] === "transfer", `<span class="ml-auto text-xs">🔒</span>`)}`;
+}
+
+/* ======================= (a) Home ======================= */
+function viewHome() {
+  setCrumbs([["Home"]]);
+  const sc = findCloud("service-cloud");
+  const must = D.questions.filter((q) => q.mustPrepare);
+  const weakest = [...D.concepts].sort((a, b) => a.confidence - b.confidence).slice(0, 4);
+  return `
+  <section class="mb-8">
+    <p class="text-sm font-medium text-indigo-700">Architect Compass</p>
+    <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mt-1">Explain any Salesforce cloud with confidence.</h1>
+    <p class="text-slate-600 mt-2 max-w-2xl">Concepts, realistic implementations, integrations and interview prep, one cloud at a time. Progress below is <em>sample data</em>.</p>
+  </section>
+  <section class="mb-10">
+    ${sectionTitle("Clouds", "Each cloud follows the same structure: concepts → implementations → interview prep.")}
+    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4" data-testid="cloud-grid">
+      ${D.clouds.map((c) => {
+        const active = c.status === "ACTIVE";
+        return `<a href="#/cloud/${c.slug}" class="group bg-white border ${active ? "border-indigo-200 hover:border-indigo-400" : "border-slate-200 hover:border-slate-300"} rounded-xl p-5 flex flex-col gap-4 transition">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="font-semibold text-slate-900 group-hover:text-indigo-700">${esc(c.name)}</div>
+              <div class="mt-1">${active ? `<span class="chip bg-emerald-50 text-emerald-700">Active</span>` : `<span class="chip bg-slate-100 text-slate-500">Planned</span>`}</div>
+            </div>
+            ${active ? ring(c.sampleConfidence) : `<div class="w-16 h-16 rounded-full border-4 border-dashed border-slate-200 grid place-items-center text-xs text-slate-400">—</div>`}
+          </div>
+          <p class="text-sm text-slate-600 flex-1">${esc(c.summary)}</p>
+          <div class="grid grid-cols-3 text-center text-xs border-t border-slate-100 pt-3">
+            <div><div class="text-base font-semibold text-slate-900">${c.counts.concepts}</div><div class="text-slate-500">concepts</div></div>
+            <div><div class="text-base font-semibold text-slate-900">${c.counts.implementations}</div><div class="text-slate-500">case studies</div></div>
+            <div><div class="text-base font-semibold text-slate-900">${c.counts.questions}</div><div class="text-slate-500">questions</div></div>
+          </div>
+        </a>`;
+      }).join("")}
+    </div>
+  </section>
+  <section class="grid lg:grid-cols-5 gap-6">
+    ${card(`<div class="p-5">
+      <div class="flex items-center justify-between mb-3"><h2 class="font-semibold text-slate-900">★ Must-prepare questions</h2><a class="text-sm text-indigo-700 hover:underline" href="#/practice?must=1">Practise all →</a></div>
+      <ul class="divide-y divide-slate-100">${must.map((q) => `<li class="py-2.5 flex items-center gap-3">
+        <span class="mono text-xs text-slate-400 w-14 shrink-0">${q.slug.toUpperCase()}</span>
+        <a class="flex-1 text-sm text-slate-800 hover:text-indigo-700" href="#/interview/q/${q.slug}">${esc(q.question)}</a>
+        ${dots(PROGRESS["QUESTION:" + q.slug])}</li>`).join("")}</ul></div>`, "lg:col-span-3")}
+    ${card(`<div class="p-5">
+      <h2 class="font-semibold text-slate-900 mb-3">Weakest concepts</h2>
+      <ul class="space-y-2.5">${weakest.map((c) => `<li class="flex items-center gap-3"><a class="flex-1 text-sm text-slate-800 hover:text-indigo-700" href="#/cloud/service-cloud/concept/${c.slug}">${esc(c.title)}</a>${dots(c.confidence)}</li>`).join("")}</ul>
+      <p class="text-xs text-slate-500 mt-4">Calculated from your StudyProgress ratings (lowest confidence, then least recently reviewed).</p></div>`, "lg:col-span-2")}
+  </section>`;
+}
+
+/* ======================= (b) Cloud overview ======================= */
+function viewCloud(slug) {
+  const c = findCloud(slug);
+  if (!c) return notFound();
+  setCrumbs([["Home", "#/"], [c.name]]);
+  if (c.status === "PLANNED") {
+    return `<h1 class="text-2xl font-bold text-slate-900">${esc(c.name)}</h1><p class="text-slate-600 mt-2 max-w-2xl">${esc(c.summary)}</p>
+    ${card(`<div class="p-8 text-center">
+      <div class="text-4xl mb-2">🧭</div><h2 class="font-semibold text-slate-900">No content yet</h2>
+      <p class="text-sm text-slate-600 mt-1 max-w-lg mx-auto">This cloud uses exactly the same pages as Service Cloud. To add content, either create <code class="mono text-xs bg-slate-100 px-1 rounded">content/${c.slug}/*.json</code> and run <code class="mono text-xs bg-slate-100 px-1 rounded">npx prisma db seed</code>, or use the admin forms.</p>
+      <a href="#/admin/concept" class="inline-block mt-4 text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Add first concept</a></div>`, "mt-6")}`;
+  }
+  const byTheme = D.THEMES.map((t) => [t, D.concepts.filter((x) => x.theme === t).sort((a, b) => a.order - b.order)]).filter(([, l]) => l.length);
+  const typeCounts = Object.keys(TYPE).map((t) => [t, D.questions.filter((q) => q.type === t).length]);
+  return `
+  <div class="flex flex-col md:flex-row md:items-end gap-4 mb-6">
+    <div class="flex-1">
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-900">${esc(c.name)}</h1>
+      <p class="text-slate-600 mt-2 max-w-3xl">${esc(c.summary)}</p>
+    </div>
+    <div class="flex items-center gap-4">${ring(c.sampleConfidence, 72)}<div class="text-sm text-slate-600"><div><strong class="text-slate-900">${c.counts.concepts}</strong> concepts</div><div><strong class="text-slate-900">${c.counts.implementations}</strong> implementations</div><div><strong class="text-slate-900">${c.counts.questions}</strong> questions</div></div></div>
+  </div>
+  <section class="mb-8">${sectionTitle("Concept map", "How the building blocks connect. Open any concept from the list below.")}${mm(c.conceptMapMermaid)}</section>
+  <section class="mb-10">
+    ${sectionTitle("Concepts", "Grouped by theme. Pages marked <span class='chip bg-indigo-50 text-indigo-700'>full sample</span> show the complete concept template in this mockup.")}
+    <div class="space-y-6">
+    ${byTheme.map(([t, list]) => `<div><h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">${t}</h3>
+      <div class="grid md:grid-cols-2 gap-3">${list.map((x) => `
+        <a href="#/cloud/${slug}/concept/${x.slug}" class="bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-4 flex gap-3">
+          <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold grid place-items-center shrink-0">${x.order}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap"><span class="font-medium text-slate-900">${esc(x.title)}</span>${x.full ? `<span class="chip bg-indigo-50 text-indigo-700">full sample</span>` : ""}</div>
+            <p class="text-sm text-slate-600 mt-1 line-clamp-2">${inline(x.summary)}</p>
+          </div>
+          <div class="shrink-0 pt-1">${dots(x.confidence)}</div>
+        </a>`).join("")}</div></div>`).join("")}
+    </div>
+  </section>
+  <section class="mb-10">
+    ${sectionTitle("Implementations", "Five end-to-end case studies, each in a different industry. All are realistic composites.")}
+    <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+      ${D.implementations.map((m) => `<a href="#/cloud/${slug}/impl/${m.slug}/problem" class="bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-5 flex flex-col gap-2">
+        <div class="flex items-center gap-2 flex-wrap"><span class="chip bg-slate-100 text-slate-700">${esc(m.industry)}</span>${m.full ? `<span class="chip bg-indigo-50 text-indigo-700">full sample</span>` : ""}</div>
+        <div class="font-semibold text-slate-900">${esc(m.title)}</div>
+        <p class="text-sm text-slate-600 flex-1">${inline(m.summary)}</p>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500"><span>${compositeBadge}</span>${dots(m.confidence)}</div>
+      </a>`).join("")}
+    </div>
+  </section>
+  <section>
+    ${card(`<div class="p-5 flex flex-col md:flex-row md:items-center gap-4">
+      <div class="flex-1"><h2 class="font-semibold text-slate-900">Interview prep · ${D.questions.length} questions</h2>
+      <div class="flex flex-wrap gap-2 mt-2">${typeCounts.map(([t, n]) => `<span class="chip ${TYPE_CLS[t]}">${TYPE[t]} · ${n}</span>`).join("")}<span class="chip bg-amber-100 text-amber-800">★ 5 must-prepare</span></div></div>
+      <div class="flex gap-2"><a href="#/interview?cloud=${slug}" class="text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-200 hover:border-indigo-300">Question bank</a><a href="#/practice" class="text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Practice</a></div></div>`)}
+  </section>`;
+}
+
+/* ======================= (c) Concept ======================= */
+function viewConcept(cloudSlug, slug) {
+  const c = findConcept(slug); const cloud = findCloud(cloudSlug);
+  if (!c || !cloud) return notFound();
+  setCrumbs([["Home", "#/"], [cloud.name, `#/cloud/${cloudSlug}`], [c.title]]);
+  const sorted = [...D.concepts].sort((a, b) => a.order - b.order);
+  const idx = sorted.indexOf(c), prev = sorted[idx - 1], next = sorted[idx + 1];
+  const related = D.questions.filter((q) => q.concept === slug || (c.tags || []).some((t) => q.tags.includes(t))).slice(0, 5);
+  const header = `
+    <div class="mb-6">
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-2"><span class="chip bg-slate-100 text-slate-600">Concept ${c.order} of ${sorted.length}</span><span>${esc(c.theme)}</span></div>
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-900">${esc(c.title)}</h1>
+      <p class="text-slate-600 mt-2 max-w-3xl">${inline(c.summary)}</p>
+      <div class="mt-4">${rater("CONCEPT:" + slug)}</div>
+    </div>`;
+  const pager = `<div class="flex justify-between mt-10 pt-6 border-t border-slate-200 text-sm">
+      ${prev ? `<a class="text-indigo-700 hover:underline" href="#/cloud/${cloudSlug}/concept/${prev.slug}">← ${esc(prev.title)}</a>` : "<span></span>"}
+      ${next ? `<a class="text-indigo-700 hover:underline" href="#/cloud/${cloudSlug}/concept/${next.slug}">${esc(next.title)} →</a>` : "<span></span>"}</div>`;
+  if (!c.full) {
+    return header + card(`<div class="p-6"><h2 class="font-semibold text-slate-900">Full content arrives with the Phase 2 seed</h2>
+      <p class="text-sm text-slate-600 mt-1">Every concept page has the same sections: simple explanation, analogy, worked example, diagram, key points, limits and gotchas, "How to say this in an interview", and common follow-ups. Open a full sample to see the complete template:</p>
+      <div class="flex gap-2 mt-4 flex-wrap"><a class="text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-600 text-white" href="#/cloud/${cloudSlug}/concept/omni-channel">Omni-Channel routing</a><a class="text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-200" href="#/cloud/${cloudSlug}/concept/entitlements-milestones">Entitlements, milestones and SLAs</a></div></div>`) + pager;
+  }
+  const sec = (id, title, body, icon = "") => `<section id="${id}" class="scroll-mt-24">${card(`<div class="p-5 md:p-6"><h2 class="text-base font-semibold text-slate-900 mb-3">${icon} ${title}</h2>${body}</div>`)}</section>`;
+  const toc = [["simple", "Simple explanation"], ["analogy", "Real-world analogy"], ["example", "Worked example"], ["diagram", "Diagram"], ["keypoints", "Key points"], ["gotchas", "Limits and gotchas"], ["interview", "How to say this in an interview"], ["followups", "Common follow-ups"]];
+  return `${header}
+  <div class="grid lg:grid-cols-[1fr_240px] gap-6">
+    <div class="space-y-5 min-w-0">
+      ${sec("simple", "Simple explanation", `<div class="md">${md(c.simpleExplanation)}</div>`, "💡")}
+      ${sec("analogy", "Real-world analogy", `<div class="md">${md(c.analogy)}</div>`, "🚕")}
+      ${sec("example", "Worked example", `<div class="md">${md(c.example)}</div>`, "🛠")}
+      ${sec("diagram", "Diagram", mm(c.diagramMermaid), "🗺")}
+      ${sec("keypoints", "Key points", `<ul class="space-y-2">${c.keyPoints.map((k) => `<li class="flex gap-2 text-sm text-slate-700"><span class="text-indigo-500 mt-0.5">✔</span><span>${inline(k)}</span></li>`).join("")}</ul>`, "📌")}
+      ${sec("gotchas", "Limits and gotchas", `<div class="md">${md(c.limitsAndGotchas)}</div>`, "⚠️")}
+      <section id="interview" class="scroll-mt-24"><div class="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-5 md:p-6">
+        <h2 class="text-base font-semibold text-indigo-900 mb-3">🎤 How to say this in an interview</h2><div class="md">${md(c.interviewAngle)}</div></div></section>
+      ${sec("followups", "Common follow-ups", `<div class="divide-y divide-slate-100">${c.followUps.map((f, i) => followUpItem(f, i)).join("")}</div>`, "↪")}
+    </div>
+    <aside class="space-y-4 lg:sticky lg:top-24 self-start">
+      ${card(`<div class="p-4"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">On this page</div>
+        <nav class="flex flex-col gap-1 text-sm">${toc.map(([id, t]) => `<a class="text-slate-600 hover:text-indigo-700" href="javascript:void(0)" data-scroll="${id}">${t}</a>`).join("")}</nav></div>`)}
+      ${card(`<div class="p-4"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Related questions</div>
+        <ul class="space-y-2 text-sm">${related.map((q) => `<li><a class="text-slate-700 hover:text-indigo-700" href="#/interview/q/${q.slug}">${q.mustPrepare ? "★ " : ""}${esc(q.question)}</a></li>`).join("")}</ul></div>`)}
+      ${card(`<div class="p-4"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tags</div><div class="flex flex-wrap gap-1.5">${(c.tags || []).map((t) => `<a href="#/interview?tag=${t}" class="chip bg-slate-100 text-slate-600 hover:bg-indigo-50">#${t}</a>`).join("")}</div></div>`)}
+    </aside>
+  </div>${pager}`;
+}
+function followUpItem(f, i) {
+  return `<details class="py-3 group" ${i === 0 ? "open" : ""}><summary class="flex items-start gap-2 text-sm font-medium text-slate-800"><span class="chev transition text-slate-400 mt-0.5">▸</span><span>${inline(f.q)}</span></summary>
+    <div class="md mt-2 pl-5 text-sm">${md(f.a)}</div></details>`;
+}
+document.addEventListener("click", (e) => { const a = e.target.closest("[data-scroll]"); if (a) document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: "smooth" }); });
+
+/* ======================= (d) Implementation ======================= */
+const TABS = [["problem", "Problem"], ["solution", "Solution"], ["landscape", "System Landscape"], ["datamodel", "Data Model"], ["integrations", "Integrations"], ["decisions", "Key Decisions & Trade-offs"], ["talktrack", "Interview Talk Track"]];
+function viewImpl(cloudSlug, slug, tab = "problem") {
+  const m = findImpl(slug); const cloud = findCloud(cloudSlug);
+  if (!m || !cloud) return notFound();
+  if (!TABS.some(([t]) => t === tab)) tab = "problem";
+  setCrumbs([["Home", "#/"], [cloud.name, `#/cloud/${cloudSlug}`], [m.title, `#/cloud/${cloudSlug}/impl/${slug}/problem`], [TABS.find(([t]) => t === tab)[1]]]);
+  const header = `<div class="mb-5">
+    <div class="flex items-center gap-2 flex-wrap mb-2"><span class="chip bg-slate-100 text-slate-700">${esc(m.industry)}</span>${compositeBadge}${(m.tags || []).map((t) => `<span class="chip bg-slate-50 text-slate-500">#${t}</span>`).join("")}</div>
+    <h1 class="text-2xl md:text-3xl font-bold text-slate-900">${esc(m.title)}</h1>
+    <p class="text-slate-600 mt-2 max-w-3xl">${inline(m.summary)}</p>
+    <p class="text-xs text-slate-500 mt-2">${esc(m.scale)}</p>
+    <div class="mt-3">${rater("IMPLEMENTATION:" + slug)}</div></div>`;
+  const tabs = `<div class="flex gap-1 overflow-x-auto border-b border-slate-200 mb-6 -mx-1 px-1" role="tablist">
+    ${TABS.map(([t, label]) => `<a role="tab" aria-selected="${t === tab}" href="#/cloud/${cloudSlug}/impl/${slug}/${t}" class="tab-btn whitespace-nowrap px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent rounded-t-lg">${label}</a>`).join("")}</div>`;
+  let body;
+  if (!m.full) {
+    body = tab === "problem"
+      ? card(`<div class="p-6 md space-y-4"><p>${inline(m.summary)}</p><h3>Planned integrations</h3><ul>${m.integrationTitles.map((t) => `<li>${inline(t)}</li>`).join("")}</ul><h3>Planned decisions</h3><ul>${m.decisionTitles.map((t) => `<li>${inline(t)}</li>`).join("")}</ul>
+        <blockquote><p>All seven tabs are authored in the Phase 2 seed. <a href="#/cloud/${cloudSlug}/impl/telecom-contact-centre/problem">Open the telecom implementation</a> to see every tab fully populated.</p></blockquote></div>`)
+      : card(`<div class="p-8 text-center text-sm text-slate-600">This tab is authored in the Phase 2 seed. <a class="text-indigo-700 underline" href="#/cloud/${cloudSlug}/impl/telecom-contact-centre/${tab}">See this tab in the telecom sample →</a></div>`);
+    return header + tabs + body;
+  }
+  const block = (title, html, cls = "") => card(`<div class="p-5 md:p-6"><h2 class="text-base font-semibold text-slate-900 mb-3">${title}</h2><div class="md">${html}</div></div>`, cls);
+  switch (tab) {
+    case "problem":
+      body = `<div class="grid lg:grid-cols-2 gap-5">${block("Problem statement", md(m.problemStatement))}${block("Business context", md(m.businessContext))}</div>`; break;
+    case "solution":
+      body = `<div class="space-y-5">${block("Solution overview", md(m.solution))}
+        <div class="grid lg:grid-cols-3 gap-5">${block("🔐 Security and sharing", md(m.securityAndSharing))}${block("📈 LDV and performance", md(m.ldvAndPerformance))}${block("🧰 Governance and DevOps", md(m.governanceAndDevOps))}</div></div>`; break;
+    case "landscape":
+      body = `<div class="space-y-4">${mm(m.landscapeDiagramMermaid)}
+        <div class="grid sm:grid-cols-3 gap-3 text-xs text-slate-600">
+          <div class="bg-white border border-slate-200 rounded-lg p-3"><strong class="text-slate-800">Solid arrows</strong>: real-time or event traffic</div>
+          <div class="bg-white border border-slate-200 rounded-lg p-3"><strong class="text-slate-800">Dotted arrows</strong>: batch or virtualized access</div>
+          <div class="bg-white border border-slate-200 rounded-lg p-3"><strong class="text-slate-800">Cylinders</strong>: systems of record outside Salesforce</div></div></div>`; break;
+    case "datamodel":
+      body = `<div class="space-y-5">${mm(m.dataModelDiagramMermaid)}
+        ${card(`<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="p-3">Object</th><th class="p-3">Kind</th><th class="p-3">Key fields</th><th class="p-3">Relationships</th><th class="p-3">Purpose</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">${m.dataEntities.map((e) => `<tr class="align-top"><td class="p-3 font-medium text-slate-900 mono text-xs">${esc(e.objectName)}</td><td class="p-3"><span class="chip ${KIND_CLS[e.kind]}">${e.kind.replace("_", " ").toLowerCase()}</span></td>
+          <td class="p-3 text-slate-600"><ul class="space-y-0.5">${e.keyFields.map((f) => `<li class="mono text-xs">${esc(f)}</li>`).join("")}</ul></td><td class="p-3 text-slate-600">${inline(e.relationships)}</td><td class="p-3 text-slate-600">${inline(e.purpose)}</td></tr>`).join("")}</tbody></table></div>`)}</div>`; break;
+    case "integrations": {
+      const counts = {}; m.integrations.forEach((x) => (counts[x.pattern] = (counts[x.pattern] || 0) + 1));
+      body = `<div class="flex flex-wrap gap-2 mb-4">${Object.entries(counts).map(([p, n]) => `<span class="chip bg-indigo-50 text-indigo-700">${esc(D.PATTERNS[p].label)} × ${n}</span>`).join("")}</div>
+      <div class="space-y-4">${m.integrations.map((x, i) => card(`<div class="p-5">
+        <div class="flex items-start gap-3 flex-wrap"><div class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-semibold grid place-items-center">${i + 1}</div>
+          <div class="flex-1 min-w-0"><h3 class="font-semibold text-slate-900">${esc(x.name)}</h3>
+          <div class="text-sm text-slate-600 mt-0.5">${esc(x.source)} <span class="text-slate-400">${x.direction === "BIDIRECTIONAL" ? "⇄" : "→"}</span> ${esc(x.target)} <span class="chip bg-slate-100 text-slate-600 ml-1">${x.direction.toLowerCase()}</span></div></div>
+          ${patternChip(x.pattern)}</div>
+        <div class="mt-4 rounded-lg bg-indigo-50/60 border border-indigo-100 p-3"><div class="text-xs font-semibold text-indigo-900 mb-1">Why this pattern</div><div class="md text-sm">${md(x.rationale)}</div></div>
+        <dl class="grid md:grid-cols-2 gap-x-6 gap-y-3 mt-4 text-sm">
+          ${[["Protocol / API", x.protocol], ["Middleware", x.middleware], ["Frequency / volume", x.frequency], ["Error handling and retry", x.errorHandling], ["Security / auth", x.security]].map(([k, v]) => `<div><dt class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${k}</dt><dd class="text-slate-700 mt-0.5">${inline(v)}</dd></div>`).join("")}
+        </dl></div>`)).join("")}</div>`; break; }
+    case "decisions":
+      body = `<div class="space-y-4">${m.decisions.map((d, i) => card(`<div class="p-5 md:p-6">
+        <div class="flex items-center gap-2 mb-1"><span class="chip bg-slate-900 text-white">ADR-${String(i + 1).padStart(2, "0")}</span><h3 class="font-semibold text-slate-900">${esc(d.title)}</h3></div>
+        <p class="text-sm text-slate-600"><strong class="text-slate-800">Context:</strong> ${inline(d.context)}</p>
+        <p class="text-sm text-slate-800 mt-2 font-medium">${inline(d.decision)}</p>
+        <div class="grid md:grid-cols-${d.options.length > 3 ? 4 : 3} gap-2 mt-3">${d.options.map((o, j) => { const on = j === d.chosenIdx; return `<div class="rounded-lg border p-3 text-sm ${on ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-slate-200 text-slate-600"}">${on ? "✅ " : ""}${inline(o)}</div>`; }).join("")}</div>
+        <div class="mt-3 text-sm"><span class="font-semibold text-emerald-800">Chosen:</span> <span class="text-slate-800">${inline(d.chosen)}</span></div>
+        <div class="grid md:grid-cols-2 gap-4 mt-4"><div><div class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Rationale</div><div class="md text-sm">${md(d.rationale)}</div></div>
+        <div><div class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Trade-offs accepted</div><div class="md text-sm">${md(d.tradeoffs)}</div></div></div></div>`)).join("")}</div>`; break;
+    case "talktrack":
+      body = `<div class="space-y-5">
+        <div class="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-5 md:p-6"><div class="flex items-center justify-between mb-3"><h2 class="text-base font-semibold text-indigo-900">🎤 Two-minute pitch</h2><span class="chip bg-white text-indigo-700 border border-indigo-200">≈ 2 min spoken</span></div><div class="md">${md(m.talkTrack.twoMinutePitch)}</div></div>
+        <div class="grid lg:grid-cols-2 gap-5">${block("⭐ STAR story", md(m.talkTrack.starStory))}<div class="space-y-5">${block("🔁 What I'd do differently", md(m.talkTrack.whatIdDoDifferently))}${block("🧭 Lessons learned", md(m.lessonsLearned))}</div></div>
+        ${block("📊 Outcomes and metrics", md(m.outcomesMetrics))}
+        ${card(`<div class="p-5"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Practise questions on this implementation</div><ul class="space-y-1.5 text-sm">${D.questions.filter((q) => q.implementation === slug).map((q) => `<li><a class="text-slate-700 hover:text-indigo-700" href="#/interview/q/${q.slug}">${q.mustPrepare ? "★ " : ""}${esc(q.question)}</a></li>`).join("")}</ul></div>`)}</div>`; break;
+  }
+  return header + tabs + `<div class="fade-in">${body}</div>`;
+}
+
+/* ======================= (e) Interview prep ======================= */
+const FILTER = { cloud: "service-cloud", tag: "", types: new Set(), diffs: new Set(), must: false, text: "" };
+function filteredQuestions() {
+  return D.questions.filter((q) => (!FILTER.tag || q.tags.includes(FILTER.tag))
+    && (!FILTER.types.size || FILTER.types.has(q.type)) && (!FILTER.diffs.size || FILTER.diffs.has(q.difficulty))
+    && (!FILTER.must || q.mustPrepare) && (!FILTER.text || (q.question + " " + q.summary).toLowerCase().includes(FILTER.text.toLowerCase())));
+}
+function viewInterview(params) {
+  setCrumbs([["Home", "#/"], ["Interview prep"]]);
+  if (params.get("tag")) FILTER.tag = params.get("tag");
+  if (params.get("cloud")) FILTER.cloud = params.get("cloud");
+  const toggle = (group, val, label, cls) => `<button type="button" data-f="${group}" data-v="${val}" class="chip border ${(group === "types" ? FILTER.types : FILTER.diffs).has(val) ? "border-indigo-500 ring-1 ring-indigo-500 " : "border-transparent "}${cls}">${label}</button>`;
+  return `
+  <div class="flex flex-col md:flex-row md:items-end gap-4 mb-5">
+    <div class="flex-1"><h1 class="text-2xl md:text-3xl font-bold text-slate-900">Interview prep</h1><p class="text-slate-600 mt-1">Filter the bank, open any question, or practise the filtered set with answers hidden.</p></div>
+    <a href="#/practice?filtered=1" class="self-start md:self-auto text-sm font-medium px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700" data-testid="practise-filtered">▶ Practise these</a>
+  </div>
+  ${card(`<div class="p-4 grid gap-4 md:grid-cols-[repeat(3,minmax(0,1fr))_auto] items-end">
+    <label class="text-sm"><span class="block text-xs font-semibold text-slate-500 mb-1">Cloud</span>
+      <select id="f-cloud" class="w-full rounded-lg border border-slate-200 px-2.5 py-2 bg-white">${D.clouds.map((c) => `<option value="${c.slug}" ${c.slug === FILTER.cloud ? "selected" : ""} ${c.status === "PLANNED" ? "disabled" : ""}>${esc(c.name)}${c.status === "PLANNED" ? " (planned)" : ""}</option>`).join("")}</select></label>
+    <label class="text-sm"><span class="block text-xs font-semibold text-slate-500 mb-1">Topic</span>
+      <select id="f-tag" class="w-full rounded-lg border border-slate-200 px-2.5 py-2 bg-white"><option value="">All topics</option>${D.TAGS.map((t) => `<option ${t === FILTER.tag ? "selected" : ""} value="${t}">#${t}</option>`).join("")}</select></label>
+    <label class="text-sm"><span class="block text-xs font-semibold text-slate-500 mb-1">Search</span>
+      <input id="f-text" value="${esc(FILTER.text)}" placeholder="e.g. archive, capacity…" class="w-full rounded-lg border border-slate-200 px-2.5 py-2"></label>
+    <label class="flex items-center gap-2 text-sm font-medium text-slate-700 pb-2"><input id="f-must" type="checkbox" ${FILTER.must ? "checked" : ""} class="w-4 h-4 accent-indigo-600"> ★ Must-prepare only</label>
+    <div class="md:col-span-4 flex flex-col sm:flex-row gap-3 sm:gap-6">
+      <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-semibold text-slate-500 mr-1">Type</span>${Object.keys(TYPE).map((t) => toggle("types", t, TYPE[t], TYPE_CLS[t])).join("")}</div>
+      <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-semibold text-slate-500 mr-1">Difficulty</span>${Object.keys(DIFF).map((d) => toggle("diffs", d, DIFF[d], "bg-slate-100 text-slate-700")).join("")}</div>
+      <button type="button" id="f-clear" class="sm:ml-auto text-xs text-slate-500 hover:text-indigo-700 underline">Clear filters</button>
+    </div></div>`, "mb-5")}
+  <div id="q-results"></div>`;
+}
+function renderQResults() {
+  const list = filteredQuestions(); const el = $("#q-results"); if (!el) return;
+  el.innerHTML = `<div class="text-sm text-slate-500 mb-2" data-testid="q-count">${list.length} of ${D.questions.length} questions</div>
+  ${card(`<ul class="divide-y divide-slate-100">${list.map((q) => `<li><a href="#/interview/q/${q.slug}" class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 px-4 py-3 hover:bg-slate-50">
+    <span class="mono text-xs text-slate-400 w-16 shrink-0">${q.mustPrepare ? '<span class="text-amber-500">★</span> ' : ""}${q.slug.toUpperCase()}</span>
+    <span class="flex-1 text-sm text-slate-800">${esc(q.question)}<span class="block text-xs text-slate-500 mt-0.5">${inline(q.summary)}</span></span>
+    <span class="flex items-center gap-1.5 flex-wrap shrink-0">${typeChip(q.type)}${diffChip(q.difficulty)}${q.full ? "" : `<span class="chip bg-slate-50 text-slate-400" title="Model answer authored in Phase 2 seed">answer: seed</span>`}${dots(PROGRESS["QUESTION:" + q.slug])}</span></a></li>`).join("") || `<li class="p-8 text-center text-sm text-slate-500">No questions match these filters.</li>`}</ul>`)}`;
+}
+function bindInterview() {
+  renderQResults();
+  $("#f-tag").onchange = (e) => { FILTER.tag = e.target.value; renderQResults(); };
+  $("#f-cloud").onchange = (e) => { FILTER.cloud = e.target.value; renderQResults(); };
+  $("#f-text").oninput = (e) => { FILTER.text = e.target.value; renderQResults(); };
+  $("#f-must").onchange = (e) => { FILTER.must = e.target.checked; renderQResults(); };
+  $$("[data-f]").forEach((b) => (b.onclick = () => {
+    const set = b.dataset.f === "types" ? FILTER.types : FILTER.diffs; const v = b.dataset.v;
+    set.has(v) ? set.delete(v) : set.add(v);
+    b.classList.toggle("border-indigo-500"); b.classList.toggle("ring-1"); b.classList.toggle("ring-indigo-500"); b.classList.toggle("border-transparent");
+    renderQResults();
+  }));
+  $("#f-clear").onclick = () => { Object.assign(FILTER, { tag: "", must: false, text: "" }); FILTER.types.clear(); FILTER.diffs.clear(); route(); };
+}
+function answerBlock(q) {
+  return `<div class="space-y-5">
+    ${card(`<div class="p-5 md:p-6"><h2 class="text-base font-semibold text-slate-900 mb-3">Model answer</h2><div class="md">${md(q.modelAnswer)}</div></div>`)}
+    <div class="grid md:grid-cols-2 gap-5">
+      ${card(`<div class="p-5"><h3 class="text-sm font-semibold text-emerald-800 mb-2">✔ Key points to hit</h3><ul class="space-y-1.5">${q.keyPoints.map((k, i) => `<li><label class="flex gap-2 text-sm text-slate-700"><input type="checkbox" class="mt-1 accent-emerald-600" data-kp="${i}"><span>${inline(k)}</span></label></li>`).join("")}</ul></div>`)}
+      ${card(`<div class="p-5"><h3 class="text-sm font-semibold text-rose-800 mb-2">✖ Red-flag answers</h3><ul class="space-y-1.5">${q.redFlags.map((k) => `<li class="flex gap-2 text-sm text-slate-700"><span class="text-rose-500">✖</span><span>${inline(k)}</span></li>`).join("")}</ul></div>`)}
+    </div>
+    ${card(`<div class="p-5"><h3 class="text-sm font-semibold text-slate-900 mb-1">↪ Follow-ups</h3><div class="divide-y divide-slate-100">${q.followUps.map((f, i) => followUpItem(f, i + 1)).join("")}</div></div>`)}</div>`;
+}
+function viewQuestion(slug) {
+  const q = findQ(slug); if (!q) return notFound();
+  setCrumbs([["Home", "#/"], ["Interview prep", "#/interview"], [q.slug.toUpperCase()]]);
+  const links = [q.concept && `<a class="chip bg-slate-100 text-slate-700 hover:bg-indigo-50" href="#/cloud/service-cloud/concept/${q.concept}">Concept: ${esc(findConcept(q.concept).title)}</a>`,
+    q.implementation && `<a class="chip bg-slate-100 text-slate-700 hover:bg-indigo-50" href="#/cloud/service-cloud/impl/${q.implementation}/problem">Implementation: ${esc(findImpl(q.implementation).title)}</a>`].filter(Boolean).join("");
+  return `<div class="mb-6"><div class="flex items-center gap-1.5 flex-wrap mb-2"><span class="mono text-xs text-slate-400">${q.slug.toUpperCase()}</span>${q.mustPrepare ? starChip : ""}${typeChip(q.type)}${diffChip(q.difficulty)}${q.tags.map((t) => `<span class="chip bg-slate-50 text-slate-500">#${t}</span>`).join("")}</div>
+    <h1 class="text-xl md:text-2xl font-bold text-slate-900 max-w-4xl">${esc(q.question)}</h1>
+    <div class="flex flex-wrap gap-2 mt-3">${links}</div><div class="mt-4">${rater("QUESTION:" + slug)}</div></div>
+    ${q.full ? answerBlock(q) : card(`<div class="p-8 text-center text-sm text-slate-600"><p class="font-medium text-slate-800">${inline(q.summary)}</p><p class="mt-2">The model answer, key points, red flags and 2+ follow-ups for this question are authored in the Phase 2 seed. <a class="text-indigo-700 underline" href="#/interview/q/sc-q02">See a complete example →</a></p></div>`)}`;
+}
+
+/* Practice mode */
+const PRACTICE = { deck: [], i: 0, revealed: false, ratings: {} };
+function viewPractice(params) {
+  setCrumbs([["Home", "#/"], ["Interview prep", "#/interview"], ["Practice mode"]]);
+  if (!PRACTICE.deck.length || params.get("filtered") || params.get("must")) {
+    let base = params.get("must") ? D.questions.filter((q) => q.mustPrepare) : params.get("filtered") ? filteredQuestions() : D.questions.filter((q) => q.mustPrepare);
+    let deck = base.filter((q) => q.full);
+    if (!deck.length) deck = D.questions.filter((q) => q.full);
+    Object.assign(PRACTICE, { deck: deck.map((q) => q.slug), i: 0, revealed: false, ratings: {} });
+    if (params.toString()) history.replaceState(null, "", "#/practice");
+  }
+  return `<div class="max-w-3xl mx-auto" id="practice-root">${practiceCard()}</div>`;
+}
+function practiceCard() {
+  const { deck, i, revealed } = PRACTICE;
+  if (i >= deck.length) {
+    const vals = Object.values(PRACTICE.ratings); const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "–";
+    const weak = deck.filter((s) => (PRACTICE.ratings[s] || 0) <= 2);
+    return card(`<div class="p-8 text-center"><div class="text-4xl">🏁</div><h1 class="text-xl font-bold text-slate-900 mt-2">Session complete</h1>
+      <p class="text-slate-600 mt-1">${vals.length} rated · average confidence <strong>${avg}</strong>/5</p>
+      ${weak.length ? `<div class="text-left mt-6"><div class="text-sm font-semibold text-slate-800 mb-2">Revisit these (rated ≤ 2 or skipped):</div><ul class="space-y-1 text-sm">${weak.map((s) => `<li><a class="text-indigo-700 hover:underline" href="#/interview/q/${s}">${esc(findQ(s).question)}</a></li>`).join("")}</ul></div>` : ""}
+      <button type="button" data-p="restart" class="mt-6 text-sm font-medium px-4 py-2 rounded-lg bg-indigo-600 text-white">Practise again</button></div>`);
+  }
+  const q = findQ(deck[i]); const pct = Math.round((i / deck.length) * 100);
+  return `
+  <div class="flex items-center gap-3 mb-3 text-sm text-slate-600"><span>Question <strong class="text-slate-900">${i + 1}</strong> of ${deck.length}</span>
+    <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:${pct}%"></div></div>
+    <span class="text-xs text-slate-500">Mockup deck: questions with full sample answers</span></div>
+  ${card(`<div class="p-6 md:p-8">
+    <div class="flex items-center gap-1.5 flex-wrap mb-3">${q.mustPrepare ? starChip : ""}${typeChip(q.type)}${diffChip(q.difficulty)}</div>
+    <h1 class="text-xl md:text-2xl font-semibold text-slate-900" data-testid="practice-question">${esc(q.question)}</h1>
+    ${revealed ? "" : `<div class="mt-8 rounded-xl border-2 border-dashed border-slate-200 p-8 text-center" data-testid="answer-hidden">
+      <p class="text-sm text-slate-500">Answer out loud first: structure, decisions, trade-offs. Then reveal.</p>
+      <button type="button" data-p="reveal" class="mt-4 text-sm font-medium px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-700">Reveal answer <span class="opacity-60 text-xs ml-1">(Space)</span></button></div>`}
+  </div>`)}
+  ${revealed ? `<div class="mt-5 fade-in" data-testid="answer-revealed">${answerBlock(q)}</div>
+  ${card(`<div class="p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+    <div class="flex-1"><div class="text-sm font-semibold text-slate-900">How confident are you?</div><div class="text-xs text-slate-500">Saved to StudyProgress (admin session) in the app.</div></div>
+    <div class="flex gap-1.5">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-p="rate" data-n="${n}" class="w-16 rounded-lg border px-2 py-1.5 text-center ${PRACTICE.ratings[q.slug] === n ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-slate-200 hover:border-indigo-300"}"><div class="font-semibold">${n}</div><div class="text-[10px] leading-tight ${PRACTICE.ratings[q.slug] === n ? "text-indigo-100" : "text-slate-500"}">${CONF_LABEL[n]}</div></button>`).join("")}</div></div>`, "mt-5")}` : ""}
+  <div class="flex justify-between mt-5">
+    <button type="button" data-p="prev" class="text-sm px-3 py-1.5 rounded-lg border border-slate-200 bg-white ${i === 0 ? "opacity-40 pointer-events-none" : ""}">← Previous</button>
+    <button type="button" data-p="next" class="text-sm font-medium px-4 py-1.5 rounded-lg ${revealed ? "bg-indigo-600 text-white" : "border border-slate-200 bg-white text-slate-600"}">${revealed ? "Next →" : "Skip →"}</button></div>`;
+}
+function rerenderPractice() { const r = $("#practice-root"); if (!r) return; r.innerHTML = practiceCard(); renderMermaidIn(r); window.scrollTo({ top: 0 }); }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  const act = b.dataset.p; const q = PRACTICE.deck[PRACTICE.i];
+  if (act === "reveal") PRACTICE.revealed = true;
+  if (act === "next") { PRACTICE.i++; PRACTICE.revealed = false; }
+  if (act === "prev") { PRACTICE.i = Math.max(0, PRACTICE.i - 1); PRACTICE.revealed = false; }
+  if (act === "restart") Object.assign(PRACTICE, { i: 0, revealed: false, ratings: {} });
+  if (act === "rate") { PRACTICE.ratings[q] = +b.dataset.n; PROGRESS["QUESTION:" + q] = +b.dataset.n; toast(`Rated ${b.dataset.n}/5. In the app: POST /api/progress (QUESTION, ${q}).`); }
+  rerenderPractice();
+});
+document.addEventListener("keydown", (e) => {
+  if (location.hash.startsWith("#/practice") && e.code === "Space" && !PRACTICE.revealed && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); PRACTICE.revealed = true; rerenderPractice(); }
+});
+
+/* ======================= (f) Admin ======================= */
+const ADMIN_DEFAULTS = {
+  conceptDiagram: `stateDiagram-v2
+  [*] --> New
+  New --> Working: agent accepts
+  Working --> WaitingOnCustomer: info requested
+  WaitingOnCustomer --> Working: customer replies
+  Working --> Escalated: SLA at risk
+  Escalated --> Working
+  Working --> Closed: resolved
+  Closed --> [*]`,
+  implLandscape: `flowchart LR
+  WEB[Portal] --> SF[Service Cloud]
+  SF <--> MS[MuleSoft]
+  MS <--> CORE[(Claims core)]`,
+  implErd: `erDiagram
+  ACCOUNT ||--o{ CASE : raises
+  CASE ||--o{ CLAIM_DOCUMENT : has
+  ACCOUNT {
+    string Name
+  }
+  CASE {
+    string CaseNumber
+    string Claim_Ref
+  }`,
+};
+const FORMS = {
+  concept: { title: "Concept", entity: "Concept", fields: [
+    { k: "cloud", label: "Cloud", type: "select", options: D.clouds.map((c) => [c.slug, c.name]), value: "service-cloud" },
+    { k: "title", label: "Title", type: "text", value: "Case lifecycle and support processes", req: true },
+    { k: "slug", label: "Slug", type: "text", value: "case-lifecycle", hint: "Auto-generated from the title. Unique per cloud." },
+    { k: "order", label: "Order", type: "number", value: 1 },
+    { k: "summary", label: "One-line summary", type: "text", value: "How a Case moves from creation to closure, and where automation hooks in.", req: true, wide: true },
+    { k: "simpleExplanation", label: "Simple explanation", type: "md", req: true, value: "A **Case** is a customer issue. Its **status** moves through a *support process*, which controls which status values each record type can use.\n\n- **Record types** separate genuinely different processes (complaint vs service request)\n- **Statuses** should drive SLAs and reporting, not mirror team names" },
+    { k: "analogy", label: "Real-world analogy", type: "md", value: "A hospital admission: triage, treatment, waiting on test results, discharge." },
+    { k: "example", label: "Worked example", type: "md", value: "1. Email arrives → Case **New**\n2. Agent accepts via Omni-Channel → **Working**\n3. Asks for logs → **Waiting on Customer** (clock stopped)\n\n```mermaid\nflowchart LR\n  A[Email] --> B[Case New] --> C[Working]\n```" },
+    { k: "diagramMermaid", label: "Diagram (Mermaid)", type: "mermaid", value: "" },
+    { k: "keyPoints", label: "Key points (one per line)", type: "lines", value: "Few, meaningful statuses\nSupport process per record type\nStatus drives SLA and capacity" },
+    { k: "limitsAndGotchas", label: "Limits and gotchas", type: "md", value: "- Case merge has limits on how many cases merge at once [verify]" },
+    { k: "interviewAngle", label: "How to say this in an interview", type: "md", value: "> \"I design statuses around what the business measures, not around team names.\"" },
+    { k: "followUps", label: "Common follow-ups", type: "pairs", value: [["When would you add a new record type?", "When the process, page layout and statuses genuinely differ, not just for routing."]] },
+    { k: "tags", label: "Tags (comma-separated)", type: "text", value: "lifecycle, routing" },
+  ] },
+  implementation: { title: "Implementation", entity: "Implementation", fields: [
+    { k: "cloud", label: "Cloud", type: "select", options: D.clouds.map((c) => [c.slug, c.name]), value: "service-cloud" },
+    { k: "title", label: "Title", type: "text", value: "Insurance claims service", req: true },
+    { k: "slug", label: "Slug", type: "text", value: "insurance-claims" },
+    { k: "industry", label: "Industry", type: "text", value: "Insurance", req: true },
+    { k: "scale", label: "Scale (illustrative design parameters)", type: "text", value: "Illustrative: general insurer, portal plus contact centre", wide: true },
+    { k: "isComposite", label: "Realistic composite (not a real customer)", type: "checkbox", value: true },
+    { k: "problemStatement", label: "Problem statement", type: "md", req: true, value: "Policyholders can't see claim status, so **status calls** dominate the contact centre." },
+    { k: "solution", label: "Solution", type: "md", req: true, value: "- Experience Cloud portal for FNOL and status\n- MuleSoft to the claims core (system of record)" },
+    { k: "landscapeDiagramMermaid", label: "System landscape (Mermaid)", type: "mermaid", value: "" },
+    { k: "dataModelDiagramMermaid", label: "Data model ERD (Mermaid)", type: "mermaid", value: "" },
+    { k: "securityAndSharing", label: "Security and sharing", type: "md", value: "High-volume Customer Community users see only their own cases via **sharing sets**." },
+    { k: "children", label: "Integrations · Data entities · Decisions · Talk track", type: "children" },
+  ] },
+  integration: { title: "Integration", entity: "Integration", fields: [
+    { k: "implementation", label: "Implementation", type: "select", options: D.implementations.map((m) => [m.slug, m.title]), value: "insurance-claims" },
+    { k: "name", label: "Name", type: "text", value: "Claim status events from the core", req: true },
+    { k: "sourceSystem", label: "Source system", type: "text", value: "Claims core", req: true },
+    { k: "targetSystem", label: "Target system", type: "text", value: "Salesforce", req: true },
+    { k: "pattern", label: "Pattern", type: "pattern", value: "REMOTE_CALL_IN" },
+    { k: "direction", label: "Direction (relative to Salesforce)", type: "select", options: [["INBOUND", "Inbound"], ["OUTBOUND", "Outbound"], ["BIDIRECTIONAL", "Bidirectional"]], value: "INBOUND" },
+    { k: "protocolOrApi", label: "Protocol / API", type: "text", value: "Pub/Sub API → Claim_Status__e", wide: true },
+    { k: "middleware", label: "Middleware", type: "text", value: "MuleSoft" },
+    { k: "frequencyVolume", label: "Frequency / volume", type: "text", value: "Near real time; bursts after storms" },
+    { k: "patternRationale", label: "Why this pattern", type: "md", req: true, value: "The **claims core owns the trigger**: a status change there must appear in Salesforce, so this is **Remote Call-In** via events." },
+    { k: "errorHandlingRetry", label: "Error handling and retry", type: "md", value: "Idempotent upsert on `Claim_Ref__c`; replay from the last replay ID." },
+    { k: "securityAuth", label: "Security / auth", type: "md", value: "Integration user with a publish-only permission set." },
+  ] },
+  question: { title: "Question", entity: "InterviewQuestion", fields: [
+    { k: "cloud", label: "Cloud", type: "select", options: D.clouds.map((c) => [c.slug, c.name]), value: "service-cloud" },
+    { k: "implementation", label: "Implementation (optional)", type: "select", options: [["", "None"], ...D.implementations.map((m) => [m.slug, m.title])], value: "" },
+    { k: "type", label: "Type", type: "select", options: Object.entries(TYPE), value: "CONCEPTUAL" },
+    { k: "difficulty", label: "Difficulty", type: "select", options: Object.entries(DIFF), value: "INTERMEDIATE" },
+    { k: "mustPrepare", label: "★ Must-prepare", type: "checkbox", value: false },
+    { k: "slug", label: "Slug", type: "text", value: "sc-q26" },
+    { k: "question", label: "Question", type: "text", value: "When would you use a macro vs a quick action vs a Flow in the console?", req: true, wide: true },
+    { k: "modelAnswer", label: "Model answer", type: "md", req: true, value: "**Macros** automate repetitive *agent* steps in the console (including bulk macros).\n\n| Tool | Best for |\n|---|---|\n| Macro | Agent-initiated, repeatable UI steps |\n| Quick action | A single focused create or update |\n| Screen Flow | Guided, branching processes |" },
+    { k: "keyPointsToHit", label: "Key points to hit (one per line)", type: "lines", value: "Agent-initiated vs automated\nIrreversible macro steps\nGuided flows for branching logic" },
+    { k: "redFlagAnswers", label: "Red-flag answers (one per line)", type: "lines", value: "Macros run automatically on save" },
+    { k: "followUps", label: "Follow-ups (min. 2)", type: "pairs", value: [["Can macros be shared with a team?", "Yes. Through sharing on the macro record, with folders [verify]."], ["", ""]] },
+    { k: "tags", label: "Tags (comma-separated)", type: "text", value: "lifecycle" },
+  ] },
+};
+FORMS.concept.fields.find((f) => f.k === "diagramMermaid").value = ADMIN_DEFAULTS.conceptDiagram;
+FORMS.implementation.fields.find((f) => f.k === "landscapeDiagramMermaid").value = ADMIN_DEFAULTS.implLandscape;
+FORMS.implementation.fields.find((f) => f.k === "dataModelDiagramMermaid").value = ADMIN_DEFAULTS.implErd;
+
+const inputCls = "w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400";
+function fieldHtml(f) {
+  const lab = `<span class="block text-xs font-semibold text-slate-600 mb-1">${esc(f.label)}${f.req ? ' <span class="text-rose-500">*</span>' : ""}</span>`;
+  const full = "md:col-span-2";
+  switch (f.type) {
+    case "text": case "number":
+      return `<label class="${f.wide ? full : ""}">${lab}<input data-k="${f.k}" type="${f.type}" value="${esc(f.value)}" class="${inputCls}">${f.hint ? `<span class="text-[11px] text-slate-400">${f.hint}</span>` : ""}</label>`;
+    case "select":
+      return `<label>${lab}<select data-k="${f.k}" class="${inputCls}">${f.options.map(([v, t]) => `<option value="${v}" ${v === f.value ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    case "checkbox":
+      return `<label class="flex items-center gap-2 text-sm font-medium text-slate-700 self-end pb-2"><input data-k="${f.k}" type="checkbox" ${f.value ? "checked" : ""} class="w-4 h-4 accent-indigo-600"> ${esc(f.label)}</label>`;
+    case "lines":
+      return `<label class="${full}">${lab}<textarea data-k="${f.k}" rows="3" class="${inputCls} mono">${esc(f.value)}</textarea></label>`;
+    case "md":
+      return `<div class="${full}">${lab}<div class="grid lg:grid-cols-2 gap-3"><textarea data-k="${f.k}" data-md rows="7" class="${inputCls} mono text-xs">${esc(f.value)}</textarea>
+        <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3 overflow-auto max-h-80"><div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Live preview</div><div class="md text-sm" data-preview="${f.k}"></div></div></div></div>`;
+    case "mermaid":
+      return `<div class="${full}">${lab}<div class="grid lg:grid-cols-2 gap-3"><div><textarea data-k="${f.k}" data-mermaid rows="10" class="${inputCls} mono text-xs">${esc(f.value)}</textarea>
+        <div class="mt-1 text-xs" data-mstatus="${f.k}">Checking…</div></div><div data-mpreview="${f.k}" class="mmd"></div></div></div>`;
+    case "pattern":
+      return `<label class="${full}">${lab}<select data-k="${f.k}" data-pattern class="${inputCls}">${Object.entries(D.PATTERNS).map(([v, p]) => `<option value="${v}" ${v === f.value ? "selected" : ""}>${esc(p.full)}</option>`).join("")}</select>
+        <span class="block mt-1.5 text-xs text-indigo-900 bg-indigo-50 border border-indigo-100 rounded-lg p-2" data-pattern-help>${esc(PATTERN_HELP[f.value])}</span></label>`;
+    case "pairs":
+      return `<div class="${full}">${lab}<div class="space-y-2" data-pairs="${f.k}">${f.value.map((p) => pairRow(p)).join("")}</div>
+        <button type="button" data-addpair="${f.k}" class="mt-2 text-xs font-medium text-indigo-700 hover:underline">+ Add follow-up</button></div>`;
+    case "children": {
+      const m = findImpl("telecom-contact-centre");
+      return `<div class="${full} rounded-xl border border-slate-200 p-4 bg-slate-50/60">${lab}
+        <div class="grid md:grid-cols-3 gap-3 text-sm">
+          <div class="bg-white rounded-lg border border-slate-200 p-3"><div class="font-medium text-slate-800 mb-1">Integrations (≥ 4)</div><ul class="text-xs text-slate-600 space-y-0.5">${m.integrations.slice(0, 2).map((x) => `<li>• ${esc(x.name)} ${patternChip(x.pattern)}</li>`).join("")}</ul><a href="#/admin/integration" class="text-xs text-indigo-700 hover:underline mt-2 inline-block">+ Add integration</a></div>
+          <div class="bg-white rounded-lg border border-slate-200 p-3"><div class="font-medium text-slate-800 mb-1">Decisions (≥ 3)</div><ul class="text-xs text-slate-600 space-y-0.5"><li>• System of record for claims</li></ul><button type="button" class="text-xs text-indigo-700 hover:underline mt-2" data-fake-add>+ Add decision</button></div>
+          <div class="bg-white rounded-lg border border-slate-200 p-3"><div class="font-medium text-slate-800 mb-1">Data entities · Talk track</div><ul class="text-xs text-slate-600 space-y-0.5"><li>• Case, Claim_Document__c</li><li>• Talk track: draft</li></ul><button type="button" class="text-xs text-indigo-700 hover:underline mt-2" data-fake-add>+ Add entity</button></div>
+        </div><p class="text-[11px] text-slate-500 mt-2">Child rows are repeaters inside this form. Save is blocked until the minimums (4 integrations, 3 decisions, talk track) are met.</p></div>`;
+    }
+  }
+}
+const pairRow = ([q, a]) => `<div class="grid md:grid-cols-2 gap-2" data-pair><input placeholder="Follow-up question" value="${esc(q)}" class="${inputCls}"><input placeholder="Answer (Markdown)" value="${esc(a)}" class="${inputCls}"></div>`;
+
+function viewAdmin(sub = "concept") {
+  setCrumbs([["Home", "#/"], ["Admin", "#/admin/concept"], [sub === "transfer" ? "Export / Import" : FORMS[sub]?.title || "Admin"]]);
+  const tabs = [["concept", "Concept"], ["implementation", "Implementation"], ["integration", "Integration"], ["question", "Question"], ["transfer", "Export / Import"]];
+  const head = `<div class="flex flex-col md:flex-row md:items-center gap-3 mb-5"><div class="flex-1"><h1 class="text-2xl font-bold text-slate-900">Admin</h1><p class="text-sm text-slate-600">Add and edit content. Every write is checked against the admin session and validated with Zod.</p></div>
+    <div class="flex items-center gap-2 text-xs"><span class="chip bg-emerald-50 text-emerald-700">🔒 Signed in (mockup)</span><span class="chip bg-amber-50 text-amber-800" title="Counted across all stored content">⚑ ${verifyCount()} [verify] markers open</span></div></div>
+    <div class="flex gap-1 overflow-x-auto border-b border-slate-200 mb-6" role="tablist">${tabs.map(([t, l]) => `<a role="tab" aria-selected="${t === sub}" href="#/admin/${t}" class="tab-btn whitespace-nowrap px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent rounded-t-lg">${l}</a>`).join("")}</div>`;
+  if (sub === "transfer") return head + viewTransfer();
+  const F = FORMS[sub]; if (!F) return notFound();
+  return head + `<form id="admin-form" data-form="${sub}" class="space-y-6" novalidate>
+    ${card(`<div class="p-5 grid md:grid-cols-2 gap-4">${F.fields.map(fieldHtml).join("")}</div>`)}
+    <div class="flex flex-wrap items-center gap-3 sticky bottom-0 bg-slate-50/95 backdrop-blur py-3 border-t border-slate-200">
+      <button type="submit" id="save-btn" class="text-sm font-medium px-4 py-2 rounded-lg bg-indigo-600 text-white disabled:opacity-40">Save ${F.title.toLowerCase()}</button>
+      <button type="button" id="payload-btn" class="text-sm px-3 py-2 rounded-lg border border-slate-200 bg-white">Preview JSON payload</button>
+      <span id="form-status" class="text-xs text-slate-500"></span></div>
+    <pre id="payload" class="hidden text-xs bg-slate-900 text-slate-100 rounded-xl p-4 overflow-auto max-h-96"></pre></form>`;
+}
+function viewTransfer() {
+  return `<div class="grid lg:grid-cols-2 gap-5">
+    ${card(`<div class="p-5"><h2 class="font-semibold text-slate-900">Export</h2><p class="text-sm text-slate-600 mt-1">Downloads every cloud as one JSON bundle in the same shape as the <code class="mono text-xs bg-slate-100 px-1 rounded">/content</code> files. Run <code class="mono text-xs bg-slate-100 px-1 rounded">npm run content:pull</code> on it to commit changes to Git.</p>
+      <button type="button" id="export-btn" class="mt-4 text-sm font-medium px-4 py-2 rounded-lg bg-indigo-600 text-white">Download export (.json)</button></div>`)}
+    ${card(`<div class="p-5"><h2 class="font-semibold text-slate-900">Import</h2><p class="text-sm text-slate-600 mt-1">Validates the bundle, shows a dry-run diff by slug, then applies it in one transaction. StudyProgress is never changed.</p>
+      <input type="file" accept="application/json" id="import-file" class="mt-4 text-sm">
+      <div id="import-diff" class="mt-4 text-sm"></div></div>`)}</div>`;
+}
+const verifyCount = () => (JSON.stringify([D.concepts, D.implementations, D.questions, D.clouds]).match(/\[verify/g) || []).length;
+const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const MSTATE = {};
+async function updateMermaidField(ta) {
+  const k = ta.dataset.k, status = $(`[data-mstatus="${k}"]`), pv = $(`[data-mpreview="${k}"]`);
+  try {
+    await mermaid.parse(ta.value);
+    const { svg } = await mermaid.render(`adm-${k}-${++mmdSeq}`, ta.value);
+    pv.classList.remove("mmd-error"); pv.innerHTML = svg; MSTATE[k] = true;
+    status.innerHTML = `<span class="text-emerald-700">✔ Parses and renders</span>`;
+  } catch (e) {
+    document.querySelectorAll(`[id^="dadm-${k}-"]`).forEach((n) => n.remove());
+    pv.classList.add("mmd-error"); pv.textContent = String(e?.message || e).slice(0, 400); MSTATE[k] = false;
+    status.innerHTML = `<span class="text-rose-700">✖ Mermaid syntax error. Saving is blocked until it parses.</span>`;
+  }
+  const btn = $("#save-btn"); if (btn) btn.disabled = Object.values(MSTATE).some((v) => !v);
+}
+function collectForm(form) {
+  const out = {};
+  $$("[data-k]", form).forEach((el) => {
+    const k = el.dataset.k;
+    out[k] = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.tagName === "TEXTAREA" && !el.dataset.md && !el.dataset.mermaid ? el.value.split("\n").map((s) => s.trim()).filter(Boolean) : el.value;
+  });
+  $$("[data-pairs]", form).forEach((box) => { out[box.dataset.pairs] = $$("[data-pair]", box).map((r) => { const [q, a] = $$("input", r).map((i) => i.value.trim()); return { followUp: q, answer: a }; }).filter((p) => p.followUp); });
+  if (typeof out.tags === "string") out.tags = out.tags.split(",").map((s) => s.trim()).filter(Boolean);
+  return out;
+}
+function bindAdmin(sub) {
+  if (sub === "transfer") {
+    $("#export-btn").onclick = () => {
+      const bundle = { version: 1, exportedAt: new Date().toISOString(), tags: D.TAGS.map((t) => ({ slug: t, label: t })),
+        clouds: D.clouds.map((c) => ({ cloud: c, concepts: c.slug === "service-cloud" ? D.concepts : [], implementations: c.slug === "service-cloud" ? D.implementations : [], questions: c.slug === "service-cloud" ? D.questions : [] })) };
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
+      a.download = `architect-compass-export-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+      toast("Export downloaded (mockup bundle built from sample data).");
+    };
+    $("#import-file").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const j = JSON.parse(await f.text()); const sc = j.clouds?.find((c) => c.cloud?.slug === "service-cloud") || { concepts: [], questions: [], implementations: [] };
+        const diff = (arr, cur) => { const s = new Set(cur.map((x) => x.slug)); const n = arr.filter((x) => !s.has(x.slug)).length; return `${n} new · ${arr.length - n} update/unchanged`; };
+        $("#import-diff").innerHTML = `<div class="rounded-lg border border-slate-200 p-3 space-y-1"><div class="font-medium text-slate-800">Dry run: service-cloud</div>
+          <div>Concepts: ${diff(sc.concepts, D.concepts)}</div><div>Implementations: ${diff(sc.implementations, D.implementations)}</div><div>Questions: ${diff(sc.questions, D.questions)}</div>
+          <button type="button" class="mt-2 text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-600 text-white" onclick="document.getElementById('toast').textContent='Mockup: would apply in one transaction.';document.getElementById('toast').classList.remove('hidden')">Apply import</button></div>`;
+      } catch (err) { $("#import-diff").innerHTML = `<div class="text-rose-700">Invalid JSON: ${esc(err.message)}</div>`; }
+    };
+    return;
+  }
+  const form = $("#admin-form");
+  for (const k in MSTATE) delete MSTATE[k];
+  $$("textarea[data-md]", form).forEach((ta) => {
+    const upd = () => { const pv = $(`[data-preview="${ta.dataset.k}"]`); pv.innerHTML = md(ta.value); renderMermaidIn(pv); };
+    upd(); ta.addEventListener("input", debounce(upd));
+  });
+  $$("textarea[data-mermaid]", form).forEach((ta) => { updateMermaidField(ta); ta.addEventListener("input", debounce(() => updateMermaidField(ta), 350)); });
+  const title = $('[data-k="title"]', form), slug = $('[data-k="slug"]', form) || $('[data-k="name"]', form);
+  if (title && slug && slug.dataset.k === "slug") title.addEventListener("input", () => (slug.value = slugify(title.value)));
+  $("[data-pattern]", form)?.addEventListener("change", (e) => ($("[data-pattern-help]", form).textContent = PATTERN_HELP[e.target.value]));
+  $$("[data-addpair]", form).forEach((b) => (b.onclick = () => $(`[data-pairs="${b.dataset.addpair}"]`, form).insertAdjacentHTML("beforeend", pairRow(["", ""]))));
+  $$("[data-fake-add]", form).forEach((b) => (b.onclick = () => toast("Mockup: adds a repeater row.")));
+  $("#payload-btn").onclick = () => { const p = $("#payload"); p.textContent = JSON.stringify(collectForm(form), null, 2); p.classList.toggle("hidden"); };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const sub = form.dataset.form, data = collectForm(form), errs = [];
+    FORMS[sub].fields.filter((f) => f.req).forEach((f) => { if (!String(data[f.k] ?? "").trim()) errs.push(`${f.label} is required`); });
+    if (sub === "question" && (data.followUps || []).filter((p) => p.followUp && p.answer).length < 2) errs.push("At least 2 follow-ups with answers are required");
+    if (Object.values(MSTATE).some((v) => !v)) errs.push("Fix Mermaid syntax errors");
+    const st = $("#form-status");
+    if (errs.length) { st.innerHTML = `<span class="text-rose-700">✖ ${errs.map(esc).join(" · ")}</span>`; return; }
+    st.innerHTML = `<span class="text-emerald-700">✔ Valid</span>`;
+    toast(`Mockup: ${FORMS[sub].entity} validated. In the app this runs a Server Action → Zod → Prisma transaction → revalidatePath.`);
+  };
+}
+
+/* ======================= Router ======================= */
+function notFound() { setCrumbs([["Home", "#/"], ["Not found"]]); return card(`<div class="p-8 text-center"><h1 class="font-semibold">Page not found</h1><a class="text-indigo-700 underline text-sm" href="#/">Go home</a></div>`); }
+async function route() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [path, qs = ""] = raw.split("?");
+  const parts = path.split("/").filter(Boolean);
+  const params = new URLSearchParams(qs);
+  MMD.length = 0;
+  renderSidenav(parts);
+  const app = $("#app");
+  let html, after;
+  if (!parts.length) html = viewHome();
+  else if (parts[0] === "cloud" && parts[2] === "concept") html = viewConcept(parts[1], parts[3]);
+  else if (parts[0] === "cloud" && parts[2] === "impl") html = viewImpl(parts[1], parts[3], parts[4]);
+  else if (parts[0] === "cloud") html = viewCloud(parts[1]);
+  else if (parts[0] === "interview" && parts[1] === "q") html = viewQuestion(parts[2]);
+  else if (parts[0] === "interview") { html = viewInterview(params); after = bindInterview; }
+  else if (parts[0] === "practice") html = viewPractice(params);
+  else if (parts[0] === "admin") { html = viewAdmin(parts[1] || "concept"); after = () => bindAdmin(parts[1] || "concept"); }
+  else html = notFound();
+  app.innerHTML = `<div class="fade-in">${html}</div>`;
+  after?.();
+  if (!(parts[0] === "cloud" && parts[2] === "impl")) window.scrollTo({ top: 0 });
+  await renderMermaidIn(app);
+  window.__routeDone = location.hash;
+}
+window.addEventListener("hashchange", route);
+
+/* ======================= Diagram check (all stored diagrams) ======================= */
+async function checkAllDiagrams() {
+  const list = [];
+  const fences = (label, s) => { if (typeof s !== "string") return; for (const m of s.matchAll(/```mermaid\n([\s\S]*?)```/g)) list.push([label + " (inline)", m[1]]); };
+  D.clouds.forEach((c) => c.conceptMapMermaid && list.push([`${c.name}: concept map`, c.conceptMapMermaid]));
+  D.concepts.forEach((c) => { c.diagramMermaid && list.push([`Concept: ${c.title}`, c.diagramMermaid]); Object.values(c).forEach((v) => fences(`Concept: ${c.title}`, v)); });
+  D.implementations.forEach((m) => {
+    m.landscapeDiagramMermaid && list.push([`${m.title}: landscape`, m.landscapeDiagramMermaid]);
+    m.dataModelDiagramMermaid && list.push([`${m.title}: data model`, m.dataModelDiagramMermaid]);
+  });
+  D.questions.forEach((q) => fences(q.slug, q.modelAnswer));
+  Object.entries(ADMIN_DEFAULTS).forEach(([k, v]) => list.push([`Admin default: ${k}`, v]));
+  FORMS.concept.fields.forEach((f) => fences("Admin concept form", f.value));
+  const errors = [];
+  for (const [label, code] of list) { try { await mermaid.parse(code); } catch (e) { errors.push({ label, error: String(e?.message || e).slice(0, 200) }); } }
+  window.__diagramCheck = { total: list.length, ok: list.length - errors.length, errors };
+  const el = $("#diagram-status");
+  el.className = `chip ${errors.length ? "bg-rose-100 text-rose-800" : "bg-emerald-100 text-emerald-800"}`;
+  el.textContent = errors.length ? `✖ ${errors.length} of ${list.length} diagrams fail to parse` : `✔ All ${list.length} stored diagrams parse`;
+  el.title = errors.map((e) => `${e.label}: ${e.error}`).join("\n");
+}
+
+route().then(checkAllDiagrams);
+</script>
+</body>
+</html>

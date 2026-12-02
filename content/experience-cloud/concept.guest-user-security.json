@@ -1,0 +1,35 @@
+{
+  "slug": "guest-user-security",
+  "title": "Guest user access and site security",
+  "summary": "What unauthenticated visitors can do, guest OWD and guest sharing rules, record ownership for guest submissions, securing guest-accessible Apex and flows, clickjacking and CSP settings, and periodic reviews.",
+  "theme": "Access and security",
+  "order": 7,
+  "simpleExplanation": "**Guest users** represent anonymous visitors. They're the **highest-risk** users because anyone on the internet is one.\n\n**Platform guardrails**\n- Guest OWD is **Private** for every object; access only through **guest user sharing rules** (criteria-based, **read-only**).\n- Records created by guests are assigned to a **default owner** (an internal user); guests can't see them afterwards unless deliberately shared.\n- Guests can't be granted some permissions at all, and others are restricted [verify current list].\n\n**Your responsibilities**\n- Give the **guest profile** the minimum object and field permissions.\n- **Apex** reachable by guests (`@AuraEnabled` in classes the guest profile can access, or invoked from guest flows) must use `with sharing`, validate every input and return only non-sensitive data.\n- **Flows** run in guest context should avoid \"system context without sharing\" unless reviewed.\n- Configure **clickjacking protection**, **CSP Trusted Sites**, and HTTPS-only settings.\n- Use **rate limiting, CAPTCHA** or similar on public forms to prevent abuse [verify available options].\n- Run the **Guest User Access Report** and site security reviews regularly.",
+  "analogy": "Guests are **visitors in a museum lobby**. They can look at the exhibits on display (read-only, public records) and drop a letter in the suggestions box (create a record they can't retrieve). Every door off the lobby must be locked unless you deliberately opened it.",
+  "example": "A public claim-notification form: guests submit a screen flow that calls an invocable Apex action. The action validates and creates a claim owned by the claims queue's default owner, returns only a reference number, and never queries existing records. The guest profile has *Create* on a staging object only, not on Claim directly.",
+  "diagramMermaid": "flowchart LR\n  G[Guest visitor] --> F[Public form: screen flow]\n  F --> A[\"Apex action (with sharing, validated)\"]\n  A --> R[New record, default internal owner]\n  A --> REF[Return reference number only]\n  G -.->|guest sharing rule, read-only| PUB[Public records]",
+  "keyPoints": [
+    "Guest OWD **Private**; access only via **read-only guest sharing rules**.",
+    "Guest-created records get a **default internal owner**.",
+    "**Minimal guest profile**; review **guest-accessible Apex and flows**.",
+    "Clickjacking, CSP and HTTPS settings per site.",
+    "Abuse protection on public forms.",
+    "Regular **guest access reviews**."
+  ],
+  "limitsAndGotchas": "- One guest-accessible `without sharing` method can expose data to the internet.\n- Search on guest pages can reveal more than intended if objects are readable.\n- Old sites may keep risky settings from before guest hardening; review them.",
+  "interviewAngle": "Guest security is the classic **\"what could go wrong?\"** question for portals. Name the guardrails, then the developer responsibilities, then a review process.",
+  "tags": [
+    "experience-cloud",
+    "security"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can guests update records?",
+      "answer": "Not directly through guest sharing (it's read-only). Updates must go through controlled server logic, which should verify the visitor (for example by a token sent by email) before changing anything."
+    },
+    {
+      "followUp": "How do you let guests track a submission?",
+      "answer": "Prefer asking them to register or log in. Otherwise send a secure link with a signed token to a page whose Apex validates the token and returns only status information."
+    }
+  ]
+}

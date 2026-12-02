@@ -1,0 +1,38 @@
+{
+  "slug": "rm-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through a quote-to-cash implementation you architected on Revenue Management.",
+  "summary": "Two minutes: business model → catalog and selling models → configuration and pricing → quoting and approvals → orders and fulfilment → assets and lifecycle → usage and billing → integrations → results.",
+  "modelAnswer": "1. **Business model:** what's sold (one-time, subscription, usage), channels, volumes.\n2. **Catalog:** classifications, attributes, selling models, bundles.\n3. **Configuration and pricing:** constraint models, pricing procedures, approvals with the waterfall.\n4. **Quotes to orders:** ramps, documents, APIs for partner and web channels.\n5. **Fulfilment:** DRO decomposition and fallout handling.\n6. **Assets:** amendments, renewals, co-terming.\n7. **Usage and billing:** rating, schedules, invoices, payments, collections.\n8. **Integrations:** ERP, tax, gateway, provisioning, metering.\n9. **Three decisions with trade-offs**, then **results**.\n\n> Each Revenue Management case study's *Interview Talk Track* tab is a worked example.",
+  "keyPointsToHit": [
+    "Business model first",
+    "Catalog and selling models",
+    "Pricing and approvals",
+    "Assets and lifecycle",
+    "Billing and ERP boundary",
+    "Decisions and results"
+  ],
+  "redFlagAnswers": [
+    "Only describing the quote screen",
+    "No mention of assets or billing"
+  ],
+  "followUps": [
+    {
+      "followUp": "What broke first after go-live?",
+      "answer": "Usually amendments and billing edge cases; describe how end-to-end tests and fixes resolved them."
+    },
+    {
+      "followUp": "How did you measure success?",
+      "answer": "Quote turnaround, billing error rate, DSO, approval cycle time, finance close time."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "storytelling"
+  ],
+  "implementation": "saas-hybrid-pricing",
+  "concept": null
+}

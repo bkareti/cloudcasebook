@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q05",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "A security researcher reports that your public site leaks customer email addresses. How do you respond?",
+  "summary": "Contain, find the path (guest Apex, guest sharing, search, flows), fix, assess breach obligations, and prevent recurrence.",
+  "modelAnswer": "1. **Contain:** remove guest access to the suspected component, class or object; take the page offline if needed.\n2. **Find the path:** guest-accessible Apex (`without sharing`, returns contacts by query), guest sharing rules on Contact, readable fields in search, a flow running in system context, or an LWC exposing data in its payload.\n3. **Assess impact:** logs and Event Monitoring for access; determine affected records; involve privacy and legal for breach notification duties.\n4. **Fix:** remove guest object access, make guest Apex `with sharing` with minimal returns, restrict guest search, review flows' run context.\n5. **Prevent:** guest access review in every release, Code Analyzer rules in CI, periodic guest user access reports, and a responsible-disclosure process.",
+  "keyPointsToHit": [
+    "Contain first",
+    "Likely guest paths",
+    "Impact and legal duties",
+    "Fix root cause",
+    "Prevention in release process"
+  ],
+  "redFlagAnswers": [
+    "Only changing the page layout",
+    "No legal assessment"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the most common root cause?",
+      "answer": "Guest-accessible Apex running without sharing and returning more data than the page displays."
+    },
+    {
+      "followUp": "How do you thank and work with the researcher?",
+      "answer": "Acknowledge quickly, keep them informed, and follow the organisation's disclosure policy."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "guest-user-security"
+}

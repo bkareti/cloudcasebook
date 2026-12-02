@@ -1,0 +1,35 @@
+{
+  "slug": "business-rules-engine",
+  "title": "Business Rules Engine: eligibility, fees and explainable decisions",
+  "summary": "Decision matrices, decision tables and expression sets; versioning rules by effective date; calling rules from OmniStudio, Flow and Apex; and explaining decisions to caseworkers and constituents.",
+  "theme": "Foundations",
+  "order": 4,
+  "simpleExplanation": "Policy changes constantly: income limits update yearly, fees change with the budget. The **Business Rules Engine (BRE)** keeps those rules as **configuration**, not code.\n\n| Component | Use it for |\n|---|---|\n| **Decision matrix** | Lookup tables: \"household of 4 → monthly income limit X\" |\n| **Decision table** | Rules evaluated against records or inputs, with conditions and outcomes |\n| **Expression set** | A sequence of steps: lookups, conditions, calculations, sub-expressions, producing a result |\n\n**How it fits**\n- Called from **OmniScripts and Integration Procedures**, **Flow** and **Apex** (and through APIs).\n- **Versions with effective dates** let you apply the rule that was in force **when the person applied**.\n- **Decision Explainer** records why a result was reached, so caseworkers can explain it and constituents can understand it.\n\n**Typical uses**\n- Benefit **eligibility** and **benefit amounts**.\n- Licence and permit **fees** (by size, type, valuation).\n- **Inspection risk scores** and frequency.\n- Grant **scoring** support.\n\nBenefit Management ships **sample** matrices and expression sets (for example energy assistance and food assistance samples); treat them as templates, not production policy.",
+  "analogy": "The BRE is the **official rule book on a lectern**, with a dated edition for each year. Clerks don't memorise rules; they look up the edition that applied on the day the application arrived, and can show you the page.",
+  "example": "An energy assistance expression set takes household size, monthly income and whether children are present. It looks up the income limit in a decision matrix, checks the condition for children, calculates the benefit amount, and returns eligibility, amount and an explanation. When limits change on 1 October, a new matrix version with that start date goes live without a deployment.",
+  "diagramMermaid": "flowchart LR\n  IN[Inputs: household size, income, children] --> ES[Expression set]\n  ES --> DMX[Decision matrix: income limits by size]\n  ES --> COND{Children present?}\n  COND -->|yes| UP[Raise maximum amount]\n  COND -->|no| STD[Standard maximum]\n  UP --> OUT[Eligible, amount, explanation]\n  STD --> OUT",
+  "keyPoints": [
+    "**Decision matrices** for lookups, **expression sets** for multi-step logic.",
+    "Rules are **versioned with effective dates**.",
+    "Callable from **OmniStudio, Flow, Apex and APIs**.",
+    "**Decision Explainer** makes outcomes explainable.",
+    "Sample rules ship as **templates**: replace with real policy and test."
+  ],
+  "limitsAndGotchas": "- Large decision matrices have row and size limits and must be uploaded and activated; plan how policy staff maintain them [verify current limits].\n- Test rules with **policy-owned test cases** (known inputs and expected outputs) on every version.\n- Rules that need data from many systems should get it through an Integration Procedure first; keep expression sets focused on decisions.\n- Don't let the BRE become a dumping ground for workflow logic; it decides, Flow or Integration Procedures act.",
+  "interviewAngle": "Interviewers listen for **effective dating, explainability and ownership**: \"Policy analysts own the matrices, changes are versioned with start dates, each version has a regression test pack, and the decision explanation is stored with the application.\"",
+  "tags": [
+    "public-sector",
+    "business-rules",
+    "benefits"
+  ],
+  "followUps": [
+    {
+      "followUp": "A constituent appeals a denial from eight months ago. How do you show which rule applied?",
+      "answer": "The application stores the expression set version and decision explanation used at decision time; because versions are effective-dated, you can rerun or display the exact version in force on that date."
+    },
+    {
+      "followUp": "Why not put eligibility logic in Apex?",
+      "answer": "Rules change with policy and must be maintained by analysts, versioned and explained; Apex needs developer releases and hides logic in code. Use Apex only for edge cases the BRE can't express."
+    }
+  ]
+}

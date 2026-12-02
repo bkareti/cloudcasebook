@@ -1,0 +1,40 @@
+{
+  "slug": "apex-q09",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "How do you test asynchronous Apex and callouts?",
+  "summary": "startTest/stopTest boundaries, mocks, one execute per batch, first job per chain, and asserting outcomes.",
+  "modelAnswer": "- **Boundaries:** enqueue or start the async work between `Test.startTest()` and `Test.stopTest()`. At `stopTest()`, future methods, the queueable (first job only) and the batch (one `execute`) run synchronously.\n- **Callouts:** `Test.setMock(HttpCalloutMock.class, mock)` (or `WebServiceMock` for SOAP). Write mocks for success, error responses and timeouts.\n- **Batch:** keep test data within one scope; call `Database.executeBatch(new MyBatch(), 200)`.\n- **Chained queueables:** only the first job runs. Test each step's `execute` directly, and test the chaining decision separately (for example, assert that `Limits.getQueueableJobs()` increased).\n- **Finalizers:** call the finalizer's logic through a testable method, or inject a failing dependency so the finalizer path runs.\n- **Scheduled Apex:** schedule with a cron in the test, then assert the job record (`CronTrigger`) and that `execute` starts the batch.\n- **Assert outcomes:** records updated, logs written, events published (`Test.getEventBus().deliver()` for platform events).",
+  "keyPointsToHit": [
+    "startTest/stopTest runs async work",
+    "HttpCalloutMock for each response type",
+    "One batch execute; first queueable only",
+    "Testing finalizers and chaining decisions",
+    "Platform event delivery in tests",
+    "Assert outcomes"
+  ],
+  "redFlagAnswers": [
+    "Real callouts in tests",
+    "Asserting nothing after stopTest",
+    "Expecting a whole chain to run in a test"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test a timeout?",
+      "answer": "Have the mock throw a `CalloutException` (or return an error status), then assert the code logs the failure and schedules a retry."
+    },
+    {
+      "followUp": "How do you test platform event subscribers?",
+      "answer": "Publish the event in the test, call `Test.getEventBus().deliver()` to deliver it to subscribers, then assert the subscriber's effects."
+    }
+  ],
+  "tags": [
+    "apex",
+    "testing",
+    "async-apex"
+  ],
+  "implementation": null,
+  "concept": "apex-testing"
+}

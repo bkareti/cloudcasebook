@@ -1,0 +1,34 @@
+{
+  "slug": "site-building-cms",
+  "title": "Building sites: Experience Builder, CMS, branding, audiences and languages",
+  "summary": "Pages, themes and navigation in Experience Builder; Salesforce CMS content; audience targeting and personalisation; multilingual sites; SEO; and accessibility.",
+  "theme": "Foundations",
+  "order": 4,
+  "simpleExplanation": "**Experience Builder** is the page designer: pages, regions, components, theme (colours, fonts, branding sets), navigation menus and page variations.\n\n**Content**\n- **Salesforce CMS** (enhanced CMS workspaces) for articles, banners, images and documents, with authoring, approval and **multi-channel reuse** across sites.\n- **Knowledge** articles for support content.\n\n**Personalisation**\n- **Audiences** target page variations and components by profile, location, record type, account fields or custom criteria (for example business vs consumer customers).\n\n**Languages:** multilingual sites with translated labels, CMS content per language and language switching; plan translation workflows early.\n\n**SEO and public pages:** clean URLs (LWR), sitemaps, page titles and meta tags, and guest-visible content only where intended.\n\n**Accessibility:** test with keyboard and screen readers; custom LWCs must meet WCAG.",
+  "analogy": "Experience Builder is the **shop fitting**: shelves, signage and layout. CMS is the **merchandising team** deciding what's in the windows this week. Audiences are **different displays for different customers** walking into the same shop.",
+  "example": "A telecom site shows **business customers** a page variation with bulk SIM management and an account manager card, while **consumers** see top-up and device offers. Banners come from **CMS** with marketing approval, and the site is available in English and Spanish.",
+  "diagramMermaid": "flowchart LR\n  B[Experience Builder: pages, theme, navigation] --> S[Site]\n  CMS[Salesforce CMS content] --> S\n  K[Knowledge articles] --> S\n  AUD[Audiences: page variations] --> S\n  L[Translations] --> S",
+  "keyPoints": [
+    "Experience Builder: pages, components, themes, navigation.",
+    "**CMS** for marketing content and reuse; **Knowledge** for support content.",
+    "**Audiences** personalise pages and components.",
+    "Plan **multilingual** content and translation workflow early.",
+    "**SEO** and **accessibility** are design requirements, not afterthoughts."
+  ],
+  "limitsAndGotchas": "- Too many page variations and audiences make sites hard to test; keep them few and documented.\n- CMS and Knowledge both hold content; decide which content lives where.\n- Translations of custom components need custom labels or translation-aware code.",
+  "interviewAngle": "Usually a supporting topic: show you'd separate **content management** (CMS, Knowledge) from **data and process** (records, flows) and plan **personalisation and languages** without exploding complexity.",
+  "tags": [
+    "experience-cloud",
+    "cms"
+  ],
+  "followUps": [
+    {
+      "followUp": "CMS or Knowledge for help content?",
+      "answer": "Knowledge for support articles with versioning, data categories and agent reuse; CMS for marketing and site content reused across channels."
+    },
+    {
+      "followUp": "How do you personalise a page for business customers?",
+      "answer": "Create an audience based on account type or a field on the user's account, and a page variation or component visibility using that audience."
+    }
+  ]
+}

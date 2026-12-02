@@ -1,0 +1,37 @@
+{
+  "slug": "d360-q15",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "Design a churn model pipeline using Data 360 with an existing data science platform.",
+  "summary": "Share unified features out via zero copy, train in the data science platform, bring the model in with BYOM, use scores in segments, console and agents, monitor drift.",
+  "modelAnswer": "1. **Features:** unified profiles, insights and federated usage shared to the data science platform via **zero copy data sharing**.\n2. **Training** and MLOps in the data science platform.\n3. **BYOM** in **AI Models** connects the model; batch scoring nightly.\n4. **Scores and top factors** on unified profiles.\n5. **Use:** retention segments, console component, agent context, flows.\n6. **Measure:** control groups, precision on high-risk band, drift monitoring.",
+  "keyPointsToHit": [
+    "Data sharing out",
+    "Training where the team works",
+    "BYOM",
+    "Scores used in decisions",
+    "Control groups and drift"
+  ],
+  "redFlagAnswers": [
+    "Copying data back and forth with exports",
+    "No evaluation"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not build the model in AI Models?",
+      "answer": "You could if the team lacks a platform; with an existing platform and MLOps, BYOM avoids duplication."
+    },
+    {
+      "followUp": "How do reps use the score?",
+      "answer": "A risk band with top factors and a suggested action, not a raw number."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "ai"
+  ],
+  "implementation": "telco-churn-prediction",
+  "concept": "ai-models"
+}

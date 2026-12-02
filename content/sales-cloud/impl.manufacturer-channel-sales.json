@@ -1,0 +1,200 @@
+{
+  "slug": "manufacturer-channel-sales",
+  "title": "Industrial manufacturer selling through distributors",
+  "summary": "Distributors register deals in a partner portal with conflict checks and a protection period. Projects link the specifier, contractor and distributor opportunities. Prices and orders come from SAP, and forecasts run by product family.",
+  "industry": "Manufacturing",
+  "scale": "Illustrative design parameters: an industrial pumps and valves maker with roughly 150 direct sellers, several hundred distributor partners in about 30 countries, most revenue through the channel, and SAP as the ERP.",
+  "isComposite": true,
+  "order": 2,
+  "problemStatement": "Most revenue comes through distributors, but the manufacturer sees almost none of the channel pipeline until orders arrive in SAP.\n\nDistributors register deals by email and spreadsheet. **Two distributors often chase the same construction project**, each asking for special prices, which causes channel conflict and margin erosion. Channel account managers spend their week reconciling spreadsheets.\n\nBig projects involve an engineering firm that **specifies** the products, a contractor who **installs** them and a distributor who **sells** them. These are tracked as unrelated records, so nobody can see a project end to end. Forecasting by product family is impossible because deals don't carry products.",
+  "businessContext": "- **Motion:** project-based selling. Direct sellers influence specifiers and large contractors; distributors transact.\n- **Drivers:** channel visibility, fewer conflicts and special-price requests, and a product-family forecast for manufacturing planning.\n- **Constraints:**\n  - SAP is the system of record for customers, prices, special pricing conditions, orders and invoices.\n  - Distributors use their own ERPs; they won't double-key detailed data.\n  - Competition law: the manufacturer must not coordinate resale prices between distributors. Partners must not see each other's deals or prices.\n- **Stakeholders:** VP Sales (sponsor), Channel Director, Pricing team, Supply Chain planning, SAP team, Legal.",
+  "solution": "**Sales Cloud with an Experience Cloud partner portal is the system of record for pipeline, deal registrations and projects. SAP remains the system of record for customers, prices, conditions, orders and invoices.**\n\n- **Partner portal (PRM):** distributors log in to register deals, receive distributed leads, update their opportunities and request special prices. Partner users see only their own company's records.\n- **Deal registration:** an opportunity record type *Deal registration* with a registration status. On submission, a conflict check looks for open registrations and direct opportunities on the same project or end customer. The channel account manager approves or rejects; approved registrations get a **protection period** (for example 90 days) during which other partners' registrations on the same project are rejected.\n- **Projects:** a custom *Project* object (site, value, phase) links the **specifier**, **contractor** and **distributor** opportunities, so influence and transaction are visible together.\n- **Products and prices:** opportunities carry products from the SAP-synced catalogue. List prices come from price books per currency; **net prices** come from SAP in real time when products are added.\n- **Special price requests (SPR):** a custom object with an approval process by margin band. Approved SPRs create **pricing conditions in SAP** for that distributor and project.\n- **Forecasting:** an *Opportunity Product* forecast type by product family feeds supply-chain planning; direct and channel pipelines roll up to channel managers.\n- **Order and invoice visibility:** order status and invoices shown from SAP through external objects.",
+  "landscapeDiagramMermaid": "flowchart LR\n  subgraph Partners[Distributors]\n    PU[Partner users]\n  end\n  subgraph SF[Salesforce]\n    PRM[Experience Cloud<br/>partner portal]\n    REG[Deal registrations<br/>and opportunities]\n    PRJ[Projects]\n    SPR[Special price requests<br/>approval]\n    FC[Product-family forecast]\n  end\n  subgraph MW[MuleSoft]\n    API[System and process APIs]\n  end\n  SAP[(SAP ERP<br/>customers, prices,<br/>conditions, orders)]\n  SC[Supply chain planning]\n  PU --> PRM\n  PRM --> REG\n  REG --> PRJ\n  REG --> SPR\n  REG -->|price request| API\n  SPR -->|approved condition| API\n  API <--> SAP\n  SAP -->|customer master| API\n  API -->|nightly| REG\n  SAP -. orders and invoices via OData .-> REG\n  FC --> SC",
+  "dataModelDiagramMermaid": "erDiagram\n  PROJECT ||--o{ OPPORTUNITY : \"links\"\n  ACCOUNT ||--o{ OPPORTUNITY : \"end customer of\"\n  ACCOUNT ||--o{ OPPORTUNITY : \"partner on\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_LINE_ITEM : \"includes\"\n  OPPORTUNITY ||--o{ SPECIAL_PRICE_REQUEST : \"requests\"\n  ACCOUNT ||..o{ SAP_ORDER_X : \"orders via Salesforce Connect\"\n  PROJECT {\n    string Name\n    string Site_Country\n    string Phase\n    decimal Estimated_Value\n  }\n  OPPORTUNITY {\n    string RecordType\n    string Registration_Status\n    date Protection_Expires\n    string Project_Role\n  }\n  SPECIAL_PRICE_REQUEST {\n    decimal Requested_Discount\n    string Margin_Band\n    string Status\n    string SAP_Condition_Id\n  }\n  SAP_ORDER_X {\n    string ExternalId\n    string Status\n    date Requested_Delivery\n  }",
+  "securityAndSharing": "- **OWD:** Account, Opportunity and the custom objects Private.\n- **Partner users** (partner licences) sit under their partner account's roles. They see records they own, records owned by colleagues in their company (partner role hierarchy), and leads distributed to them. They never see other partners' records [verify partner role settings].\n- **Channel account managers** own partner accounts and see their partners' pipeline through the role hierarchy above partner roles.\n- **Projects:** visible to internal users; partners see a project only through their own opportunity, and a partner-facing view shows project name and phase without other partners' details.\n- **Special prices** are never shared across partners. Legal reviewed the portal design for competition-law risks.\n- Partner self-registration is off; partner users are provisioned by channel managers.",
+  "ldvAndPerformance": "- **Partner users:** thousands of partner users across hundreds of accounts. Partner role depth is kept to the minimum needed (often one or two roles per partner account) to limit sharing overhead [verify current partner role options].\n- **Catalogue:** tens of thousands of products synced from SAP; only sellable products are active in price books.\n- **External objects** for orders and invoices avoid copying high-volume SAP data.\n- **Registration conflict check** uses indexed fields (project ID, end-customer account) to stay fast.",
+  "governanceAndDevOps": "- **Channel programme rules** (protection period, approval thresholds, margin bands) are custom metadata owned by the Channel Director, changed through a request process.\n- **Partner onboarding runbook:** partner account creation, user provisioning, training, and a quarterly review of inactive partner users.\n- **SAP interface contracts** are versioned with the SAP team; integration tests run in a sandbox connected to SAP QA.\n- Legal reviews portal changes that affect what partners can see.",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| % of channel revenue with a registered deal in Salesforce | Channel visibility |\n| Registration conflicts and their time to resolution | Channel conflict |\n| Special price requests per order, and approval cycle time | Margin and speed |\n| Product-family forecast vs actual orders | Manufacturing planning |\n| Partner portal active users per partner | Adoption |",
+  "lessonsLearned": "- **Partners register deals when it protects them.** The protection period drove adoption more than any training.\n- Keep the **partner form short**: end customer, project, products, expected date. Every extra field reduced registrations.\n- **Projects** were the missing object: once linked, specifier influence became measurable.\n- Bring Legal in early on what partners can see; it shaped the sharing model.",
+  "tags": [
+    "partner-channel",
+    "integration",
+    "products-pricing",
+    "forecasting",
+    "opportunities"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account",
+      "kind": "STANDARD",
+      "keyFields": [
+        "SAP_Customer_Number__c (External ID)",
+        "Account_Type__c (End customer, Distributor, Specifier, Contractor)"
+      ],
+      "relationships": "Partner accounts have partner users; end customers have opportunities",
+      "purpose": "Customers and partners, mastered in SAP."
+    },
+    {
+      "objectName": "Project__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Site_Country__c",
+        "Phase__c",
+        "Estimated_Value__c"
+      ],
+      "relationships": "Parent (lookup) of related opportunities",
+      "purpose": "Links specifier, contractor and distributor opportunities for one construction or plant project."
+    },
+    {
+      "objectName": "Opportunity",
+      "kind": "STANDARD",
+      "keyFields": [
+        "RecordTypeId (Direct, Deal registration)",
+        "Registration_Status__c",
+        "Protection_Expires__c",
+        "Project__c",
+        "Project_Role__c (Specify, Install, Supply)",
+        "PartnerAccountId"
+      ],
+      "relationships": "End-customer account, partner account, project, line items",
+      "purpose": "Direct pipeline and partner-registered deals."
+    },
+    {
+      "objectName": "Special_Price_Request__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Requested_Discount__c",
+        "Margin_Band__c",
+        "Status__c",
+        "SAP_Condition_Id__c"
+      ],
+      "relationships": "Lookup to Opportunity",
+      "purpose": "Approval of distributor-specific project pricing, executed as SAP pricing conditions."
+    },
+    {
+      "objectName": "SAP_Order__x",
+      "kind": "EXTERNAL_OBJECT",
+      "keyFields": [
+        "ExternalId",
+        "Status__c",
+        "Requested_Delivery__c",
+        "Net_Value__c"
+      ],
+      "relationships": "Indirect lookup to Account via SAP customer number",
+      "purpose": "Order status and history without copying SAP data."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Customer master from SAP",
+      "sourceSystem": "SAP ERP",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Customer master changes slowly and needs reconciliation and survivorship rules. **Batch Data Synchronization** is reliable and auditable; sellers don't need sub-minute updates.",
+      "direction": "INBOUND",
+      "protocolOrApi": "MuleSoft system API → Salesforce Bulk API 2.0 upsert on SAP customer number",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly delta; full reconciliation monthly",
+      "errorHandlingRetry": "Rejected rows logged with reason; reconciliation report of counts by country; data steward queue for conflicts.",
+      "securityAuth": "OAuth 2.0 JWT bearer for the integration user; field-level ownership documented (SAP owns legal name, addresses, tax IDs)"
+    },
+    {
+      "name": "Net price and availability",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "SAP ERP",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Net prices depend on SAP conditions per customer and distributor. Sellers and partners need them **while building the deal**, so it's **Request and Reply**, with a fallback so SAP downtime doesn't block selling.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Apex → Named Credential → MuleSoft process API (REST) → SAP pricing simulation",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "On adding or changing products; thousands a day",
+      "errorHandlingRetry": "3-second timeout; fallback to list price with a visible 'net price pending' flag and background retry.",
+      "securityAuth": "OAuth 2.0 client credentials through an External Credential; partner users get prices only for their own account context"
+    },
+    {
+      "name": "Approved special price to SAP condition",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "SAP ERP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Creating SAP conditions is asynchronous and owned by SAP. **Fire and Forget** with confirmation keeps the approval fast and makes execution status visible.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Approval → Platform Event → MuleSoft → SAP condition record creation; condition ID returned by callback",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hundreds a week",
+      "errorHandlingRetry": "Idempotency key per request; failures set the request to 'Execution failed' and alert the pricing team.",
+      "securityAuth": "Event published only after approval; callback user limited to the request object"
+    },
+    {
+      "name": "Orders and invoices",
+      "sourceSystem": "SAP ERP",
+      "targetSystem": "Salesforce (UI)",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Orders and invoices are high-volume, owned by SAP and needed read-only in context. **Data Virtualization** avoids copying and keeps data current.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Salesforce Connect OData 4.0 → SAP_Order__x and SAP_Invoice__x via an OData service",
+      "middleware": "SAP OData gateway",
+      "frequencyVolume": "On demand when users open the account or opportunity",
+      "errorHandlingRetry": "Read-only; errors shown inline.",
+      "securityAuth": "Named principal plus Salesforce object permissions; partner users see orders only for their own account"
+    },
+    {
+      "name": "Partner sell-out reports",
+      "sourceSystem": "Distributors",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Distributors won't integrate their ERPs, but most can export a monthly file. A **batch** upload with validation gives sell-out visibility without a custom integration per partner.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Monthly CSV upload in the portal → staging object → validation Flow → reporting object",
+      "middleware": null,
+      "frequencyVolume": "Monthly per partner",
+      "errorHandlingRetry": "Validation errors returned to the partner in the portal; unmatched products flagged for the channel manager.",
+      "securityAuth": "Partner users can upload only for their own account"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Deal registration model",
+      "context": "Partners need a simple way to register deals; the business needs conflict checks, approval and a protection period, and wants registered deals in the same forecast as direct deals.",
+      "decision": "How should deal registrations be modelled?",
+      "optionsConsidered": [
+        "Registration as a lead, converted on approval",
+        "Opportunity record type 'Deal registration' with registration status",
+        "Separate custom registration object"
+      ],
+      "chosenOption": "Opportunity record type 'Deal registration' with registration status",
+      "rationale": "Registered deals belong in the pipeline and forecast from day one. A record type with its own sales process, page layout and approval keeps one model for direct and channel deals and simplifies reporting.",
+      "tradeoffs": "- Pending or rejected registrations must be excluded from forecasts (forecast category *Omitted* until approved).\n- A lead-based model would keep unapproved registrations out of the pipeline entirely, but adds a conversion step partners dislike.\n- A custom object would need its own forecast integration."
+    },
+    {
+      "title": "Where net prices come from",
+      "context": "Prices depend on SAP conditions per customer, distributor and project. Maintaining them in price books would mean thousands of entries and constant sync.",
+      "decision": "How do opportunities get net prices?",
+      "optionsConsidered": [
+        "Replicate all conditions into custom price books",
+        "Real-time pricing simulation call to SAP",
+        "List price only in Salesforce; net price at order time in SAP"
+      ],
+      "chosenOption": "Real-time pricing simulation call to SAP",
+      "rationale": "SAP stays the single pricing engine. Sellers and partners see the real net price while building the deal, and special prices are executed as SAP conditions.",
+      "tradeoffs": "- Dependency on SAP and middleware availability; mitigated with timeouts and a 'net price pending' fallback.\n- API volume at quarter end must be load-tested.\n- Revenue Cloud could become the pricing engine later; out of scope here."
+    },
+    {
+      "title": "Project modelling",
+      "context": "Specifier, contractor and distributor each have their own opportunity on the same project. Leadership wants to see influence and transaction together without double-counting revenue.",
+      "decision": "How should multi-party projects be represented?",
+      "optionsConsidered": [
+        "One opportunity per project with all parties as contact roles",
+        "A Project object linking separate opportunities with a project role",
+        "Opportunity hierarchy using a parent opportunity lookup"
+      ],
+      "chosenOption": "A Project object linking separate opportunities with a project role",
+      "rationale": "Each party has its own owner, stages and (for distributors) revenue, while the project groups them. Only *Supply* role opportunities carry revenue in the forecast; *Specify* and *Install* track influence.",
+      "tradeoffs": "- Users must link opportunities to projects; a duplicate check on project name and site helps.\n- Reports need project-level summaries (custom report types).\n- A parent-opportunity approach would blur revenue ownership."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Swap in your own numbers.\n\n\"I designed a channel sales platform for an industrial manufacturer that sold mostly through distributors but couldn't see channel pipeline until orders hit SAP. Distributors clashed on the same projects and flooded the pricing team with special price requests.\n\n**The solution** was Sales Cloud with an Experience Cloud partner portal. Distributors register deals with a conflict check and a protection period, request special prices, and see orders from SAP. Internally, a Project object links the specifier, contractor and distributor opportunities.\n\n**Three decisions mattered.** Deal registrations are **opportunities with a registration status**, so approved deals are in the forecast straight away. Net prices come from **SAP in real time**, so there's one pricing engine. And projects link **separate opportunities by role**, so influence is visible without double-counting revenue.\n\n**The outcome** was channel pipeline visibility and a product-family forecast supply chain could plan with. If I did it again, I'd launch with the protection period from day one, because that's what made partners register.\"",
+    "starStory": "#### Situation\nTwo months after launch, registrations were low and partners were still emailing channel managers.\n\n#### Task\nFind out why partners weren't registering and fix adoption before the next quarter.\n\n#### Action\n- Interviewed ten distributors. The form had 22 fields, and registering gave them nothing back.\n- Cut the form to five fields (end customer, project, products, expected date, value), pre-filling the rest from their account.\n- Introduced the **90-day protection period**, so an approved registration blocked competing registrations on the same project.\n- Added an approval SLA for channel managers with escalation, and a portal dashboard showing each partner its protected deals.\n\n#### Result\nRegistrations rose sharply in the following quarter, and registration conflicts became visible and resolvable instead of being fought out by email. Channel managers stopped maintaining spreadsheets.",
+    "whatIdDoDifferently": "- Co-design the partner experience with a few distributors before building.\n- Agree the **protection period rules** with Legal and the channel team in the first sprint.\n- Load-test the SAP pricing call at quarter-end volume earlier.\n- Plan partner-user lifecycle (joiners and leavers at partners) as an operating process from the start."
+  }
+}

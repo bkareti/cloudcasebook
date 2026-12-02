@@ -1,0 +1,35 @@
+{
+  "slug": "grounding-context",
+  "title": "Grounding: records, data graphs, knowledge and retrieval",
+  "summary": "How agents get the facts they need: record and merge-field grounding, Data 360 data graphs, Knowledge and RAG with retrievers and the Agentforce Data Library, variables, and managing context size, freshness and access.",
+  "theme": "Designing agents",
+  "order": 6,
+  "simpleExplanation": "**Grounding** gives the model the facts it needs so answers are accurate and specific.\n\n| Source | How | Best for |\n|---|---|---|\n| **Record data** | Actions or prompt merge fields | Current case, order, account |\n| **Data graphs** (Data 360) | Precomputed JSON for a profile | Customer context across systems |\n| **Knowledge and documents** | **Retrievers** over search indexes (RAG) | Policies, manuals, how-tos |\n| **Agentforce Data Library** | Sets up ingestion, index, retriever, prompt and action with defaults | Quick RAG start |\n| **External systems** | API or MCP actions | Live data outside Salesforce |\n| **Variables** | Conversation state | Verified identity, selected items |\n\n**Design rules**\n- **Only what's needed**: large contexts cost more and can confuse the model.\n- **Fresh enough**: match data latency to the question.\n- **Access-controlled**: the agent should only retrieve what the user may see.\n- **Cite** sources for knowledge answers.\n- **Refuse** when nothing relevant is found rather than guessing.",
+  "analogy": "Grounding is **handing the new hire the right file and the right page of the manual** before they answer the customer, instead of hoping they remember.",
+  "example": "A travel company's agent loads a data graph with the traveller's upcoming bookings and loyalty tier, retrieves the relevant fare rules through a filtered retriever, and calls the airline API for live seat availability. It cites the fare rule it used and hands over when rules conflict.",
+  "diagramMermaid": "flowchart LR\n  Q[Question] --> VAR[Variables: verified traveller]\n  VAR --> DG[Data graph: bookings, tier]\n  Q --> RET[Retriever: fare rules]\n  Q --> API[Live availability API]\n  DG --> CTX[Context for the model]\n  RET --> CTX\n  API --> CTX\n  CTX --> ANS[Answer with citation]",
+  "keyPoints": [
+    "Ground with **records, data graphs, retrieval and live APIs**.",
+    "Use **ADL** for a fast RAG start; **custom retrievers** for control.",
+    "Keep context **minimal, fresh and access-controlled**.",
+    "**Cite** knowledge sources; **refuse** when unsure.",
+    "**Variables** anchor context to the verified user."
+  ],
+  "limitsAndGotchas": "- Retrieval quality depends on content quality and chunking.\n- Large grounding payloads increase latency and cost.\n- Data 360 consumption applies to retrieval and graphs.\n- Wrong access design can leak data between customers.",
+  "interviewAngle": "Match **each information need to a grounding method**, then cover **access, freshness, size and citation**.",
+  "tags": [
+    "agentforce",
+    "rag",
+    "data-360"
+  ],
+  "followUps": [
+    {
+      "followUp": "Knowledge answers are correct but slow. What do you check?",
+      "answer": "Retriever result count and chunk size, grounding payload size, index type, and whether a simpler record lookup would suffice."
+    },
+    {
+      "followUp": "How do you stop retrieval returning internal-only articles to customers?",
+      "answer": "Audience filters on retrievers or separate indexes, data categories, and tests that try to retrieve restricted content."
+    }
+  ]
+}

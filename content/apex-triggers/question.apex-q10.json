@@ -1,0 +1,38 @@
+{
+  "slug": "apex-q10",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 10,
+  "question": "Record-triggered Flow or Apex trigger: how do you decide for a given requirement?",
+  "summary": "Complexity, volume, testability, team skills, performance, and a per-object ownership rule.",
+  "modelAnswer": "| Prefer Flow when | Prefer Apex when |\n|---|---|\n| Simple field defaults on the same record (**before-save flow**: fast, no DML) | Complex logic, many objects, or algorithms |\n| Admin-owned business rules that change often | High volume where CPU and query efficiency matter |\n| Straightforward related-record updates or notifications | Callouts with retries, complex error handling |\n| The team is mainly admins | You need unit tests with mocks and CI |\n\n**Rules I apply**\n- **Per-object ownership:** decide for each object who owns which kind of automation, and document it.\n- **Don't split one responsibility** across Flow and Apex.\n- **Performance:** before-save flows for same-record updates; avoid many after-save flows doing separate DML on the same records.\n- **Reuse:** Apex services exposed as invocable actions let Flow orchestrate while Apex does the heavy lifting.\n- **Ordering:** use Flow trigger order settings, and a trigger framework that understands Flow, so the sequence is known.",
+  "keyPointsToHit": [
+    "Before-save flows for same-record updates",
+    "Apex for complexity, volume, callouts, testing",
+    "Per-object ownership",
+    "Invocable Apex inside Flow",
+    "Ordering and performance"
+  ],
+  "redFlagAnswers": [
+    "'Flow is always better because it's low-code'",
+    "'Apex is always better because it's faster'",
+    "Duplicate logic in both"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you control the order of multiple record-triggered flows?",
+      "answer": "Use the trigger order setting on each flow (and keep the number of flows per object small). For predictable ordering across Flow and Apex, a metadata-driven trigger framework helps."
+    },
+    {
+      "followUp": "How do you test Flow logic?",
+      "answer": "Flow tests in Setup cover record-triggered flows, and Apex tests that perform DML exercise the flows too. Critical logic called from Flow should live in invocable Apex with its own unit tests."
+    }
+  ],
+  "tags": [
+    "apex",
+    "triggers"
+  ],
+  "implementation": null,
+  "concept": "trigger-frameworks"
+}

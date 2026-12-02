@@ -1,0 +1,35 @@
+{
+  "slug": "site-performance-scale",
+  "title": "Performance and scale for large sites",
+  "summary": "Designing for millions of users: LWR publishing and caching, CDN, page weight, efficient data access, external sharing at scale, login spikes, limits, and load testing.",
+  "theme": "Build and scale",
+  "order": 13,
+  "simpleExplanation": "**Front end**\n- **LWR** sites serve published pages statically with caching and CDN delivery.\n- Keep pages light: fewer components above the fold, lazy loading, optimised images.\n- Use **cacheable** Apex and LDS for read-mostly data.\n\n**Data and sharing**\n- **Sharing sets** for high-volume users (no role hierarchy growth).\n- Spread users across **accounts**; avoid very large accounts with thousands of users or millions of child records.\n- Selective queries with indexes; avoid querying large tables on every page load.\n\n**Traffic patterns**\n- Plan for **spikes** (bill runs, product launches, incidents) with load tests in a full sandbox.\n- Back-end callouts need **timeouts and caching** so slow systems don't slow the site.\n\n**Limits:** site page views, API calls and other org limits apply [verify current site limits].",
+  "analogy": "A large site is a **stadium on match day**. Pre-printed programmes (published LWR pages) are handed out instantly, turnstiles are spread around the ground (users spread across accounts), and the kitchen must keep up with half-time rushes (load testing and caching).",
+  "example": "A tax authority's portal expects 10× normal traffic in the week before the filing deadline. The team built on **LWR**, made all reference data **cacheable**, used **sharing sets**, moved document generation **async**, cached slow back-end lookups in middleware, and load-tested at peak volume in a full sandbox.",
+  "diagramMermaid": "flowchart LR\n  U[Users at peak] --> CDN[CDN: published LWR assets]\n  CDN --> P[Page: light components]\n  P -->|cacheable reads| SF[(Salesforce)]\n  P -->|callouts with timeout + cache| MW[Middleware cache] --> BE[(Back end)]\n  SF -->|sharing sets, spread accounts| OK[Scalable access]",
+  "keyPoints": [
+    "**LWR + CDN** for fast page delivery.",
+    "Light pages, **cacheable** data access.",
+    "**Sharing sets** and spread accounts for scale.",
+    "**Timeouts and caching** for back-end calls.",
+    "**Load test** peaks in a full sandbox."
+  ],
+  "limitsAndGotchas": "- Uncached Apex on every page view multiplies queries under load.\n- Large account skew with external users slows sharing operations.\n- Load tests against production need Salesforce's prior agreement; test in sandboxes [verify policy].",
+  "interviewAngle": "For \"millions of users\" questions, cover **front-end delivery, data access, sharing model and back-end resilience**, then **load testing**.",
+  "tags": [
+    "experience-cloud",
+    "ldv",
+    "lwr"
+  ],
+  "followUps": [
+    {
+      "followUp": "What happens to the site if SAP is slow during a bill run?",
+      "answer": "Callouts time out quickly, cached or summary data is shown with a timestamp, and non-urgent requests are queued; the site stays responsive."
+    },
+    {
+      "followUp": "How do you load test a site?",
+      "answer": "In a full or partial sandbox with production-like data, using a load testing tool simulating peak logins and page views, measuring response times and limits, after agreeing the test with Salesforce if required."
+    }
+  ]
+}

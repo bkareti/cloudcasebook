@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q19",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 19,
+  "question": "Design partner deal registration for a manufacturer that sells through distributors, with channel conflict protection.",
+  "summary": "Experience Cloud partner portal, registration object or opportunity, conflict checks, approval, protection period, pricing, and partner data access.",
+  "modelAnswer": "**Actors:** distributors' sales staff (partner users), the manufacturer's channel managers, and the manufacturer's own direct reps.\n\n**Portal:** Experience Cloud with partner licences. Partner accounts and users map to distributor companies, and partner roles control visibility inside each distributor.\n\n**Registration flow**\n1. A partner submits a **deal registration** (a lead or a dedicated object) with end customer, project, products and expected value.\n2. **Conflict checks:** match the end customer against accounts and open opportunities, existing registrations by other partners, and direct-sales coverage (territories).\n3. **Approval** by the channel manager (approval process or Flow orchestration), with reasons for rejection.\n4. On approval: create or link the **opportunity**, set the partner on it, and start a **protection period** (for example 90 days) during which other partners' registrations for the same project are rejected or escalated.\n5. **Expiry:** a scheduled Flow warns, then releases protection if there's no progress.\n\n**Pricing:** registered deals may qualify for special pricing. If net prices live in **SAP**, the approved special price is sent to SAP as a condition (fire and forget, with confirmation). Partners see the price in the portal.\n\n**Sharing:** partner users see only their own company's registrations and opportunities (external OWD Private, partner role hierarchy). Channel managers see their partners through sharing sets or territory coverage.\n\n**Reporting:** registrations by partner, approval times, win rates, conflicts and sell-out (from partner reports).",
+  "keyPointsToHit": [
+    "Experience Cloud partner licences, roles and external sharing",
+    "Registration → conflict check → approval → protection period → expiry",
+    "Matching against accounts, opportunities, registrations and direct coverage",
+    "Special pricing linked to ERP",
+    "Partners see only their own data",
+    "Channel KPIs"
+  ],
+  "redFlagAnswers": [
+    "Letting partners see all accounts to 'check conflicts themselves'",
+    "No expiry of protection periods",
+    "Manual conflict checking by email"
+  ],
+  "followUps": [
+    {
+      "followUp": "Two distributors register the same project a day apart. What happens?",
+      "answer": "The first approved registration gets protection. The second is flagged as a conflict at submission and routed to the channel manager. Policy decides whether it's rejected or treated as co-selling, and the partner is told why."
+    },
+    {
+      "followUp": "Where would you use Agentforce here?",
+      "answer": "To help channel managers review registrations: summarise the request, show matching accounts and conflicts, and draft the decision with reasons. A partner-facing agent could answer status questions in the portal. Final approval stays with a human."
+    }
+  ],
+  "tags": [
+    "partner-channel",
+    "sharing",
+    "integration"
+  ],
+  "implementation": "manufacturer-channel-sales",
+  "concept": null
+}

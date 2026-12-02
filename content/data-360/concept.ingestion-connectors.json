@@ -1,0 +1,34 @@
+{
+  "slug": "ingestion-connectors",
+  "title": "Ingestion: data streams, connectors and the Ingestion API",
+  "summary": "Data streams and their categories, primary keys and event time, refresh modes, Salesforce and cloud storage connectors, the Ingestion API for streaming and bulk, the Web and Mobile SDK, MuleSoft, and real-time ingestion.",
+  "theme": "Connect and model",
+  "order": 3,
+  "simpleExplanation": "A **data stream** brings data from a source into a **DLO**.\n\n**Category** (chosen at creation)\n| Category | Use for | Must have |\n|---|---|---|\n| **Profile** | People and accounts | Primary key |\n| **Engagement** | Time-stamped events (clicks, orders, calls) | Primary key and **event time** field |\n| **Other** | Reference data (products, stores) | Primary key |\n\n**Refresh modes**: full refresh, upsert and incremental options depending on connector; prefer **incremental** to save credits.\n\n**Connectors**\n- **Salesforce CRM** (objects from the home and other orgs), **Marketing Cloud**, **Commerce**.\n- **Cloud storage**: Amazon S3, Google Cloud Storage, Azure.\n- **Ingestion API**: **streaming** (small JSON payloads, near real time) and **bulk** (CSV jobs) defined by a schema.\n- **Web and Mobile SDK**: behavioural events from sites and apps, including anonymous visitors.\n- **MuleSoft** and partner connectors for other apps.\n- **Zero copy** for warehouses (see next concept).\n\n**Formulas in streams** can clean and derive fields on the way in.",
+  "analogy": "Data streams are **delivery routes** to the sorting office. Each route is labelled when you open it: people, events or reference items. You can't relabel a route afterwards without opening a new one.",
+  "example": "A bank streams CRM contacts and accounts with the CRM connector (Profile), card transactions from S3 daily (Engagement with transaction time), and mobile app events through the Mobile SDK in near real time. A streaming Ingestion API pushes fraud-alert events from the core banking platform.",
+  "diagramMermaid": "flowchart LR\n  CRM[Salesforce orgs] --> DS[Data streams]\n  S3[(Cloud storage)] --> DS\n  API[Ingestion API streaming and bulk] --> DS\n  SDK[Web and Mobile SDK] --> DS\n  MULE[MuleSoft and partner connectors] --> DS\n  DS --> DLO[Data lake objects]",
+  "keyPoints": [
+    "Choose the **category** carefully: Profile, Engagement (with event time) or Other.",
+    "Every stream needs a **primary key**; engagement needs **event time**.",
+    "Prefer **incremental** refreshes; full refreshes cost more.",
+    "**Ingestion API**: streaming for events, bulk for files.",
+    "**Web and Mobile SDK** for behavioural and anonymous data."
+  ],
+  "limitsAndGotchas": "- Category and primary key can't be changed after creation; recreate the stream if wrong.\n- Engagement data without a reliable event time breaks time-based insights and segments.\n- Streaming ingestion is near real time, not instant; check latency for each path [verify].\n- Ingesting everything \"just in case\" inflates credits and storage; ingest what a use case needs.",
+  "interviewAngle": "Name the **category, key and refresh mode** per source and justify **streaming vs batch**. Mention credit impact of full refreshes.",
+  "tags": [
+    "data-360",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "A source only provides full daily extracts. How do you limit cost?",
+      "answer": "Ask for change data or a modified timestamp, use upsert or incremental modes where supported, or land extracts in cloud storage and compute deltas before ingestion."
+    },
+    {
+      "followUp": "When would you use the Ingestion API instead of MuleSoft?",
+      "answer": "When the source can call an API directly with small events or files; use MuleSoft when you need orchestration, transformation or connections to systems that can't push."
+    }
+  ]
+}

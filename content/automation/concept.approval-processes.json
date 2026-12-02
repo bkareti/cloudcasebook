@@ -1,0 +1,35 @@
+{
+  "slug": "approval-processes",
+  "title": "Approval processes: classic approvals and Flow approval processes",
+  "summary": "How classic approval processes work (entry criteria, steps, approvers, actions, record locking, recall, delegation), what Flow approval processes add since Spring '25, and how to choose and migrate.",
+  "theme": "Approvals and orchestration",
+  "order": 5,
+  "simpleExplanation": "**Classic approval processes** (now labelled *classic* in the docs)\n- **Entry criteria** decide which records can be submitted; records are submitted manually, by Flow or by Apex (`Approval.process`).\n- **Steps** in order, each with criteria and an **approver**: a specific user, queue, the submitter's **manager** (or a related user field), with *unanimous* or *first response* for multiple approvers.\n- **Actions** at submission, approval, rejection and recall: field updates, email alerts, tasks, outbound messages.\n- The record is **locked** while pending (editable only by admins and, optionally, approvers).\n- **Delegated approvers**, **email and mobile approval**, **recall**, and an approval history related list.\n\n**Flow approval processes** (since **Spring '25**)\n- Built on **orchestration**: **record-triggered** or **autolaunched** approval orchestrations with **stages** and **approval steps**.\n- Approvers can be users, queues or groups, or determined **dynamically** by flow logic; **background steps** can call other systems (for example create a customer in ERP after approval).\n- Managed in the **Approvals** app (pending requests, recall, reassignment).\n- Some classic features are handled differently or not yet available (for example delegated approver behaviour, manual choice of next approver); check the migration considerations [verify current gaps].\n\n**Classic approvals are still supported**; no end-of-life date had been announced at the time of writing [verify]. New, complex or cross-system approvals are good candidates for Flow approvals.",
+  "analogy": "A classic approval process is a **paper form with a fixed routing slip**: manager, then finance, then director, each signing in order, and the form locked in a tray while it travels. A Flow approval process is a **digital workflow**: the route can be calculated on the fly, steps can run in parallel or call other departments' systems, and everyone sees progress in one place.",
+  "example": "Discount approval on quotes:\n\n**Classic:** entry criteria `Discount > 15%`; step 1 → submitter's manager; step 2 (if `Discount > 30%`) → *Sales Director* queue; approval action sets `Approval_Status__c = Approved` and unlocks; rejection notifies the rep.\n\n**Flow approval process:** a record-triggered approval orchestration starts when `Discount > 15%` and `Status = Submitted`. Stage 1 asks the manager (from the opportunity owner's manager). Stage 2 runs only above 30% and asks the **deal desk group** (first response wins). After approval, a background step calls the CPQ system to apply the discount; a fault path notifies the deal desk if it fails.",
+  "diagramMermaid": "flowchart LR\n  S[Submit: user, Flow or Apex] --> E{Entry criteria}\n  E --> L[Record locked]\n  L --> S1[Step 1: manager]\n  S1 -->|approved, discount > 30%| S2[Step 2: deal desk]\n  S1 -->|approved, discount ≤ 30%| A[Approved actions]\n  S2 -->|approved| A\n  S1 -->|rejected| R[Rejected actions]\n  S2 -->|rejected| R\n  A --> BG[\"Background step (Flow approvals): update CPQ\"]",
+  "keyPoints": [
+    "Classic: **entry criteria → ordered steps → approver → actions**, record **locked** while pending.",
+    "Approvers: users, queues, **manager hierarchy**, related user fields; unanimous or first response.",
+    "**Recall**, **delegated approvers**, email and mobile approval, history.",
+    "**Flow approval processes** (Spring '25+): orchestration-based, dynamic approvers, background steps, Approvals app.",
+    "Check **feature gaps** before migrating classic approvals.",
+    "Start approvals from **Flow or Apex** (`Approval.process`) for automated submission."
+  ],
+  "limitsAndGotchas": "- Locked records block integrations and automation updates unless they run as admins or the lock is managed (`Approval.lock/unlock` in Apex).\n- Manager-based routing depends on the `Manager` field being correct; stale hierarchies send approvals to the wrong people.\n- Approval steps and actions in classic processes have per-process limits [verify].\n- Approvals assigned to a queue need members who check the queue; add escalation reminders.\n- Parallel approvals and dynamic routing are much easier in Flow approval processes than in classic.",
+  "interviewAngle": "Know both: explain classic mechanics precisely (locking, steps, approvers, recall), then show you're current with **Flow approval processes** and how you'd decide or migrate. Mention locking side-effects on integrations.",
+  "tags": [
+    "automation",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you submit a record for approval automatically?",
+      "answer": "From a record-triggered flow with the Submit for Approval action (classic), from Apex with `Approval.ProcessSubmitRequest`, or by starting a Flow approval orchestration when the entry conditions are met."
+    },
+    {
+      "followUp": "Integrations fail to update records in approval. Why?",
+      "answer": "Pending approval locks the record. Let the integration user bypass the lock (Modify All on the object or admin), unlock and relock in Apex for system updates, or design the integration to update after approval."
+    }
+  ]
+}

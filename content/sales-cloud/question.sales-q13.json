@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q13",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "A bank wants corporate finance advisers and lending relationship managers on one Salesforce org, but regulation requires information barriers. How do you design it?",
+  "summary": "Private OWD, separate role branches and teams, restricted visibility of deal data, wall-crossing process, monitoring, and when to split orgs.",
+  "modelAnswer": "**Clarify the barrier first** with Compliance: *who must not see what?* Usually it's inside information about deals (M&A, capital markets) that must stay away from other teams. Client relationship data may still be shared.\n\n**Design**\n- **OWD Private** for Opportunity and for any custom deal objects. Accounts may be shared more widely, if Compliance agrees, so relationship managers can see the client.\n- **Separate role branches** for the advisory business. No sharing rules cross the barrier.\n- **Deal records** for advisory live in a restricted object or record type, visible only to the deal team through **opportunity or account teams** and a restricted permission set.\n- **Wall-crossing:** a documented process (often a Flow plus approval) that adds a person to a deal team temporarily, records why and when, and removes access afterwards.\n- **Search, reports, activities and files:** check every path where data can leak, such as global search, report types, Chatter or Slack, and shared files.\n- **Monitoring:** Shield Event Monitoring or Field Audit Trail for access and changes, reviewed by Compliance.\n- **Agents and AI:** grounding must respect sharing, and prompts must not pull advisory data into answers for barrier-side users.\n\n**When to split orgs:** if Compliance requires **physical separation**, or the businesses differ in nearly every process, separate orgs (or separate business units with integration) may be required. That trades away a single client view.",
+  "keyPointsToHit": [
+    "Define the barrier with Compliance",
+    "Private OWD, separate role branches, no crossing sharing rules",
+    "Restricted deal objects or record types and teams",
+    "Wall-crossing as an audited process",
+    "Every leakage path: search, reports, files, collaboration, AI",
+    "Monitoring with Shield; the multi-org option"
+  ],
+  "redFlagAnswers": [
+    "'Profiles will hide the data'",
+    "Forgetting reports, search and files",
+    "No audit of temporary access",
+    "Assuming AI features automatically respect the barrier without testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "Would you use Financial Services Cloud here?",
+      "answer": "Often yes. It brings a financial data model (relationships, financial accounts) and features for banking processes. The barrier design is the same platform sharing model either way. Weigh FSC licensing and data model fit against plain Sales Cloud [verify current FSC packaging]."
+    },
+    {
+      "followUp": "How do you prove the barrier works?",
+      "answer": "Test with users from each side, using a test plan Compliance signs off: search, reports, record pages, files, AI answers. Repeat after every release. Monitor access logs for anomalies."
+    }
+  ],
+  "tags": [
+    "sharing",
+    "security",
+    "regulated"
+  ],
+  "implementation": "commercial-banking-coverage",
+  "concept": null
+}

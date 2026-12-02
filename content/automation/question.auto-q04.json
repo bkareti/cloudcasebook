@@ -1,0 +1,38 @@
+{
+  "slug": "auto-q04",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 4,
+  "question": "An org has 60 workflow rules and 25 Process Builder processes. How do you migrate them?",
+  "summary": "Inventory, classify, consolidate into focused flows per object, Migrate to Flow tool as accelerator, bulk tests, atomic cut-over.",
+  "modelAnswer": "1. **Inventory** per object: workflow rules, processes, flows, Apex triggers, and what each does.\n2. **Classify actions:** same-record updates → before-save; related records and emails → after-save; time-based → scheduled paths; callouts → async path or Apex.\n3. **Consolidate** into a few focused flows per object with tight entry conditions and **trigger order**; drop dead logic.\n4. Use the **Migrate to Flow** tool where it helps as a starting point.\n5. **Test** in a sandbox with bulk data; compare results old vs new.\n6. **Cut over** per object in one release: activate flows and deactivate legacy automation together; handle pending time-based actions.\n7. **Monitor** errors after go-live; keep a rollback plan (reactivate legacy temporarily) for the first days.",
+  "keyPointsToHit": [
+    "Inventory per object",
+    "Classification",
+    "Consolidation and order",
+    "Tool as accelerator",
+    "Bulk comparison tests",
+    "Atomic cut-over and monitoring"
+  ],
+  "redFlagAnswers": [
+    "One-to-one conversion and done",
+    "Activating new flows before deactivating old ones"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the support status of Workflow Rules and Process Builder?",
+      "answer": "End of support on 31 December 2025: no new ones can be created and no fixes or support are provided, though existing automation may still run."
+    },
+    {
+      "followUp": "What do you do about queued time-based workflow actions?",
+      "answer": "Let them complete before deactivating, or recreate equivalent scheduled paths and remove the queued actions, depending on how far out they are."
+    }
+  ],
+  "tags": [
+    "automation",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "legacy-automation-migration"
+}

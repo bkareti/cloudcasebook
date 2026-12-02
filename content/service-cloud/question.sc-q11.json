@@ -1,0 +1,40 @@
+{
+  "slug": "sc-q11",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "SLA breaches spiked the week after go-live. How do you investigate?",
+  "summary": "Business hours, entitlement population, process versions, milestone completion automation, stop-clock behaviour.",
+  "modelAnswer": "1. **Separate real from apparent breaches.** Pull `CaseMilestone` records with `IsViolated = true` and check whether the work was actually done late or the milestone was simply never completed.\n2. **Milestone completion:** is the automation setting `CompletionDate` firing on first response and resolution? Closing a case doesn't complete milestones.\n3. **Entitlement population:** do new cases have an `EntitlementId`? Check application rules or the Flow for channels like Email-to-Case and API cases.\n4. **Business hours and holidays:** wrong time zone, missing holidays, or 24×7 hours on a business-day SLA.\n5. **Process version:** are new cases on the intended version? Did a mid-flight change move cases?\n6. **Stop clock:** is `IsStopped` set and cleared correctly by status changes?\n7. **Operational reality:** backlog and staffing vs forecast. Routing problems can cause real breaches.\n\nFix the configuration, then reprocess or annotate affected records for reporting accuracy.",
+  "keyPointsToHit": [
+    "Real vs apparent breaches",
+    "Milestone completion automation",
+    "EntitlementId on new cases",
+    "Business hours, time zones and holidays",
+    "Process versioning",
+    "Stop-clock logic",
+    "Operational capacity"
+  ],
+  "redFlagAnswers": [
+    "Assuming agents are slow without checking configuration",
+    "Not knowing milestones need completion",
+    "Editing an active process instead of versioning"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you correct reporting for false breaches?",
+      "answer": "Fix the automation, then back-fill completion dates where evidence exists (first outbound email time, for example) through a controlled data fix with an audit note, or flag affected milestones so SLA reports exclude them. Agree the approach with the business owner of the SLA."
+    },
+    {
+      "followUp": "How do you prevent this next time?",
+      "answer": "Automated tests for milestone completion and entitlement assignment per channel, a go-live checklist covering business hours and holidays, and a daily SLA health report in the first weeks after launch."
+    }
+  ],
+  "tags": [
+    "sla",
+    "entitlements"
+  ],
+  "implementation": null,
+  "concept": "entitlements-milestones"
+}

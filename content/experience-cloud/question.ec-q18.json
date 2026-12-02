@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q18",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "After a deployment, partners report that a fixed component still shows the old behaviour. What happened?",
+  "summary": "LWR publishing not done, cached assets, partial deployment of site metadata, or browser caching.",
+  "modelAnswer": "- **Most likely:** the LWR site wasn't **republished** after deployment, so users still get the previously published version.\n- **Other causes:** browser or CDN caching, the component deployed but not the site bundle, or a different page variation/audience using an older component version.\n- **Fix:** publish the site, confirm the component version in Builder, clear caches if needed.\n- **Prevent:** a post-deployment **publish** step in the pipeline or runbook, and a smoke test per persona.",
+  "keyPointsToHit": [
+    "Publishing model",
+    "Caching",
+    "Partial deployment",
+    "Audiences and variations",
+    "Runbook publish step"
+  ],
+  "redFlagAnswers": [
+    "Redeploying repeatedly without publishing"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can publishing be automated?",
+      "answer": "Yes, through the CLI or APIs in the deployment pipeline [verify current command]."
+    },
+    {
+      "followUp": "What else belongs in the post-deploy checklist?",
+      "answer": "Guest access check, key journeys per persona, accessibility smoke test."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "lwr",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "site-devops-governance"
+}

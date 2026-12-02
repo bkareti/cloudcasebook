@@ -1,0 +1,33 @@
+{
+  "slug": "product-configurator",
+  "title": "Product Configurator and constraint rules",
+  "summary": "Constraint-based configuration with the Constraint Modeling Language (CML), the visual builder and CML editor, constraint types, smart product discovery with constraint rules, comparison with CPQ product rules, and performance of large models.",
+  "theme": "Catalog, configure, price",
+  "order": 5,
+  "simpleExplanation": "The **Product Configurator** ensures a configuration is **valid and complete**.\n\n**Constraint-based** means you describe **what must be true** (constraints), and the engine finds valid combinations, instead of writing step-by-step rules for each scenario.\n\n| Tool | Use |\n|---|---|\n| **Visual builder** | Simple constraints without code |\n| **CML editor** | Complex models written in the **Constraint Modeling Language** |\n| **Constraint rules** | Requires, excludes, quantity relationships, attribute conditions |\n\n**Examples of constraints**\n- A server with more than 64 GB memory **requires** the high-capacity power supply.\n- Product A **excludes** product B.\n- Storage quantity must be **at least** the number of servers.\n- An attribute value limits other attribute values.\n\nRecent releases add **smart product discovery**: constraint rules surface compatible products and hide incompatible ones while selling, and importing product defaults from the catalog into CML.\n\n**vs CPQ product rules**: CPQ used selection, validation, alert and filter rules evaluated in order; constraint models are declarative and handle interactions between many options more reliably.",
+  "analogy": "Constraint configuration is a **Sudoku solver**: you state the rules of the grid, and it works out which numbers can go where, instead of you writing instructions for every possible puzzle.",
+  "example": "An industrial pump configurator has 40 attributes. The CML model states pressure ranges by motor size, material compatibility with fluid type, and required certifications by region. Sellers only see valid choices, and invalid combinations are explained.",
+  "diagramMermaid": "flowchart LR\n  SEL[Seller or buyer choices] --> ENG[Constraint engine]\n  MODEL[CML constraint model] --> ENG\n  CAT[Catalog defaults] --> MODEL\n  ENG --> VALID[Valid configuration]\n  ENG --> MSG[Explanations of conflicts]\n  VALID --> PRICE[Pricing]",
+  "keyPoints": [
+    "**Declare constraints**; the engine finds valid configurations.",
+    "**Visual builder** for simple, **CML** for complex models.",
+    "Requires, excludes, quantity and attribute constraints.",
+    "Explains **conflicts** to the user.",
+    "More robust than ordered CPQ **product rules** for complex products."
+  ],
+  "limitsAndGotchas": "- CML is a skill teams must learn; budget training.\n- Very large models need performance testing with realistic configurations.\n- Keep constraint models in version control and test them like code.",
+  "interviewAngle": "Contrast **declarative constraints** with **procedural rules**, give two example constraints, and mention testing and performance.",
+  "tags": [
+    "revenue"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test a constraint model?",
+      "answer": "A suite of valid and invalid configurations with expected outcomes, run after every change, plus performance tests on the largest bundles."
+    },
+    {
+      "followUp": "Who maintains CML models?",
+      "answer": "Product configuration specialists with developer support; changes go through review and deployment like code."
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "slug": "saas-inbound-velocity",
+  "title": "High-velocity inbound selling for a B2B SaaS company",
+  "summary": "Inbound leads are de-duplicated, enriched and routed in seconds. An Agentforce engagement agent works the long tail while SDRs take hot leads, and product-usage signals score accounts. Closed-won deals flow to the billing platform.",
+  "industry": "Software (SaaS)",
+  "scale": "Illustrative design parameters: about 250 sellers (SDRs, AEs, account managers) in three regions, tens of thousands of inbound leads a month, a freemium product generating usage events, and a separate subscription billing platform.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Inbound demand has grown faster than the SDR team. **Median time to first response is measured in hours**, and leads arriving overnight or at weekends wait until the next working day. Many low-score leads are never contacted at all.\n\nRouting is a tangle of assignment-rule entries and manual reassignment. **Existing customers are cold-called as new leads** because duplicates aren't caught. Product-qualified signals (free users hitting usage limits) live in the data warehouse and never reach sellers.\n\nLeadership doesn't trust the forecast: stages mean different things in each region, and renewals and expansion are mixed with new business.",
+  "businessContext": "- **Motion:** product-led and inbound-led, with a smaller outbound team for enterprise accounts.\n- **Drivers:** speed to lead, SDR capacity, conversion of free users to paid, and forecast credibility for the board.\n- **Constraints:**\n  - Commercial email consent rules differ by country; EU and UK leads need consent-aware outreach.\n  - Billing and invoicing stay in the subscription billing platform.\n  - Pricing is simple (per seat and tier), so no complex configuration is needed.\n- **Stakeholders:** CRO (sponsor), VP Marketing, RevOps, Sales Development lead, Data team, Finance, Legal (privacy).",
+  "solution": "**Sales Cloud is the system of record for leads, accounts, opportunities and forecasts. The billing platform owns subscriptions and invoices; the warehouse and Data 360 hold product usage.**\n\n- **Capture:** website forms and the marketing platform create leads through the standard connector. An inbound website agent answers questions and books meetings for visitors who ask for them [verify current inbound agent packaging].\n- **De-duplication:** matching rules on email and company domain; a cross-object duplicate rule catches leads from existing customers and routes them to the **account owner** instead of an SDR.\n- **Enrichment and routing:** a record-triggered Flow calls the enrichment provider, sets segment (by employee count and region) and assigns through a **routing table** (round-robin among SDRs who are working now), with a 15-minute first-touch SLA and automatic reassignment.\n- **Agent vs human split:**\n  - Leads above the \"hot\" score threshold, or from named target accounts, go to **SDRs** and into a short call-first cadence.\n  - The long tail goes to an **Agentforce engagement agent** (formerly SDR / Lead Nurturing): grounded on approved Knowledge and the public pricing page, three nudges over ten days, meeting booking into AE calendars, hand-off with a conversation summary. All emails reviewed for the first two weeks, then first outreach only.\n- **Product signals:** daily usage aggregates flow into **Data 360**; calculated insights (active users, limit hits, feature adoption) map to account and lead fields and drive a **product-qualified lead (PQL)** score.\n- **Opportunities:** three sales processes (*New business*, *Expansion*, *Renewal*), five stages each with enforced exit criteria and Path guidance.\n- **Quotes:** standard products, price books per currency and native quotes with discount approval. A trigger for evaluating Revenue Cloud is documented (multi-product bundles or usage pricing).\n- **Closed-won:** a Platform Event hands the order to the billing platform, which confirms the subscription ID.\n- **Forecasting:** separate forecast types for new business and for renewals and expansion, weekly submissions, and Pipeline Inspection for the Monday review.",
+  "landscapeDiagramMermaid": "flowchart LR\n  subgraph Demand[Demand sources]\n    WEB[Website and forms]\n    APP[Freemium product]\n    EVT[Events and lists]\n  end\n  subgraph SF[Salesforce]\n    LEAD[Leads<br/>dedupe, enrich, route]\n    AG[Engagement agent]\n    SDR[SDR cadences]\n    OPP[Opportunities, quotes,<br/>forecasts]\n    D360[Data 360<br/>usage insights, PQL]\n  end\n  MAP[Marketing automation]\n  ENR[Enrichment provider]\n  DWH[(Data warehouse<br/>usage events)]\n  BILL[(Subscription billing)]\n  WEB --> MAP\n  EVT --> MAP\n  MAP <-->|connector| LEAD\n  LEAD -->|request and reply| ENR\n  APP --> DWH\n  DWH -->|daily aggregates| D360\n  D360 --> LEAD\n  LEAD --> AG\n  LEAD --> SDR\n  AG --> OPP\n  SDR --> OPP\n  OPP -->|platform event| BILL\n  BILL -->|subscription ID| OPP\n  OPP -.nightly.-> DWH",
+  "dataModelDiagramMermaid": "erDiagram\n  LEAD }o--|| ROUTING_MEMBER : \"assigned via\"\n  ACCOUNT ||--o{ CONTACT : \"employs\"\n  ACCOUNT ||--o{ OPPORTUNITY : \"buys\"\n  ACCOUNT ||--o{ USAGE_SUMMARY : \"uses product\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_LINE_ITEM : \"includes\"\n  OPPORTUNITY ||--o{ QUOTE : \"proposed as\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_CONTACT_ROLE : \"involves\"\n  LEAD {\n    string Status\n    string Segment\n    decimal PQL_Score\n    string Engagement_Owner\n    boolean Email_Consent\n  }\n  ROUTING_MEMBER {\n    string Segment\n    string Region\n    datetime Last_Assigned\n    boolean Is_Working\n  }\n  USAGE_SUMMARY {\n    date Usage_Date\n    decimal Active_Users\n    boolean Limit_Hit\n  }\n  OPPORTUNITY {\n    string RecordType\n    string StageName\n    string Billing_Subscription_Id\n  }",
+  "securityAndSharing": "- **OWD:** Lead, Account and Opportunity Private; Contact Controlled by Parent.\n- **Role hierarchy** by region and segment; SDR managers see SDR-owned leads, AE managers see opportunities.\n- **Account teams** add the account manager and customer success manager on paying customers.\n- **Agent user:** a dedicated user with a permission set limited to Lead, Contact, Task, Event and the meeting-booking action. No access to opportunities, quotes or billing data.\n- **Consent:** consent and region fields on Lead and Contact; the agent's assignment Flow excludes leads without a lawful basis for email in their country.\n- SSO with MFA through the company IdP. Event Monitoring alerts on large report exports.",
+  "ldvAndPerformance": "- **Lead volume:** hundreds of thousands of leads a year. Unconverted leads older than 18 months with no engagement are archived and then deleted under a retention policy agreed with Legal.\n- **Activity volume:** automatic capture plus agent emails produce millions of activities a year. Captured email is stored as standard activities for reporting, with archiving after three years.\n- **Routing concurrency:** the routing Flow runs the assignment step asynchronously with a lock on the routing table to avoid two leads taking the same \"next rep\" at once.\n- **Usage data** stays aggregated (daily, per account); raw events never land in core Salesforce.",
+  "governanceAndDevOps": "- **Routing table and SLA thresholds** are data owned by RevOps, changed through a request process, with an audit log.\n- **Agent configuration** (instructions, topics, engagement rules) is version-controlled where supported [verify deployable components], and every change runs a regression set of 200 anonymised lead conversations before release.\n- **Weekly agent review:** meetings booked, hand-offs, unsubscribes, complaints and credit consumption, owned by the Sales Development lead.\n- Source-driven deployments with automated tests for routing Flows; a partial sandbox seeded with masked lead data for routing tests.",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| Median time to first response (human or agent) | Speed to lead drives conversion |\n| % of inbound leads contacted within SLA | Long-tail coverage |\n| Meetings booked per 100 leads, by agent vs SDR | Agent effectiveness against the human baseline |\n| PQL to opportunity conversion | Value of product signals |\n| Forecast accuracy (week-6 call vs actual) | Board confidence |\n| Unsubscribe and complaint rate on agent emails | Brand and deliverability risk |",
+  "lessonsLearned": "- **Fix duplicates before adding an agent.** The first pilot week had the agent emailing existing customers because a matching rule missed domain variants.\n- **One engagement owner at a time.** Marketing journeys must check the agent and cadence flags, or prospects get three emails a day.\n- **Review mode is a feature, not a delay.** The review period found pricing answers that needed tighter grounding.\n- Agree **PQL definitions** with Product and Sales together; scores that sellers don't understand get ignored.",
+  "tags": [
+    "leads",
+    "agentforce",
+    "sales-engagement",
+    "integration",
+    "forecasting"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Lead",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Segment__c",
+        "PQL_Score__c",
+        "Engagement_Owner__c (Agent, SDR, Marketing)",
+        "Email_Consent__c",
+        "First_Touch_Due__c"
+      ],
+      "relationships": "Converted to Account, Contact, Opportunity",
+      "purpose": "Inbound interest, routed and worked by SDRs or the engagement agent."
+    },
+    {
+      "objectName": "Routing_Member__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "User__c",
+        "Segment__c",
+        "Region__c",
+        "Last_Assigned__c",
+        "Is_Working__c"
+      ],
+      "relationships": "Lookup to User",
+      "purpose": "Routing table for round-robin assignment, owned by RevOps."
+    },
+    {
+      "objectName": "Account",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Domain__c (External ID)",
+        "Segment__c",
+        "PQL_Score__c",
+        "Billing_Customer_Id__c"
+      ],
+      "relationships": "Parent of contacts, opportunities, usage summaries",
+      "purpose": "Customer and prospect companies, with product signals."
+    },
+    {
+      "objectName": "Usage_Summary__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Usage_Date__c",
+        "Active_Users__c",
+        "Limit_Hit__c"
+      ],
+      "relationships": "Lookup to Account",
+      "purpose": "Daily usage aggregates for seller visibility (raw events stay in the warehouse and Data 360)."
+    },
+    {
+      "objectName": "Opportunity",
+      "kind": "STANDARD",
+      "keyFields": [
+        "RecordTypeId (New, Expansion, Renewal)",
+        "StageName",
+        "Billing_Subscription_Id__c",
+        "Sourced_By_Agent__c"
+      ],
+      "relationships": "Account; line items, quotes, contact roles",
+      "purpose": "Deals across three sales processes."
+    },
+    {
+      "objectName": "Order_Handoff__e",
+      "kind": "PLATFORM_EVENT",
+      "keyFields": [
+        "Opportunity_Id__c",
+        "Idempotency_Key__c",
+        "Quote_Id__c"
+      ],
+      "relationships": "Published on closed-won",
+      "purpose": "Hands the order to the billing platform without blocking the save."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Marketing automation lead sync",
+      "sourceSystem": "Marketing automation platform",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "The marketing platform creates and updates records in Salesforce through its connector: **Remote Call-In**. It's the vendor-supported path, and sync status is visible on both sides.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Standard marketing connector (Salesforce APIs) for leads, contacts, campaigns and engagement",
+      "middleware": null,
+      "frequencyVolume": "Near real time; thousands of leads a day",
+      "errorHandlingRetry": "Connector sync errors queue for retry; duplicate-rule blocks are logged and reviewed daily by marketing ops.",
+      "securityAuth": "Dedicated connector user with a permission set scoped to marketing objects and fields"
+    },
+    {
+      "name": "Lead enrichment at capture",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Enrichment provider",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Routing needs segment and region **before** assignment, so enrichment is a synchronous **Request and Reply** in the routing path, with a timeout so routing never stalls.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Flow → Apex invocable → Named Credential → provider REST API",
+      "middleware": null,
+      "frequencyVolume": "Per new lead; tens of thousands a month",
+      "errorHandlingRetry": "2-second timeout; on failure the lead routes on available data and a scheduled job retries enrichment.",
+      "securityAuth": "API key held in an External Credential; only firmographic fields returned"
+    },
+    {
+      "name": "Product usage signals",
+      "sourceSystem": "Data warehouse",
+      "targetSystem": "Data 360 → Salesforce records",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Sellers need **daily signals, not raw events**. A **batch** of aggregates keeps core Salesforce small while Data 360 computes scores and makes them available for agent grounding.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Daily usage aggregates ingested into Data 360; calculated insights mapped to Account and Lead fields",
+      "middleware": "Data 360 connectors",
+      "frequencyVolume": "Daily, per account",
+      "errorHandlingRetry": "Ingestion monitoring with alerts on missing days; scores keep last good value and show a 'stale' flag after 48 hours.",
+      "securityAuth": "Warehouse service account with read access to the aggregate tables only"
+    },
+    {
+      "name": "Closed-won order hand-off",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Subscription billing platform",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Closing a deal shouldn't wait for the billing platform. **Fire and Forget** with an idempotent event and a confirmation callback keeps quarter-end saves fast and makes failures visible.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Order_Handoff__e (Platform Event) → integration subscriber (Pub/Sub API) → billing REST API; confirmation via REST callback",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Hundreds a month, peaking at quarter end",
+      "errorHandlingRetry": "Idempotency key per opportunity; failed hand-offs go to an error queue with alerting; daily reconciliation of closed-won vs subscriptions.",
+      "securityAuth": "Integration user with publish permission; callback user limited to subscription fields"
+    },
+    {
+      "name": "Warehouse extract for revenue analytics",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Data warehouse",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Funnel and cohort analysis combine CRM, product and billing data in the warehouse. A nightly **batch** is sufficient and cheap.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Nightly Bulk API 2.0 extract (leads, opportunities, history, activities summary)",
+      "middleware": "ELT tool",
+      "frequencyVolume": "Nightly delta",
+      "errorHandlingRetry": "Row-count reconciliation; failed loads alert the data team.",
+      "securityAuth": "Read-only integration user"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Lead routing engine",
+      "context": "Routing needs round-robin, working hours, segment and region logic, existing-customer detection and an SLA with reassignment. Assignment rules can't round-robin.",
+      "decision": "What should own lead routing?",
+      "optionsConsidered": [
+        "Lead assignment rules only",
+        "Record-triggered Flow with a routing table, assignment rules as fallback",
+        "AppExchange routing product"
+      ],
+      "chosenOption": "Record-triggered Flow with a routing table, assignment rules as fallback",
+      "rationale": "Flow handles enrichment, segmenting, round-robin and SLA logic in one place, using a RevOps-owned routing table. Assignment rules remain as a safe fallback queue if the Flow fails. No extra licence.",
+      "tradeoffs": "- RevOps owns more custom logic; documentation and tests are essential.\n- Concurrency needs explicit handling (asynchronous assignment with a lock).\n- An AppExchange router would give richer UI and reporting out of the box at extra cost; revisit if routing rules multiply."
+    },
+    {
+      "title": "Which leads go to the AI agent",
+      "context": "SDRs can't reach the long tail, but hot leads and named accounts need human judgement. Leadership wants to try an engagement agent without risking key deals.",
+      "decision": "How should leads be split between the engagement agent and SDRs?",
+      "optionsConsidered": [
+        "All inbound leads to the agent first",
+        "Score and segment split: hot and named accounts to SDRs, long tail to the agent",
+        "No agent; hire more SDRs"
+      ],
+      "chosenOption": "Score and segment split: hot and named accounts to SDRs, long tail to the agent",
+      "rationale": "It puts the agent where human time is least valuable and speed matters most, keeps key accounts with humans, and gives a clean comparison between agent and SDR outcomes on similar segments.",
+      "tradeoffs": "- Thresholds need tuning; a monthly review adjusts them.\n- Two engagement paths to report on and govern.\n- Agent costs (credits or per-lead charges) must be tracked against SDR cost per meeting."
+    },
+    {
+      "title": "Where product usage lives",
+      "context": "Usage events are high volume. Sellers need simple signals; agents and scoring need more detail.",
+      "decision": "How should usage reach Salesforce?",
+      "optionsConsidered": [
+        "Copy raw usage events into custom objects",
+        "Warehouse computes a nightly score pushed to fields",
+        "Data 360 ingests daily aggregates and maps calculated insights to records"
+      ],
+      "chosenOption": "Data 360 ingests daily aggregates and maps calculated insights to records",
+      "rationale": "Keeps raw volume out of core Salesforce, lets the business define insights without warehouse releases, and makes the same signals available for agent grounding and segmentation.",
+      "tradeoffs": "- Data 360 consumption costs must be budgeted.\n- Two places define metrics (warehouse and Data 360); a shared definitions catalogue is needed.\n- A warehouse-pushed score would be cheaper but less flexible."
+    },
+    {
+      "title": "Quoting approach",
+      "context": "Pricing is per seat by tier with occasional discounts. Finance wants discount approvals; nobody needs bundles or usage pricing today.",
+      "decision": "How should quotes be produced?",
+      "optionsConsidered": [
+        "Native quotes with price books and discount approval",
+        "Revenue Cloud now",
+        "Quotes produced in the billing platform"
+      ],
+      "chosenOption": "Native quotes with price books and discount approval",
+      "rationale": "Simple pricing fits the standard model, keeps sellers in Salesforce and avoids a second implementation. Revenue Cloud evaluation triggers are documented: bundles, usage-based pricing, amendments.",
+      "tradeoffs": "- Discount approval logic must stay simple, or it will grow into custom code.\n- A later move to Revenue Cloud will require migrating quote data and templates."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Swap in your own numbers.\n\n\"I worked with a SaaS company whose inbound demand outgrew its SDR team: first response took hours, the long tail was never contacted, and existing customers were being cold-called as new leads.\n\n**The design** made every lead pass the same path: de-duplication that routes existing customers to their account owner, enrichment, and a Flow-based router with round-robin, working hours and a 15-minute SLA.\n\n**Three decisions mattered.** First, we split leads by score and segment: hot leads and named accounts to SDRs, the long tail to an **Agentforce engagement agent** with approved content, engagement rules and a review period. Second, product usage reached sellers as **daily insights through Data 360**, not raw events, which gave us a product-qualified lead score. Third, closed-won orders went to the billing platform as an **idempotent Platform Event**, so quarter end never waited on billing.\n\n**We measured** speed to lead, meetings booked per 100 leads for agent vs SDR, and forecast accuracy. If I did it again, I'd fix duplicates before the agent pilot, not during it.\"",
+    "starStory": "#### Situation\nIn the first week of the agent pilot, three existing customers complained about receiving \"welcome\" outreach from the new agent.\n\n#### Task\nStop the problem immediately and make sure the agent could never contact existing customers as new prospects.\n\n#### Action\n- Paused assignment to the agent (one switch in the routing table) within the hour.\n- Traced the cause: the matching rule compared exact company names, so domain variants slipped through.\n- Added a domain-based matching rule and a cross-object duplicate rule (lead vs contact), and back-checked every lead assigned to the agent.\n- Added an *existing customer* check to the agent's assignment Flow as a second line of defence, plus a weekly report of agent-assigned leads matching accounts.\n\n#### Result\nNo further incidents through the rest of the pilot. The fix also reduced duplicate leads for SDRs, and the \"two lines of defence\" pattern became standard for any automated outreach.",
+    "whatIdDoDifferently": "- Run a **data-quality gate** (duplicates, consent fields) before any automated outreach goes live.\n- Agree a single **engagement owner** field with Marketing on day one.\n- Define the **agent-vs-SDR comparison** before launch, so results aren't argued about afterwards.\n- Load-test routing at quarter-end volume, including concurrent leads from the same company."
+  }
+}

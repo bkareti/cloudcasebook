@@ -1,0 +1,35 @@
+{
+  "slug": "secure-code",
+  "title": "Secure code: Apex, LWC and integrations",
+  "summary": "The OWASP-style risks on Salesforce: data access without FLS or sharing, SOQL injection, XSS, insecure guest-accessible methods, secrets in code, CSP and Lightning Web Security, and tooling to catch them.",
+  "theme": "Secure development",
+  "order": 6,
+  "simpleExplanation": "| Risk | On Salesforce | Prevention |\n|---|---|---|\n| **Broken access control** | Apex runs in system mode; `@AuraEnabled` methods trust client-supplied IDs | `with sharing`, **user-mode** queries and DML, check access to the IDs passed in |\n| **Injection** | Dynamic SOQL/SOSL built from strings | **Bind variables**, `Database.queryWithBinds`, whitelist field names |\n| **Cross-site scripting (XSS)** | Visualforce or custom HTML rendering user input; `lwc:dom=\"manual\"` and `innerHTML` | LWC templates escape by default; encode output in Visualforce (`JSENCODE`, `HTMLENCODE`); avoid raw HTML |\n| **Sensitive data exposure** | Secrets in code, custom settings or debug logs | **Named/External Credentials**, protected custom metadata, no secrets in logs |\n| **Insecure guest access** | Guest-accessible Apex with `without sharing` | Minimise guest classes; validate every input; return minimal data |\n| **Third-party scripts** | External JS in components | **Lightning Web Security** isolation, **CSP Trusted Sites** only as needed |\n\n**Tooling:** Salesforce **Code Analyzer** (PMD, ESLint and security rules) in CI, peer review checklists, and the security review for AppExchange packages.",
+  "analogy": "Secure code is **a restaurant kitchen's food-safety rules**. The food is fine at delivery (the platform is secure), but a careless cook can still contaminate dishes: raw ingredients mixed with ready meals (injection), unlabelled allergens (exposed data), or the back door left open to the street (guest-accessible code).",
+  "example": "An `@AuraEnabled` method that safely returns a contact's cases for the logged-in user:\n\n```apex\npublic with sharing class CaseListController {\n    @AuraEnabled(cacheable=true)\n    public static List<Case> openCasesFor(Id contactId) {\n        // The user must be able to see the contact; user mode enforces sharing, CRUD and FLS.\n        List<Contact> visible = [SELECT Id FROM Contact WHERE Id = :contactId WITH USER_MODE LIMIT 1];\n        if (visible.isEmpty()) {\n            throw new AuraHandledException('Contact not found.');\n        }\n        return [\n            SELECT Id, CaseNumber, Subject, Status, CreatedDate\n            FROM Case\n            WHERE ContactId = :contactId AND IsClosed = false\n            WITH USER_MODE\n            ORDER BY CreatedDate DESC\n            LIMIT 50\n        ];\n    }\n}\n```",
+  "diagramMermaid": "flowchart LR\n  C[Client: LWC or API] -->|untrusted input| A[\"Apex entry point (with sharing)\"]\n  A --> V[Validate input and access to IDs]\n  V --> Q[\"User-mode SOQL with binds\"]\n  Q --> R[Return minimal fields]\n  A -. secrets .-> NC[Named Credentials]\n  CI[CI: Code Analyzer] -. checks .-> A",
+  "keyPoints": [
+    "Treat every `@AuraEnabled`, REST and guest-accessible method as an **API exposed to attackers**.",
+    "**User mode** + `with sharing`; verify access to IDs passed in.",
+    "**Bind variables** against injection; **escape output** against XSS.",
+    "Secrets in **Named/External Credentials**, never in code or logs.",
+    "**Lightning Web Security** and minimal **CSP Trusted Sites**.",
+    "**Code Analyzer** in CI and review checklists."
+  ],
+  "limitsAndGotchas": "- `cacheable=true` methods may return cached data; never use them for data that must reflect permission changes instantly or for DML.\n- `AuraHandledException` messages reach the user; don't leak internal details.\n- Debug logs can capture sensitive values; limit who can enable them in production.\n- Managed packages with `without sharing` code run in your org; include them in security reviews.",
+  "interviewAngle": "Show you treat controller methods as **public APIs**: access checks, user mode, binds, minimal returns. Mention automated scanning in CI and guest-accessible code as the highest risk.",
+  "tags": [
+    "security",
+    "apex"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why check access to the contact ID if the case query already runs in user mode?",
+      "answer": "User mode on the case query only returns cases the user can see, but checking the contact first gives a clear error and prevents probing for IDs. It's defence in depth, and it matters when the method does more than read."
+    },
+    {
+      "followUp": "How do you stop secrets leaking in logs?",
+      "answer": "Never log tokens or personal data, restrict who can enable debug logs, and use Named Credentials so code never holds secrets."
+    }
+  ]
+}

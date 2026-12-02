@@ -1,0 +1,34 @@
+{
+  "slug": "dynamic-revenue-orchestrator",
+  "title": "Dynamic Revenue Orchestrator: order decomposition and fulfilment",
+  "summary": "Decomposing commercial orders into technical fulfilment lines, decomposition rules, fulfilment plans and steps (automatic, manual, callouts), dependencies and timing, fallout handling and compensation, and integration with provisioning and ERP systems.",
+  "theme": "Transact and fulfil",
+  "order": 11,
+  "simpleExplanation": "**DRO** turns **what was sold** into **what must be done**.\n\n**Decomposition**\n- A commercial order line (\"Enterprise plan with 3 sites\") decomposes into **fulfilment lines** (provision tenant, ship routers to three sites, configure network, schedule installation).\n- **Decomposition rules** define this per product.\n\n**Orchestration**\n- **Fulfilment plans** with **steps**: automatic (callouts to systems), manual tasks, waits, milestones.\n- **Dependencies** (ship before install) and **parallel** branches.\n- **Fallout handling**: failed steps go to a queue for resolution; plans can retry or compensate.\n- **Amendments** mid-fulfilment handled by revising plans [verify supported scenarios].\n\n**Integration**: provisioning platforms, ERP, warehouse, field service, usually via middleware.",
+  "analogy": "DRO is a **construction project manager**: the customer bought a house (the commercial order); the manager breaks it into foundations, framing, plumbing and electrics, sequences them, calls each trade, and handles it when the electrician doesn't show up.",
+  "example": "A telecom order for business broadband at three branches decomposes into a circuit order per branch, router shipment, configuration and installation appointments. If the circuit order fails at one branch, that branch's steps go to fallout while the others continue.",
+  "diagramMermaid": "flowchart LR\n  ORD[Commercial order] --> DEC[Decomposition rules]\n  DEC --> FL[Fulfilment lines]\n  FL --> PLAN[Fulfilment plan]\n  PLAN --> S1[Provision via API]\n  PLAN --> S2[Ship equipment]\n  S2 --> S3[Install via Field Service]\n  S1 -->|failure| FO[Fallout queue]\n  FO --> S1",
+  "keyPoints": [
+    "**Decompose** commercial lines into fulfilment lines.",
+    "**Plans and steps**: automatic, manual, dependencies, parallel.",
+    "**Fallout handling** and retries.",
+    "Integrate with **provisioning, ERP, logistics, field service**.",
+    "Plan for **amendments during fulfilment**."
+  ],
+  "limitsAndGotchas": "- Decomposition rules multiply with products; design reusable patterns.\n- External callouts need idempotency and timeouts.\n- Monitoring fallout queues is an operational responsibility; staff it.\n- Check DRO object names and limits in current docs [verify].",
+  "interviewAngle": "Explain **commercial vs technical** lines, a **plan with dependencies**, and **fallout handling**.",
+  "tags": [
+    "revenue",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not fulfil directly from the order with flows?",
+      "answer": "DRO gives decomposition, dependencies, monitoring and fallout handling built for complex, multi-system fulfilment; flows become unmanageable at scale."
+    },
+    {
+      "followUp": "Who works the fallout queue?",
+      "answer": "An order operations team with clear SLAs and dashboards."
+    }
+  ]
+}

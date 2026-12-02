@@ -1,0 +1,35 @@
+{
+  "slug": "auto-q07",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "When would you use Flow Orchestration instead of a single flow or a status field with flows?",
+  "summary": "Multi-party, multi-day, parallel work with work items and tracking vs simple linear processes; licensing.",
+  "modelAnswer": "- **Single flow:** one transaction or one user's session; no long waits or multiple assignees.\n- **Status field + flows:** linear process with one owner at a time; simple and no extra licensing, but tracking and parallel work are manual.\n- **Flow Orchestration:** several people or teams, **parallel** steps, **work items** assigned and tracked, background integration steps, and stage-based progress visible on the record.\n\nChoose orchestration when coordination and visibility are the hard part; check orchestration run licensing [verify].",
+  "keyPointsToHit": [
+    "Single flow limits",
+    "Status-driven alternative",
+    "Orchestration strengths",
+    "Licensing check"
+  ],
+  "redFlagAnswers": [
+    "Using orchestration for a one-step update",
+    "Building parallel work tracking by hand when orchestration fits"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you monitor stuck orchestrations?",
+      "answer": "Report on orchestration runs and work items by status and age, and alert on items older than a threshold."
+    },
+    {
+      "followUp": "Can orchestration call external systems?",
+      "answer": "Yes, through background steps running autolaunched flows that use invocable Apex or External Services."
+    }
+  ],
+  "tags": [
+    "automation"
+  ],
+  "implementation": null,
+  "concept": "flow-orchestration"
+}

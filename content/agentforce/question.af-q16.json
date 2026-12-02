@@ -1,0 +1,39 @@
+{
+  "slug": "af-q16",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "Design an employee agent for advisers in a regulated firm.",
+  "summary": "Acts as the employee, grounded in client graph and approved research, scripted compliance controls, drafts not auto-sent, audit, Slack and Lightning.",
+  "modelAnswer": "- **Identity:** acts as the adviser; sharing limits to their clients.\n- **Subagents:** meeting prep, client summary, follow-up drafting, tasks and notes.\n- **Grounding:** client data graph, approved research retriever.\n- **Controls:** Agent Script blocks recommendations; approved disclosures in templates; product mentions route drafts to compliance review; no auto-send.\n- **Audit:** prompts and outputs retained.\n- **Channels:** Lightning (Coworker) and Slack.\n- **Testing:** compliance-written cases, several adviser personas.",
+  "keyPointsToHit": [
+    "Employee identity",
+    "Grounding scope",
+    "Scripted compliance controls",
+    "Human review",
+    "Audit",
+    "Channels",
+    "Persona testing"
+  ],
+  "redFlagAnswers": [
+    "Shared service user with broad access",
+    "Auto-sending client communications"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why several personas in tests?",
+      "answer": "Behaviour varies with each user's permissions and book of clients."
+    },
+    {
+      "followUp": "What do you measure?",
+      "answer": "Prep time, timely follow-ups, compliance rework, adoption."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "regulated"
+  ],
+  "implementation": "wealth-adviser-assistant",
+  "concept": "agent-security"
+}

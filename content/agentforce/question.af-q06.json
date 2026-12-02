@@ -1,0 +1,39 @@
+{
+  "slug": "af-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "How do you design a good agent action?",
+  "summary": "Single purpose, clear name and descriptions, typed inputs and useful outputs, confirmation for irreversible changes, idempotent, permission-aware, error handling.",
+  "modelAnswer": "- **Single purpose** and specific (not \"update any record\").\n- **Name and description** state when to use it and when not.\n- **Typed inputs** with descriptions; derive sensitive IDs from verified variables.\n- **Outputs** with status, IDs and a customer-ready message.\n- **Confirm** before irreversible operations.\n- **Idempotent** with keys; safe retries.\n- **Errors** returned gracefully with hand-off option.\n- **Built with** Flow for most, Apex for complex logic and callouts.",
+  "keyPointsToHit": [
+    "Specificity",
+    "Descriptions",
+    "Inputs and outputs",
+    "Confirmation",
+    "Idempotency",
+    "Errors",
+    "Flow vs Apex"
+  ],
+  "redFlagAnswers": [
+    "Generic CRUD actions",
+    "Accepting record IDs from user text"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why do descriptions matter so much?",
+      "answer": "The reasoning engine selects actions from their names and descriptions."
+    },
+    {
+      "followUp": "How many actions per subagent?",
+      "answer": "As few as needed; too many cause wrong choices [verify current limits]."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "agent-design"
+  ],
+  "implementation": null,
+  "concept": "agent-actions"
+}

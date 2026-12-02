@@ -1,0 +1,39 @@
+{
+  "slug": "af-q07",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 7,
+  "question": "How would you ground an agent in 5,000 policy documents and customer data from three systems?",
+  "summary": "Data 360 for unified profile and data graph, RAG over documents with filtered retrievers, live APIs for real-time facts, access control and citations.",
+  "modelAnswer": "**Customer data:** ingest or federate the three systems into Data 360; identity resolution; a focused **real-time data graph** per customer.\n\n**Documents:** clean and certify; ingest as unstructured data; **hybrid search** index; **retrievers** filtered by product, region and audience; or start with an **Agentforce Data Library**.\n\n**Live facts:** API or MCP actions for availability, balances.\n\n**Controls:** verified customer variable selects the graph; retrieval filters by audience; citations required; refuse when nothing relevant.\n\n**Quality:** evaluation set, observability on citations, content ownership.",
+  "keyPointsToHit": [
+    "Data graph for customer context",
+    "RAG with filtered retrievers",
+    "Live APIs",
+    "Access control",
+    "Citations and refusal",
+    "Evaluation"
+  ],
+  "redFlagAnswers": [
+    "Dumping all documents into one prompt",
+    "No access filtering"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep answers current when policies change?",
+      "answer": "Incremental reindexing on document changes, version metadata, and retiring old versions."
+    },
+    {
+      "followUp": "What drives cost?",
+      "answer": "Data 360 processing and retrieval plus action credits; keep graphs and retrieval focused."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "rag",
+    "data-360"
+  ],
+  "implementation": null,
+  "concept": "grounding-context"
+}

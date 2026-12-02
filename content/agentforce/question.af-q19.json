@@ -1,0 +1,35 @@
+{
+  "slug": "af-q19",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 19,
+  "question": "What is Prompt Builder and when do you use a prompt template instead of letting the agent write freely?",
+  "summary": "Reusable grounded prompt templates (sales email, field generation, record summary, flex) used in Lightning, Flow, Apex and agents; use them for structured, reusable, governed outputs.",
+  "modelAnswer": "- **Prompt templates** with grounding from merge fields, Flow, Apex, data graphs and retrievers; model selection; Trust Layer.\n- Types: **sales email, field generation, record summary, flex**.\n- Used in **Lightning, Flow, Apex** and as **agent actions**.\n\n**Use a template when** output must follow a structure (case summary, compliant email), needs specific grounding, must be reused outside the agent, or needs approval and versioning.",
+  "keyPointsToHit": [
+    "Template types",
+    "Grounding options",
+    "Where used",
+    "When to prefer templates"
+  ],
+  "redFlagAnswers": [
+    "Long free-text instructions instead of templates for structured outputs"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you version prompts?",
+      "answer": "Template versions activated after tests against representative records."
+    },
+    {
+      "followUp": "Can flows call templates?",
+      "answer": "Yes, as actions in Flow; Apex can too."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "ai"
+  ],
+  "implementation": null,
+  "concept": "prompt-builder"
+}

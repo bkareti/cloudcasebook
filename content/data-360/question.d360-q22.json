@@ -1,0 +1,35 @@
+{
+  "slug": "d360-q22",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 22,
+  "question": "Standard data graph or real-time data graph?",
+  "summary": "Real-time graphs for data that changes within the interaction and real-time features; standard graphs when scheduled freshness is enough.",
+  "modelAnswer": "| | Standard | Real-time |\n|---|---|---|\n| Freshness | Refreshed on a schedule | Continuously updated |\n| Needed for | Batch personalisation, daily context | Real-time identity, insights, segments, web personalisation |\n| Cost and limits | Lower | Higher and more constrained [verify] |\n\nChoose **real-time** when the conversation or page depends on what just happened (an order placed minutes ago); **standard** when yesterday's view is fine.",
+  "keyPointsToHit": [
+    "Freshness",
+    "Feature requirements",
+    "Cost and limits",
+    "Use-case driven"
+  ],
+  "redFlagAnswers": [
+    "Real-time everywhere",
+    "Ignoring staleness"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you mix them?",
+      "answer": "Yes: different graphs for different consumers."
+    },
+    {
+      "followUp": "What makes a graph expensive?",
+      "answer": "Many related objects and fields, and high read volumes."
+    }
+  ],
+  "tags": [
+    "data-360"
+  ],
+  "implementation": null,
+  "concept": "data-graphs-access"
+}

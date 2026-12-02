@@ -1,0 +1,38 @@
+{
+  "slug": "sc-q13",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "The bot's containment is low and customers abandon. What do you change?",
+  "summary": "Intent coverage, grounding, actions, handoff with context, and measuring true deflection rather than containment.",
+  "modelAnswer": "1. **Measure properly:** split abandonments from resolutions. Track resolution without a human *and* no repeat contact within N days, plus escalation rate by intent.\n2. **Transcript review:** find the top failed intents. Are they out of scope, misunderstood, or understood but unable to act?\n3. **Fix by cause:**\n   - *Out of scope*: add the high-volume intents or route straight to humans.\n   - *Misunderstood*: improve topics and instructions (Agentforce) or training utterances (Einstein Bots).\n   - *Can't act*: add or fix actions such as order lookup or rebooking. Answers without actions frustrate customers.\n   - *Wrong answers*: fix knowledge grounding (stale or conflicting articles).\n4. **Handoff:** make escalation easy and pass context (transcript, verified identity, intent) so the customer never repeats themselves.\n5. **Iterate** with a weekly review loop and a regression set of utterances.\n\nIf the platform is still classic Einstein Bots, evaluate an **Agentforce service agent** for open-ended intents, keeping deterministic flows for regulated steps.",
+  "keyPointsToHit": [
+    "True deflection definition",
+    "Transcript-led diagnosis",
+    "Fixes by root cause: scope, understanding, actions, grounding",
+    "Context-rich handoff",
+    "Continuous review loop"
+  ],
+  "redFlagAnswers": [
+    "'Make it harder to reach a human'",
+    "Optimising containment instead of resolution",
+    "Adding intents without actions"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you measure deflection honestly?",
+      "answer": "Count conversations resolved without a human, then exclude those followed by a contact on the same topic within N days, and track CSAT for bot-handled conversations. Report abandonment separately: a customer who gives up isn't deflected."
+    },
+    {
+      "followUp": "When would you keep a scripted bot rather than an AI agent?",
+      "answer": "For short, regulated, deterministic journeys (identity verification, a fixed disclosure, a payment step) where exact wording and order matter, or where cost per conversation must be very low. Hybrid designs hand off between them."
+    }
+  ],
+  "tags": [
+    "ai",
+    "messaging"
+  ],
+  "implementation": null,
+  "concept": "ai-for-service"
+}

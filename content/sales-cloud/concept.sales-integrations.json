@@ -1,0 +1,36 @@
+{
+  "slug": "sales-integrations",
+  "title": "Sales integration patterns: ERP, marketing, partners and data",
+  "summary": "The integrations every Sales Cloud estate needs (ERP customer, price, credit and orders; marketing automation; enrichment; product usage; partner portal; commission) and which integration pattern fits each.",
+  "theme": "Integrate and scale",
+  "order": 17,
+  "simpleExplanation": "Sales Cloud is rarely the system of record for everything a seller needs. The usual integrations, and the pattern that fits each:\n\n| Integration | Typical pattern | Why |\n|---|---|---|\n| **Customer master** (ERP or MDM ↔ Accounts) | Batch Data Sync or event-driven sync | Large volumes, needs reconciliation and survivorship rules |\n| **Price and availability, credit check** | Request and Reply | The seller needs the current answer now |\n| **Order creation on closed-won** | Fire and Forget (Platform Event) with confirmation | Don't block the save; ERP processes asynchronously |\n| **Invoices and order history** in Salesforce | Data Virtualization (Salesforce Connect) or batch | Large, read-only, changes in the ERP |\n| **Marketing automation** (Account Engagement, Marketing Cloud) | Connector sync | Leads, campaigns and engagement in both directions |\n| **Enrichment** (firmographics, intent) | Request and Reply at capture plus periodic batch refresh | Fresh data at creation, decay handled in batches |\n| **Product usage** (SaaS) | Data 360 ingestion, or batch into custom objects | High volume; aggregate signals into scores |\n| **Partner portal** (PRM) | Experience Cloud on the same org | Partners use Salesforce records directly |\n| **Commission** (Spiff or other) | Batch or event-driven | Needs closed deals and splits, reconciled with Finance |\n| **Data warehouse** | Batch (Bulk API, CDC streams) | Analytics and finance reporting |\n\n**Partner channel (PRM)** deserves a note: **Experience Cloud** partner portals let partners **register deals** (a lead or opportunity with a registration status and approval), receive distributed leads, and collaborate on opportunities. Access is controlled through partner accounts, partner roles and sharing [verify current partner licence types].",
+  "analogy": "A **department store's sales floor**.\n\n- The shop assistant (Salesforce) checks stock in the warehouse system while the customer waits (request and reply).\n- When the customer buys, the order slip goes to the warehouse to be fulfilled (fire and forget).\n- The customer's purchase history is looked up in the loyalty system rather than copied onto every receipt (virtualisation).\n- Concession brands within the store sell on the same floor using the store's tills (partner portal).",
+  "example": "**A manufacturer's Sales Cloud integration landscape.**\n\n- **SAP → Accounts:** nightly customer master sync through MuleSoft, with SAP customer number as the external ID and reconciliation reports.\n- **Price and availability:** Apex callout through a Named Credential to a MuleSoft process API when the rep adds products; timeout falls back to list price with a warning.\n- **Closed-won → sales order:** Platform Event consumed by MuleSoft, which creates the SAP sales order and calls back with the order number.\n- **Invoices:** external object via Salesforce Connect on the account page.\n- **Distributors:** Experience Cloud partner portal for deal registration and lead distribution.\n- **Account Engagement** for marketing, with the standard connector.",
+  "diagramMermaid": "flowchart LR\n  SF[Sales Cloud] <-->|batch or events| MDM[(ERP or MDM<br/>customer master)]\n  SF -->|request and reply| PRICE[Pricing and credit<br/>services]\n  SF -->|platform event| ORD[ERP order<br/>creation]\n  ORD -->|callback| SF\n  INV[(Invoices)] -. Salesforce Connect .-> SF\n  MKT[Marketing automation] <-->|connector| SF\n  ENR[Enrichment provider] -->|at capture and batch| SF\n  USE[(Product usage)] --> D360[Data 360] --> SF\n  PRM[Experience Cloud<br/>partner portal] --- SF\n  SF -->|closed deals, splits| ICM[Commission system]\n  SF -->|Bulk API, CDC| DWH[(Data warehouse)]",
+  "keyPoints": [
+    "Name the **system of record** for each data set: customer master, price, credit, orders, invoices, usage.",
+    "**Request and Reply** for answers the seller needs now; **Fire and Forget** with confirmation for orders.",
+    "**Data Virtualization** for large, read-only ERP history.",
+    "**Batch** for master data and warehouse feeds, with reconciliation.",
+    "**PRM on Experience Cloud** for distributors and resellers: deal registration, lead distribution, partner sharing.",
+    "Use **external IDs**, idempotency and correlation IDs throughout."
+  ],
+  "limitsAndGotchas": "- **Synchronous callouts** in the save path make Salesforce availability depend on the ERP. Use timeouts and graceful fallbacks, and never block a save on a non-critical lookup.\n- **Customer master conflicts**: both systems editing account addresses or names. Define field-level ownership.\n- **External objects** have reporting and automation limitations compared with native records.\n- **Partner portal licences and sharing** are their own design topic; partner users can hit role and sharing limits at scale [verify current limits].\n- **Marketing connector sync** has its own field mapping and duplicate behaviour. Align it with duplicate rules.\n- **Integration users** must avoid ownership skew (don't let them own all created accounts).",
+  "interviewAngle": "> \"I start by naming the system of record for each piece of data a seller touches, then choose the pattern from the user's need: request and reply for price and credit while they wait, fire and forget with confirmation for orders, virtualisation for large read-only history, and batch with reconciliation for master data. Partners get Experience Cloud on the same org, and I design external IDs and field ownership so systems never fight over the same field.\"",
+  "tags": [
+    "integration",
+    "partner-channel",
+    "products-pricing"
+  ],
+  "followUps": [
+    {
+      "followUp": "How should a closed-won opportunity create an order in the ERP?",
+      "answer": "Asynchronously. On closed-won, publish a **Platform Event** (or use Change Data Capture) with the opportunity ID and an idempotency key. Middleware validates, creates the ERP sales order and calls back with the order number and status. The opportunity shows *Order pending* until confirmed. Failures go to an error queue with alerting and a retry path. Never make the ERP call synchronously in the save, because an ERP outage would block sellers from closing deals."
+    },
+    {
+      "followUp": "When would you virtualise invoices instead of copying them into Salesforce?",
+      "answer": "When invoices are high-volume, owned and changed only in the ERP, and needed read-only in context. Salesforce Connect shows them on the account without storage cost or sync lag. Copy them (batch) instead if you need standard reporting, automation on invoice data, offline access, or the ERP can't support the query load or availability needed."
+    }
+  ]
+}

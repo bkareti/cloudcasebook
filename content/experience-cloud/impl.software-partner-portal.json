@@ -1,0 +1,171 @@
+{
+  "slug": "software-partner-portal",
+  "title": "Partner portal for a software vendor's reseller programme",
+  "summary": "400 resellers receive leads, register deals with conflict checks, request market development funds and track certifications, while channel managers see their partners' pipeline.",
+  "industry": "Software",
+  "scale": "Illustrative design parameters: 400 partner accounts, about 3,000 partner users, 15,000 deal registrations a year.",
+  "isComposite": true,
+  "order": 2,
+  "problemStatement": "Deal registration ran on spreadsheets and email; conflicts between partners and direct sales were common, and channel managers had no view of partner pipeline.",
+  "businessContext": "A B2B software vendor selling through resellers in 30 countries, with Sales Cloud for direct sales, a CPQ tool and an LMS for training.",
+  "solution": "- **Partner site** (LWR) with Partner Community member licences; partner accounts owned by channel managers.\n- **Lead distribution** by country, specialisation and tier; acceptance SLA of 48 hours with automatic reassignment.\n- **Deal registration** with server-side conflict checks, channel manager approval and a 90-day protection period.\n- **MDF** requests and claims with approval flows.\n- **Certifications** synced from the LMS drive partner tiers and lead eligibility.",
+  "landscapeDiagramMermaid": "flowchart LR\n  P[Partner users] --> S[Partner site]\n  S --> SF[Salesforce: leads, registrations, opportunities]\n  SF -->|request-reply| CPQ[(CPQ)]\n  LMS[(Learning platform)] -->|nightly| SF\n  SF -->|events| ERP[(ERP: partner payouts)]\n  CM[Channel managers] --> SF",
+  "dataModelDiagramMermaid": "erDiagram\n  PARTNER_ACCOUNT ||--o{ DEAL_REGISTRATION : submits\n  DEAL_REGISTRATION ||--o| OPPORTUNITY : becomes\n  PARTNER_ACCOUNT ||--o{ MDF_REQUEST : requests\n  PARTNER_ACCOUNT ||--o{ CERTIFICATION : holds\n  LEAD }o--|| PARTNER_ACCOUNT : \"assigned to\"",
+  "securityAndSharing": "- External OWD **Private** for Lead, Opportunity, Deal Registration and MDF; partner roles (manager, user) per account.\n- Partner accounts owned by channel managers, so partner roles sit beneath their role.\n- Conflict checks run in Apex (system context) and return only \"conflict\" or \"clear\".\n- Partners never see other partners' records; co-selling opportunities shared by explicit sharing rules.",
+  "ldvAndPerformance": "Modest volumes; two roles per partner account keep sharing manageable. Lead distribution runs asynchronously in batches during spikes.",
+  "governanceAndDevOps": "Programme rules (tiers, protection periods) in custom metadata owned by channel operations; monthly releases; partner communications for every change.",
+  "outcomesMetrics": "Measured: registration approval time, channel conflict incidents, lead acceptance within SLA, partner-sourced pipeline and certification coverage.",
+  "lessonsLearned": "Agree conflict rules with sales leadership before building; the hardest disputes were about policy, not technology.",
+  "tags": [
+    "experience-cloud",
+    "partner-channel",
+    "leads",
+    "opportunities"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Deal_Registration__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "End_Customer__c",
+        "Product_Family__c",
+        "Estimated_Value__c",
+        "Status__c",
+        "Protection_Expiry__c"
+      ],
+      "relationships": "Lookup to partner Account and, once approved, to Opportunity.",
+      "purpose": "A partner's claim on a specific opportunity."
+    },
+    {
+      "objectName": "Lead",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Partner_Account__c",
+        "Accepted_Date__c",
+        "Distribution_Reason__c"
+      ],
+      "relationships": "Assigned to partner users or queues.",
+      "purpose": "Leads distributed to partners."
+    },
+    {
+      "objectName": "MDF_Request__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Amount__c",
+        "Activity_Type__c",
+        "Status__c"
+      ],
+      "relationships": "Lookup to partner Account.",
+      "purpose": "Market development fund requests and claims."
+    },
+    {
+      "objectName": "Certification__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Certification_Name__c",
+        "Valid_Until__c"
+      ],
+      "relationships": "Lookup to Contact.",
+      "purpose": "Partner staff certifications from the LMS."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Partner pricing",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "CPQ",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Partners need a partner price while preparing the registration.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST API",
+      "middleware": null,
+      "frequencyVolume": "A few hundred calls a day.",
+      "errorHandlingRetry": "Timeout with message to retry; price shown with a timestamp.",
+      "securityAuth": "Named Credential with External Credential (OAuth client credentials) to the CPQ API."
+    },
+    {
+      "name": "Certification sync",
+      "sourceSystem": "LMS",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Certification status changes daily at most.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 upsert by certification ID",
+      "middleware": "Middleware",
+      "frequencyVolume": "Nightly, about 1,000 changes.",
+      "errorHandlingRetry": "Failed rows retried next run; report of unmatched contacts.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "MDF payouts",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "ERP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Approved claims are paid by finance; Salesforce only needs status.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event consumed by middleware",
+      "middleware": "Middleware",
+      "frequencyVolume": "About 200 a month.",
+      "errorHandlingRetry": "Idempotency key per claim; payment status written back.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Partner onboarding from website",
+      "sourceSystem": "Public website",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "Prospective partners apply on the corporate website.",
+      "direction": "INBOUND",
+      "protocolOrApi": "REST API (composite) via middleware",
+      "middleware": "Middleware",
+      "frequencyVolume": "About 50 applications a month.",
+      "errorHandlingRetry": "Validation errors returned to the website; duplicates checked on company domain.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Deal registration model",
+      "context": "Partners need to claim deals before the opportunity exists in Salesforce.",
+      "decision": "Custom Deal Registration object that converts to an opportunity on approval.",
+      "optionsConsidered": [
+        "Lead-based registration",
+        "Custom Deal Registration object",
+        "Opportunity created directly by partner"
+      ],
+      "chosenOption": "Custom Deal Registration object",
+      "rationale": "Clear lifecycle and fields for conflict checks without polluting the pipeline with unapproved deals.",
+      "tradeoffs": "Extra object and conversion logic to maintain."
+    },
+    {
+      "title": "Partner roles per account",
+      "context": "Partner managers must see their team's registrations; scale matters.",
+      "decision": "Two roles per partner account (manager, user).",
+      "optionsConsidered": [
+        "One role",
+        "Two roles",
+        "Three roles"
+      ],
+      "chosenOption": "Two roles",
+      "rationale": "Covers the visibility need with fewer roles and less sharing calculation.",
+      "tradeoffs": "Partners with deeper hierarchies need manual sharing or group-based rules."
+    },
+    {
+      "title": "Conflict check visibility",
+      "context": "Checks need data partners can't see.",
+      "decision": "Run checks in Apex system context and return only an outcome.",
+      "optionsConsidered": [
+        "Give partners read access to registrations",
+        "Server-side check returning outcome only"
+      ],
+      "chosenOption": "Server-side check returning outcome only",
+      "rationale": "Preserves isolation between partners.",
+      "tradeoffs": "Partners can't see why a conflict exists; channel managers explain."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A software vendor moved its reseller programme off spreadsheets. We built a partner site with lead distribution, deal registration with server-side conflict checks and protection periods, MDF and certification-driven tiers, with partner roles under channel managers for visibility.",
+    "starStory": "Situation: two resellers repeatedly claimed the same enterprise deals. Task: make conflicts visible early. Action: conflict checks at submission against registrations, opportunities and direct coverage, with channel manager routing. Result: disputes moved from after close to before work started.",
+    "whatIdDoDifferently": "Settle channel policy with sales leadership before design, and pilot with a few partners first."
+  }
+}

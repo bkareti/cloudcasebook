@@ -1,0 +1,35 @@
+{
+  "slug": "omnistudio-discovery-framework",
+  "title": "Guided intake: OmniStudio, Discovery Framework and application forms",
+  "summary": "How OmniScripts, FlexCards, Integration Procedures and Data Mappers build guided applications; how the Discovery Framework stores questions and answers; prescreening; and the newer Application Form model.",
+  "theme": "Foundations",
+  "order": 3,
+  "simpleExplanation": "Government forms are long, conditional and change with policy. PSS uses **OmniStudio** to build them with little code.\n\n| Tool | Role |\n|---|---|\n| **OmniScript** | Multi-step guided form with branching, validation, save-and-resume |\n| **FlexCard** | Compact summary card (for example an applicant's open applications) |\n| **Integration Procedure** | Server-side orchestration: read and write data, call APIs, run rules, in one call |\n| **Data Mapper** | Map data between Salesforce records and OmniScript JSON (extract, transform, load) |\n\n**Discovery Framework**\nA data model for **questionnaires**: assessment questions, question sets, assessments and the captured responses. It lets you change questions without changing objects, and keeps a record of **exactly what was asked and answered**.\n\n**Typical intake flow**\n1. **Prescreen:** a short public form suggests which permits or benefits may apply (often guest-accessible).\n2. **Apply:** an authenticated OmniScript creates the application, participants and documents.\n3. **Check:** an Integration Procedure runs eligibility or fee rules and validates data against external systems.\n4. **Submit:** the application enters review; the applicant can track status.\n\n**Application forms (newer model)**\nFrom Spring '26 a Grantmaking data model based on **Application Form** objects (with intake form sections) was introduced alongside the older Individual Application model, and Winter '27 added a **combined multi-program benefit application** [verify which modules use which model in your release].",
+  "analogy": "An OmniScript is a **patient receptionist with a clipboard** who only asks the questions that apply to you, checks your answers as you go and lets you come back tomorrow. The Discovery Framework is the **filing cabinet** that keeps the exact questions and your exact answers.",
+  "example": "A city's \"Open a restaurant\" OmniScript asks about seating, alcohol and outdoor dining, then tells the applicant they need a business licence, a food service permit and possibly a liquor licence. On submit, an Integration Procedure creates the applications, calculates fees and calls the state business registry to validate the registration number.",
+  "diagramMermaid": "flowchart LR\n  A[Applicant on portal] --> OS[OmniScript]\n  OS --> IP[Integration Procedure]\n  IP --> DM[Data Mapper]\n  DM --> SF[(Applications and participants)]\n  IP --> BRE[Expression set: eligibility or fees]\n  IP --> EXT[External registry API]\n  OS --> DF[(Discovery Framework responses)]",
+  "keyPoints": [
+    "**OmniScripts** for guided, conditional, save-and-resume forms.",
+    "**Integration Procedures** keep server work in one round trip.",
+    "**Data Mappers** move data between records and form JSON.",
+    "**Discovery Framework** stores questions and answers as data, with history.",
+    "Use **prescreening** to route people to the right application."
+  ],
+  "limitsAndGotchas": "- OmniStudio components need their own **versioning and deployment** process (activated versions, dependencies); include them in DevOps from day one.\n- Very large OmniScripts become hard to maintain and slow; split into reusable child scripts.\n- Integration Procedures run synchronously from the form; slow external APIs need timeouts, caching or asynchronous follow-up.\n- Accessibility must be tested on the **rendered** forms, including custom LWCs inside OmniScripts.\n- Check whether your org uses the **standard (on-platform) OmniStudio runtime** or the older managed package [verify]; tooling and migration differ.",
+  "interviewAngle": "Explain **why** OmniStudio rather than screen flows: complex branching, reusable data orchestration and industry templates. Then show discipline: modular scripts, Integration Procedures for server logic, versioned deployments and accessibility testing.",
+  "tags": [
+    "public-sector",
+    "omnistudio",
+    "portal"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you choose a screen flow over an OmniScript?",
+      "answer": "For short internal forms that mostly update a few records, where the team knows Flow and there is no industry template; OmniScripts shine for long, branching, external-facing intake with orchestration."
+    },
+    {
+      "followUp": "How do you stop a form change from breaking applications already in progress?",
+      "answer": "Version the OmniScript and questions, keep in-progress applications on the version they started with (or migrate with a mapping), and test save-and-resume across versions."
+    }
+  ]
+}

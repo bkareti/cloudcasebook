@@ -1,0 +1,35 @@
+{
+  "slug": "pipeline-inspection-insights",
+  "title": "Pipeline Inspection, deal insights and trend reporting",
+  "summary": "Seeing what changed in the pipeline and which deals are at risk: Pipeline Inspection, AI deal insights and scoring, historical trending and reporting snapshots, and where CRM Analytics fits.",
+  "theme": "Forecasting and insight",
+  "order": 8,
+  "simpleExplanation": "A forecast tells you the number. **Inspection** tells you *why* it moved and *which deals* need attention.\n\n- **Pipeline Inspection** is a pipeline view that shows opportunities with **what changed** over a period (amount up or down, close date pushed or pulled, stage moved), totals by category, and filters. Managers run their weekly pipeline review from it.\n- **AI deal insights and scoring** flag risk and momentum: opportunity scores, deal risks such as pushed dates, missing activity, competitor mentions or objections drawn from **call transcripts** and email, and methodology scores (for example MEDDICC) in recent releases [verify current feature names and licensing].\n- **Historical trend reporting** shows how selected opportunity fields changed over recent periods.\n- **Reporting snapshots** copy report results into a custom object on a schedule, so you can trend anything (for example weekly pipeline by stage) for as long as you keep the data.\n- **CRM Analytics** (and the Revenue Intelligence apps built on it) is the choice when you need multi-source analysis, large history, or predictive models beyond standard reports [verify packaging].",
+  "analogy": "**A flight-tracking board in an airline operations centre.**\n\n- The departures board is the forecast: what we expect to land.\n- The operations view shows *changes*: flights delayed, diverted or upgraded since this morning (Pipeline Inspection).\n- Alerts flag flights at risk from weather or crew issues (deal insights).\n- The archive of daily boards lets analysts study punctuality trends (snapshots).",
+  "example": "**Monday pipeline review for a regional sales manager.**\n\n1. Pipeline Inspection, filtered to *this quarter, my team*, shows commit is down £400k since last week.\n2. The change columns show two deals pushed to next quarter and one reduced in amount.\n3. One pushed deal has a risk flag: no activity in 21 days and a competitor mentioned on the last recorded call.\n4. The manager opens the deal from the list, sees the call summary, and agrees a recovery plan with the AE in the meeting.\n5. A weekly **reporting snapshot** stores pipeline by stage each Monday, so the VP can see how this quarter's shape compares with the last four.",
+  "diagramMermaid": "flowchart LR\n  OPP[(Opportunities<br/>and field history)] --> PI[Pipeline Inspection<br/>changes this week]\n  ACT[(Activities, emails,<br/>call transcripts)] --> INS[AI deal insights<br/>risk and momentum]\n  INS --> PI\n  OPP --> HT[Historical trending]\n  OPP --> RS[Reporting snapshots<br/>scheduled copies]\n  RS --> TR[Long-term trend reports]\n  OPP --> CRMA[CRM Analytics<br/>multi-source, large history]",
+  "keyPoints": [
+    "**Pipeline Inspection** = pipeline plus *what changed* (amount, close date, stage) over a period.",
+    "**AI deal insights** use activity and conversation data: they're only as good as activity capture.",
+    "**Historical trend reporting** covers recent changes on selected fields. **Reporting snapshots** let you keep your own history.",
+    "**CRM Analytics** for multi-source, large-volume or predictive analysis.",
+    "Use inspection in the operating rhythm: weekly reviews, deal reviews, forecast calls."
+  ],
+  "limitsAndGotchas": "- **Historical trend reporting** covers a limited window and a limited number of fields [verify current limits]. For long-term trends, use reporting snapshots or analytics.\n- **Reporting snapshots** have a row limit per run and run as a specific user, whose access decides what's captured [verify current limits].\n- Deal insights from calls need **recording consent** and Conversation Intelligence set up. Without activity data, AI flags are thin.\n- **Feature names and packaging change often** in this area (Revenue Intelligence, Pipeline Forecasting, Deal Insights). Confirm licences before promising a view to leadership.\n- Field history on Opportunity is limited in fields and retention. Long-term audit of amount and stage changes may need Field Audit Trail.",
+  "interviewAngle": "> \"Forecast tells you the number; inspection tells you what moved and why. I make Pipeline Inspection the centre of the weekly rhythm, feed AI insights with real activity and call data, and add reporting snapshots or CRM Analytics for history beyond what standard trending keeps. Then the conversation in the forecast call is about specific deals, not about whose spreadsheet is right.\"",
+  "tags": [
+    "pipeline",
+    "forecasting",
+    "analytics"
+  ],
+  "followUps": [
+    {
+      "followUp": "Leadership wants to see how this quarter's pipeline compares with the same week last year. How?",
+      "answer": "Standard historical trending doesn't go back that far, so capture it: a **reporting snapshot** that stores pipeline by stage, category and segment every week into a custom object, or a CRM Analytics dataflow or recipe that keeps weekly snapshots. Then compare week N of this quarter with week N of last year's quarter. Start the snapshots now; history can't be reconstructed reliably later."
+    },
+    {
+      "followUp": "An AI risk flag says a deal is at risk, but the rep disagrees. What do you do?",
+      "answer": "Treat the flag as a prompt for a conversation, not a verdict. Check what drove it (no activity, pushed dates, competitor mention) and whether the data is complete, because a rep who works deals outside captured channels will look risky. If flags are often wrong, fix capture or tune the inputs; if they're often right, coach to them. Track flagged vs actual outcomes to build trust."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "sc-q03",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "How do entitlements, entitlement processes and milestones enforce SLAs, and how do you pause the clock?",
+  "summary": "Processes (SLA policies), versions, milestone actions, business hours, IsStopped, assignment and completion automation.",
+  "modelAnswer": "- An **entitlement** records what the customer is owed. It links to an account, asset or service contract and names an **entitlement process** (an *SLA policy* in newer docs).\n- The process (which is versioned) defines **milestones** such as First Response and Resolution, each with a target in **business hours** and with **warning, violation and success actions**.\n- The case must carry `EntitlementId`. Historically that meant Flow or Apex. Newer SLA-policy setup adds **application rules** that assign entitlements by criteria [verify availability].\n- **Completing** a milestone is not automatic on case close. Automation sets `CaseMilestone.CompletionDate`.\n- **Pausing:** set `Case.IsStopped = true`, often from a status such as *Waiting on Customer*. Targets move out by the paused duration.\n- **Governance:** stopping the clock is a policy decision, and some regulators don't allow it.",
+  "keyPointsToHit": [
+    "Entitlement vs process (SLA policy) vs milestone",
+    "Business hours and holidays",
+    "Warning, violation and success actions",
+    "How EntitlementId gets populated",
+    "Milestone completion automation",
+    "IsStopped and its policy implications",
+    "Process versioning"
+  ],
+  "redFlagAnswers": [
+    "'Milestones complete themselves when the case closes'",
+    "Using escalation rules as the only SLA mechanism for contractual SLAs",
+    "Stopping the clock with no business or regulatory sign-off",
+    "Not knowing what happens without an entitlement on the case"
+  ],
+  "followUps": [
+    {
+      "followUp": "SLA breaches spiked right after go-live. Where do you look first?",
+      "answer": "Business hours and holidays, whether new cases actually get an `EntitlementId`, which process version applies, and whether milestone-completion automation fires. Then check whether 'violations' are really breaches or just milestones that were never completed."
+    },
+    {
+      "followUp": "How do you report SLA attainment?",
+      "answer": "Use a report on cases with milestones (`CaseMilestone`), grouped by entitlement, priority and milestone type, showing violated vs completed on time. Use reporting snapshots or an analytics dataset for trends [verify field names]."
+    }
+  ],
+  "tags": [
+    "sla",
+    "entitlements"
+  ],
+  "implementation": null,
+  "concept": "entitlements-milestones"
+}

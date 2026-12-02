@@ -1,0 +1,164 @@
+{
+  "slug": "manufacturer-configure-to-order",
+  "title": "Configure-to-order quoting for an industrial equipment maker",
+  "summary": "A manufacturer replaces a legacy configurator with constraint-based configuration, attribute-based pricing and a partner portal quoting through business APIs, with orders decomposed by DRO to ERP production and field installation.",
+  "industry": "Manufacturing",
+  "scale": "Illustrative design parameters: 300 configurable product families, 1,200 distributors, 60,000 quotes a year.",
+  "isComposite": true,
+  "order": 2,
+  "problemStatement": "Invalid configurations reached production; distributors emailed requests for quotes; pricing differed between direct and partner channels.",
+  "businessContext": "An equipment manufacturer with Sales Cloud, an Experience Cloud partner portal, an ERP for production planning, Field Service for installation, and engineering-owned compatibility rules.",
+  "solution": "- **Catalog** with classifications and attributes per product family; bundles for options and accessories.\n- **CML constraint models** written with engineering for compatibility, certifications by region and capacity rules.\n- **Attribute-based pricing** plus distributor discounts in pricing procedures.\n- **Partner portal** quoting through product discovery, configuration and Place Sales Transaction APIs.\n- **DRO** decomposes orders into production orders (ERP), shipping and installation appointments (Field Service).",
+  "landscapeDiagramMermaid": "flowchart LR\n  REP[Direct sellers] --> RM[Revenue Management]\n  DIST[Distributors on portal] -->|business APIs| RM\n  RM --> DRO[DRO fulfilment]\n  DRO -->|production orders| ERP[(ERP)]\n  DRO -->|installation| FS[Field Service]\n  ERP -->|status| DRO",
+  "dataModelDiagramMermaid": "erDiagram\n  PRODUCT_CLASSIFICATION ||--o{ PRODUCT2 : templates\n  PRODUCT2 ||--o{ PRODUCT_RELATED_COMPONENT : options\n  QUOTE ||--o{ QUOTE_LINE_ITEM : contains\n  ORDER ||--o{ ORDER_ITEM : contains\n  ORDER_ITEM ||--o{ FULFILLMENT_LINE : \"decomposes to\"",
+  "securityAndSharing": "- Distributors see only their quotes and orders; prices from their partner price book and discount tier.\n- Engineering owns constraint models; sellers can't edit them.\n- Production cost data hidden from partners.",
+  "ldvAndPerformance": "Constraint models tested with the largest product families; bundle depth limited; partner portal caching for catalog browsing.",
+  "governanceAndDevOps": "CML models in source control with engineering review; a configuration test suite of valid and invalid combinations per family; catalog records deployed in sequence.",
+  "outcomesMetrics": "Measured: invalid orders reaching production, quote turnaround for distributors, share of partner quotes self-served, pricing consistency across channels, and fallout rate in fulfilment.",
+  "lessonsLearned": "Engineering involvement in CML from the start avoided rework. Distributors adopted self-service quoting once prices matched what reps quoted.",
+  "tags": [
+    "revenue",
+    "portal",
+    "integration"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "ProductClassification",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "Attributes"
+      ],
+      "relationships": "Templates products.",
+      "purpose": "Attribute templates per family."
+    },
+    {
+      "objectName": "Constraint model (CML)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Model version",
+        "Status"
+      ],
+      "relationships": "Applies to product families.",
+      "purpose": "Compatibility and capacity rules [verify metadata/object type]."
+    },
+    {
+      "objectName": "Quote / QuoteLineItem",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Configuration attributes",
+        "NetUnitPrice"
+      ],
+      "relationships": "Quote lines with configuration.",
+      "purpose": "Configured quotes."
+    },
+    {
+      "objectName": "Fulfilment line (DRO)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Step",
+        "Status",
+        "External reference"
+      ],
+      "relationships": "Decomposed from order items.",
+      "purpose": "Production, shipping and installation steps [verify DRO object names]."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Production orders",
+      "sourceSystem": "Salesforce (DRO)",
+      "targetSystem": "ERP",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Production order numbers must be returned to track fulfilment.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Failures to fallout queue; retries with idempotency.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Production status",
+      "sourceSystem": "ERP",
+      "targetSystem": "Salesforce",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Order status visible to sellers and distributors.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Platform events via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Replay on failure.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Partner quoting",
+      "sourceSystem": "Partner portal",
+      "targetSystem": "Revenue Management",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Distributors quote with the same rules as reps.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Business APIs",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Errors shown in portal.",
+      "securityAuth": "Partner user context with sharing."
+    },
+    {
+      "name": "Installation scheduling",
+      "sourceSystem": "Salesforce (DRO)",
+      "targetSystem": "Field Service",
+      "pattern": "UI_UPDATE",
+      "patternRationale": "Installation appointments created from fulfilment steps.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Same-org records",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a week.",
+      "errorHandlingRetry": "Unscheduled appointments flagged.",
+      "securityAuth": "Same-org permissions."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Configuration approach",
+      "context": "Legacy configurator used procedural rules that conflicted.",
+      "decision": "Constraint-based CML models.",
+      "optionsConsidered": [
+        "Procedural rules",
+        "Constraint models"
+      ],
+      "chosenOption": "Constraint models",
+      "rationale": "Handles complex interactions and explains conflicts.",
+      "tradeoffs": "Team must learn CML."
+    },
+    {
+      "title": "Partner channel",
+      "context": "Distributors emailed requests.",
+      "decision": "Portal quoting via business APIs.",
+      "optionsConsidered": [
+        "Reps quote for partners",
+        "Partner self-service via APIs"
+      ],
+      "chosenOption": "Partner self-service via APIs",
+      "rationale": "Same rules and prices, faster quotes.",
+      "tradeoffs": "Portal UX and training effort."
+    },
+    {
+      "title": "Fulfilment orchestration",
+      "context": "Orders span ERP and field installation.",
+      "decision": "DRO with fallout handling.",
+      "optionsConsidered": [
+        "Flows on order",
+        "DRO"
+      ],
+      "chosenOption": "DRO",
+      "rationale": "Decomposition, dependencies and fallout management.",
+      "tradeoffs": "DRO design and monitoring effort."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An equipment maker moved to constraint-based configuration with engineering-owned CML, attribute-based pricing, partner quoting through business APIs, and DRO decomposing orders into ERP production and Field Service installation.",
+    "starStory": "Situation: a product family produced slow configurations. Task: speed it up. Action: refactored the CML model to reduce attribute interactions and split a giant bundle into two levels, with performance tests. Result: configuration time dropped to acceptable levels for reps and partners.",
+    "whatIdDoDifferently": "Start performance testing CML on the largest families early, and agree on partner pricing tiers before portal build."
+  }
+}

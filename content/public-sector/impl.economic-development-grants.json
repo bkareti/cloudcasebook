@@ -1,0 +1,181 @@
+{
+  "slug": "economic-development-grants",
+  "title": "Small-business grant programmes for an economic development agency",
+  "summary": "An agency runs several competitive grant rounds a year with eligibility screening, external review panels with conflict-of-interest controls, awards with milestone-based disbursements through the finance system, and a grantee assistant agent.",
+  "industry": "Economic development",
+  "scale": "Illustrative design parameters: 6 funding rounds a year, about 5,000 applications, 150 external reviewers, 800 active awards.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Grant rounds were run in spreadsheets and email; reviewers received PDFs by email, conflicts of interest were checked by hand, and payments were delayed because finance couldn't see which milestones were complete.",
+  "businessContext": "A state economic development agency with a finance ERP, a business registry API, federal pass-through funds with reporting obligations, and a small grants team that expands with temporary staff during rounds.",
+  "solution": "- **Grantmaking** on standard objects: funding opportunities, budgets, applications, reviews, awards, requirements and disbursements.\n- **Applicant portal** with OmniScript applications; eligibility screening against the business registry and rules.\n- **Reviewer portal**: reviewers declare conflicts per application before access; scoring rubrics; panel moderation.\n- **Awards** with requirements (progress reports, receipts); disbursements released when requirements are approved.\n- **Finance integration** for payments and budget reconciliation.\n- **Grantee agent** answers questions about requirements and due dates and helps draft progress reports from structured inputs.",
+  "landscapeDiagramMermaid": "flowchart LR\n  APPL[Applicants and grantees] --> PORT[Applicant portal]\n  REVR[External reviewers] --> RPORT[Reviewer portal]\n  PORT --> PSS[Public Sector Solutions grantmaking]\n  RPORT --> PSS\n  STAFF[Grant officers] --> PSS\n  PSS -->|request-reply| REG[(Business registry)]\n  PSS -->|events| ERP[(Finance ERP)]\n  ERP -->|payment status| PSS\n  AG[Grantee agent] --> PSS",
+  "dataModelDiagramMermaid": "erDiagram\n  FUNDING_OPPORTUNITY ||--o{ APPLICATION : receives\n  BUDGET ||--o{ FUNDING_OPPORTUNITY : funds\n  APPLICATION ||--o{ APPLICATION_REVIEW : \"scored in\"\n  APPLICATION ||--o| FUNDING_AWARD : \"results in\"\n  FUNDING_AWARD ||--o{ FUNDING_AWARD_REQUIREMENT : requires\n  FUNDING_AWARD ||--o{ FUNDING_DISBURSEMENT : pays",
+  "securityAndSharing": "- Applicants see only their organisation's applications and awards (sharing sets on account).\n- Reviewers get access per application only after declaring no conflict: Apex creates an application share and a review record; access is removed when the round closes.\n- Panel chairs see scores for their panel only; grant officers see all applications in their programmes.\n- Scores and reviewer identities hidden from applicants; aggregated feedback released after decisions.",
+  "ldvAndPerformance": "Modest volumes; peaks at round deadlines are handled by LWR caching and asynchronous document virus scanning. Files per application capped and checked at upload.",
+  "governanceAndDevOps": "Each round is configured (opportunity, criteria, rubric, budget) by grant officers from a template; changes to rubrics after opening require approval and are versioned; releases are frozen during round deadlines.",
+  "outcomesMetrics": "Measured: time from round close to award, reviewer completion rate, conflicts detected, time from requirement approval to payment, budget utilisation, and federal reporting timeliness.",
+  "lessonsLearned": "Conflict-of-interest design needed legal input up front. Temporary staff onboarding during rounds needed permission set groups and a short checklist.",
+  "tags": [
+    "public-sector",
+    "grants",
+    "portal",
+    "sharing"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "FundingOpportunity",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "OpenDate__c",
+        "CloseDate__c",
+        "TotalAmount__c"
+      ],
+      "relationships": "Lookup to budget; parent of applications.",
+      "purpose": "A funding round."
+    },
+    {
+      "objectName": "ApplicationReview",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Score__c",
+        "Comments__c",
+        "Conflict_Declared__c"
+      ],
+      "relationships": "Lookup to application and reviewer contact.",
+      "purpose": "A reviewer's assessment."
+    },
+    {
+      "objectName": "FundingAward",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Amount",
+        "Status",
+        "StartDate",
+        "EndDate"
+      ],
+      "relationships": "Lookup to application and account.",
+      "purpose": "The grant awarded."
+    },
+    {
+      "objectName": "FundingAwardRequirement",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Type",
+        "DueDate",
+        "Status"
+      ],
+      "relationships": "Lookup to award.",
+      "purpose": "Reports and milestones owed."
+    },
+    {
+      "objectName": "FundingDisbursement",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Amount",
+        "Status",
+        "ScheduledDate"
+      ],
+      "relationships": "Lookup to award and requirement.",
+      "purpose": "Payments released against milestones."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Business registry check",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Business registry",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Eligibility depends on active registration in the state.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "A few thousand checks per round.",
+      "errorHandlingRetry": "Timeout leads to manual verification task.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Payment requests",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Finance ERP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Finance executes payments; Salesforce decides when they're due.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event to integration layer",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hundreds a month.",
+      "errorHandlingRetry": "Idempotent by disbursement ID; dead-letter queue and alerts.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Payment and budget status",
+      "sourceSystem": "Finance ERP",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Grant officers and grantees need payment status and budget actuals.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 upsert",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly.",
+      "errorHandlingRetry": "Reconciliation report for unmatched payments.",
+      "securityAuth": "Integration layer calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Federal reporting extract",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Federal reporting portal",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Pass-through funds require periodic award reporting.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Scheduled extract file",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Monthly.",
+      "errorHandlingRetry": "Validation before submission; exceptions to grant officers.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Grantmaking vs Grants Management package",
+      "context": "New build; the older Grants Management managed package was an option.",
+      "decision": "Use the integrated Grantmaking data model.",
+      "optionsConsidered": [
+        "Grants Management managed package",
+        "Grantmaking data model"
+      ],
+      "chosenOption": "Grantmaking data model",
+      "rationale": "Platform-native, shared with Nonprofit Cloud, with ongoing investment and agent features.",
+      "tradeoffs": "Some older community examples are for the package and don't apply."
+    },
+    {
+      "title": "Reviewer access model",
+      "context": "150 external reviewers, conflicts must block access.",
+      "decision": "Per-application Apex-managed shares created after a conflict declaration.",
+      "optionsConsidered": [
+        "Public group sharing per panel",
+        "Per-application shares after declaration"
+      ],
+      "chosenOption": "Per-application shares after declaration",
+      "rationale": "Reviewers never see applications they're conflicted on.",
+      "tradeoffs": "More sharing records and code to maintain; removed at round close."
+    },
+    {
+      "title": "Payments",
+      "context": "Finance must remain the payment system of record.",
+      "decision": "Salesforce triggers payment requests; finance pays and returns status.",
+      "optionsConsidered": [
+        "Pay from Salesforce via a payment provider",
+        "Finance ERP pays"
+      ],
+      "chosenOption": "Finance ERP pays",
+      "rationale": "Single financial control point and audit trail.",
+      "tradeoffs": "Payment status lags by a day."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An economic development agency moved grant rounds from spreadsheets to Public Sector Solutions Grantmaking: applicant and reviewer portals, registry-based eligibility, conflict-controlled reviewer access, milestone-based disbursements through the ERP, and a grantee assistant agent.",
+    "starStory": "Situation: a reviewer discovered mid-round they knew an applicant's director. Task: remove access and preserve fairness. Action: the conflict declaration process allowed a late declaration that removed the share, voided the draft review and reassigned the application. Result: the panel completed on time with an auditable record.",
+    "whatIdDoDifferently": "Engage legal on conflict rules and reviewer terms before design, and build round templates first so officers can configure rounds themselves."
+  }
+}

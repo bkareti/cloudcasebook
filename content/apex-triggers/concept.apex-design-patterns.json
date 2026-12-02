@@ -1,0 +1,35 @@
+{
+  "slug": "apex-design-patterns",
+  "title": "Apex design patterns: layers, unit of work, strategy and factory",
+  "summary": "Separation of concerns (service, domain, selector), unit of work, strategy and factory for variation, dependency injection for tests, and the per-transaction cache.",
+  "theme": "Design and best practices",
+  "order": 3,
+  "simpleExplanation": "Large orgs fail from **tangled code**, not from missing features. A few patterns keep it maintainable.\n\n**Enterprise layers** (popularised by the Apex Enterprise Patterns and the open-source *fflib* library):\n- **Service layer:** business operations (`OrderService.submit(orderIds)`). Called from triggers, Flows, LWC, APIs and batch jobs alike. Bulk by design.\n- **Domain layer:** behaviour and validation for one object (`Opportunities.onBeforeUpdate()`), usually invoked from the trigger handler.\n- **Selector layer:** all queries for an object in one class, with consistent fields and security.\n- **Unit of Work:** collects inserts, updates and deletes, resolves relationships between new records, and commits them in the right order in one place.\n\n**Patterns for variation and testing:**\n- **Strategy:** one interface, several implementations chosen at runtime (for example a pricing rule per country).\n- **Factory / dependency injection:** code asks for an interface and gets the implementation from a factory or custom metadata, so tests can inject a mock.\n- **Singleton / per-transaction cache:** a static variable holds data loaded once per transaction (for example the current user's settings).\n- **Builder** in tests for readable test data.\n\nYou don't need every layer for every org. Use **service + selector** as a minimum in any org with real code, and add the rest when complexity justifies it.",
+  "analogy": "A restaurant kitchen. The **waiter** (trigger, LWC, API) takes orders but never cooks. The **head chef** (service) decides what happens. **Station chefs** (domain) know how to handle their own ingredient. The **pantry** (selector) is the only place ingredients come from. The **pass** (unit of work) sends complete plates out together, in the right order.",
+  "example": "**Strategy + factory** for country-specific discount rules, chosen from custom metadata:\n\n```apex\npublic interface DiscountStrategy {\n    Decimal discountFor(Opportunity opp);\n}\n\npublic with sharing class StandardDiscount implements DiscountStrategy {\n    public Decimal discountFor(Opportunity opp) {\n        return opp.Amount != null && opp.Amount > 100000 ? 0.05 : 0;\n    }\n}\n\npublic with sharing class PublicSectorDiscount implements DiscountStrategy {\n    public Decimal discountFor(Opportunity opp) {\n        return 0; // framework agreement prices are already net\n    }\n}\n\npublic with sharing class DiscountStrategyFactory {\n    @TestVisible\n    private static Map<String, DiscountStrategy> overrides = new Map<String, DiscountStrategy>();\n\n    public static DiscountStrategy forSegment(String segment) {\n        if (overrides.containsKey(segment)) {\n            return overrides.get(segment);           // tests inject mocks here\n        }\n        Discount_Rule__mdt rule = Discount_Rule__mdt.getInstance(segment);\n        String className = rule != null ? rule.Strategy_Class__c : 'StandardDiscount';\n        Type t = Type.forName(className);\n        if (t == null) {\n            throw new IllegalArgumentException('Unknown discount strategy: ' + className);\n        }\n        return (DiscountStrategy) t.newInstance();\n    }\n}\n```\n\n**Selector** with consistent fields and user-mode access:\n\n```apex\npublic inherited sharing class AccountsSelector {\n    public List<Account> selectWithOpenOpportunities(Set<Id> ids) {\n        return [\n            SELECT Id, Name, Segment__c,\n                   (SELECT Id, Amount, StageName FROM Opportunities WHERE IsClosed = false)\n            FROM Account\n            WHERE Id IN :ids\n            WITH USER_MODE\n        ];\n    }\n}\n```",
+  "diagramMermaid": "flowchart TD\n  T[Trigger handler] --> S[Service layer]\n  F[Flow invocable] --> S\n  L[LWC controller] --> S\n  A[REST API] --> S\n  B[Batch or queueable] --> S\n  S --> D[Domain classes]\n  S --> Q[Selectors]\n  S --> U[Unit of Work]\n  U --> DB[(Database)]\n  Q --> DB",
+  "keyPoints": [
+    "**Service layer** = one entry point for a business operation, reused by triggers, Flow, LWC, APIs and batch.",
+    "**Selector layer** = all queries for an object in one place, with consistent security.",
+    "**Domain layer** = object-specific behaviour; **Unit of Work** = ordered, single commit.",
+    "**Strategy + factory** handle variation (country, segment) without `if` chains; custom metadata chooses the class.",
+    "**Dependency injection** through interfaces makes unit tests fast and isolated.",
+    "Apply patterns in proportion to complexity; service + selector is a sensible minimum."
+  ],
+  "limitsAndGotchas": "- Over-engineering a small org with every fflib layer slows the team down. Introduce layers when there are several entry points or developers.\n- `Type.forName` + `newInstance` need a **public no-argument constructor**, and the class name in metadata must be kept in sync (test for it).\n- **Static variables** live for one transaction only. They are a cache, not shared state across users or jobs.\n- A Unit of Work hides DML timing. Developers must understand that nothing is written until `commitWork()`.",
+  "interviewAngle": "\"How would you structure the code in a large org?\" is a standard architect question. Show the layered diagram, explain why the service layer makes Flow, LWC and integrations reuse the same logic, and give one concrete pattern (strategy for country rules) with its testing benefit.",
+  "tags": [
+    "apex",
+    "design-patterns"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you expose a service method to Flow?",
+      "answer": "Wrap it in an `@InvocableMethod` that accepts a list of request objects and returns a list of results. The invocable is thin: it maps inputs, calls the bulk service method once and maps outputs. Flow calls it in bulk when many records are processed."
+    },
+    {
+      "followUp": "Would you use fflib in a new project?",
+      "answer": "If the team knows it and the org is large with many developers, yes: it's proven and gives consistent layers. For a smaller team, a lightweight service + selector + trigger-handler structure gives most of the benefit with less ceremony. Agree the conventions in a coding standard either way."
+    }
+  ]
+}

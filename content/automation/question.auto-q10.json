@@ -1,0 +1,39 @@
+{
+  "slug": "auto-q10",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": true,
+  "order": 10,
+  "question": "Board scenario: define the automation strategy for a large org with legacy workflow, hundreds of flows and Apex, so it scales and stays maintainable.",
+  "summary": "Principles, ownership model, tooling choices, frameworks, performance, testing, CI/CD, governance and migration roadmap.",
+  "modelAnswer": "**1. Principles:** declarative first for simple, changing rules; Apex for complexity, volume and integrations; one owner per responsibility; bulk-safe everything.\n\n**2. Ownership model per object:** before-save flows for same-record defaults; Apex trigger framework for complex logic; after-save flows for notifications and related work; documented in an automation catalogue.\n\n**3. Frameworks:** a trigger framework that orders Apex (and optionally Flow) actions with bypasses; flow naming and design standards; reusable subflows and invocable Apex services.\n\n**4. Async and integration:** async paths, platform events and Queueables for callouts and heavy work.\n\n**5. Approvals and long processes:** Flow approval processes for new approvals; orchestration for multi-team processes.\n\n**6. Quality:** Flow tests and Apex tests in CI, bulk tests, performance budgets per object.\n\n**7. Delivery:** all automation in source control, deployed through pipelines, activation controlled per release.\n\n**8. Governance:** design authority for core objects, automation inventory, periodic clean-up of inactive versions.\n\n**9. Roadmap:** migrate legacy workflow and Process Builder (end of support since December 2025) object by object, consolidating as you go; then refactor the slowest objects.\n\n**Risks:** regression during migration (comparison tests), admin vs developer conflict (ownership model), performance (budgets and monitoring).",
+  "keyPointsToHit": [
+    "Principles",
+    "Ownership per object",
+    "Frameworks and standards",
+    "Async and approvals",
+    "Testing and CI/CD",
+    "Governance and roadmap"
+  ],
+  "redFlagAnswers": [
+    "'Everything in Flow' or 'everything in Apex'",
+    "No migration plan for legacy automation"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you decide object ownership boundaries?",
+      "answer": "By the nature of the logic and who maintains it, documented per object, reviewed when requirements change."
+    },
+    {
+      "followUp": "What metrics show the strategy is working?",
+      "answer": "Save times and CPU per object, automation count per object, incidents caused by automation, deployment lead time, and test coverage of flows and Apex."
+    }
+  ],
+  "tags": [
+    "automation",
+    "architecture",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "flow-vs-apex"
+}

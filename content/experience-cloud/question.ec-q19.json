@@ -1,0 +1,40 @@
+{
+  "slug": "ec-q19",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": true,
+  "order": 19,
+  "question": "Board scenario: a manufacturer wants one portal for 1,200 dealers (ordering, warranty, bulletins) and a customer site for vehicle owners. Present your architecture.",
+  "summary": "Two sites, personas and licences, account model, identity, sharing, integrations per pattern, data volumes, security, DevOps and risks.",
+  "modelAnswer": "**1. Sites and personas:** a **dealer site** (principals, sales, service managers, technicians) and an **owner site** (vehicle owners). Separate branding, login and guest settings.\n\n**2. Licences:** dealer roles get Partner Community or a lighter licence where object access allows; owners get Customer Community login-based (low frequency).\n\n**3. Account model:** dealer groups → dealerships via **external account hierarchy**; owners as **person accounts** with vehicles (asset records).\n\n**4. Identity:** dealers via the manufacturer's dealer IdP (SAML SSO); owners via passwordless or social login with registration matched by VIN plus a one-time code.\n\n**5. Sharing:** external OWD Private; dealer roles and hierarchy; owners via sharing sets on vehicle, service history and cases.\n\n**6. Integrations:** parts availability (request-reply), orders and warranty claims (fire-and-forget via events), customer and vehicle master (batch sync), bulletins (Salesforce Connect).\n\n**7. Volumes:** 200,000 warranty claims a year with photos (retention and archiving); owner base in millions (sharing sets, LWR caching).\n\n**8. Security:** guest hardening on both sites, MFA for dealers, encryption where required, monitoring of exports.\n\n**9. DevOps:** both sites in source control, publish steps, release calendar shared with dealer communications.\n\n**Risks:** licence cost per dealer role (model early), SAP performance for live availability (cache), registration fraud on owner site (verification).",
+  "keyPointsToHit": [
+    "Two sites by audience",
+    "Licences per persona",
+    "Account hierarchy and person accounts",
+    "Identity per audience",
+    "Integration patterns",
+    "Volumes, security, DevOps, risks"
+  ],
+  "redFlagAnswers": [
+    "One site for dealers and owners",
+    "Same licence for all",
+    "No guest or registration security"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why two sites rather than one with audiences?",
+      "answer": "Different identity, branding, guest exposure and release cadence; separating them limits risk and simplifies sharing."
+    },
+    {
+      "followUp": "How do owners see service done at any dealer?",
+      "answer": "Service history is linked to the vehicle (asset) the owner is associated with, and shared via sharing sets regardless of which dealer did the work."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "architecture",
+    "partner-channel"
+  ],
+  "implementation": "automotive-dealer-portal",
+  "concept": null
+}

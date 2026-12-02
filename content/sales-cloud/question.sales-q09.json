@@ -1,0 +1,39 @@
+{
+  "slug": "sales-q09",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "How does activity capture work, and what are the architectural implications of Einstein Activity Capture?",
+  "summary": "Tasks, events and emails, EAC storage choices and reporting impact, exclusions, privacy, volume, and why AI depends on capture.",
+  "modelAnswer": "**Activities** are Tasks and Events (and `EmailMessage` with Enhanced Email), linked to people (`WhoId`) and records (`WhatId`).\n\n**Einstein Activity Capture (EAC)** connects Microsoft 365 or Google Workspace and automatically associates emails and events with Salesforce records.\n\n**The key architectural question is where captured data lives:**\n- **Outside standard activity records**, shown on the activity timeline. This means limited standard reporting and retention rules set by the feature.\n- **As standard activities**, where configured. These are reportable and available to automation, but they consume storage and grow fast.\n\nCheck the current options and their reporting behaviour for your edition [verify current storage options].\n\n**Design checklist**\n- **Exclusions:** domains, people and sensitive mailboxes (HR, legal, M&A).\n- **Privacy and works councils:** capturing employee email is monitoring in some jurisdictions. Involve Legal early.\n- **Volume and archiving:** activity tables are often the largest in a sales org.\n- **Migration:** legacy Salesforce for Outlook and Lightning Sync are retiring. Plan the move to the current integrations [verify dates].\n\n**Why it matters now:** deal insights, Pipeline Inspection risk flags and pipeline agents all depend on captured activity. No capture, no evidence.",
+  "keyPointsToHit": [
+    "Activities: Tasks, Events, EmailMessage; WhoId and WhatId",
+    "EAC connects mail and calendar",
+    "Storage choice drives reporting",
+    "Exclusion rules and privacy review",
+    "Volume and archiving",
+    "AI insights depend on capture"
+  ],
+  "redFlagAnswers": [
+    "Assuming EAC data is always reportable like normal tasks",
+    "Turning on capture without legal review",
+    "Ignoring activity volume growth"
+  ],
+  "followUps": [
+    {
+      "followUp": "A manager wants a report of emails sent per rep per week. What do you check?",
+      "answer": "Whether captured emails are stored as standard activities or only shown on the timeline. If the latter, use the activity metrics and dashboards the feature provides, or change the storage configuration, rather than promising a standard report."
+    },
+    {
+      "followUp": "How do you protect sensitive deals from capture?",
+      "answer": "Exclude specific mailboxes, domains or addresses, and let users mark items private where supported. For M&A or HR, keep those mailboxes out of capture entirely."
+    }
+  ],
+  "tags": [
+    "activity-capture",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "activity-capture"
+}

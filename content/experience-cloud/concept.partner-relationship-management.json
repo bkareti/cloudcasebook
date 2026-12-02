@@ -1,0 +1,36 @@
+{
+  "slug": "partner-relationship-management",
+  "title": "Partner relationship management (PRM)",
+  "summary": "Partner portals for indirect sales: partner accounts and roles, lead distribution, deal registration and channel conflict, opportunities, market development funds, training and onboarding, and partner performance.",
+  "theme": "Partner and customer use cases",
+  "order": 9,
+  "simpleExplanation": "A **PRM portal** lets resellers, distributors and dealers sell alongside you.\n\n**Core capabilities**\n- **Partner accounts** with **partner users** and **partner roles**; channel managers own partner accounts, so partner data rolls up to them.\n- **Lead distribution:** route leads to partners (by territory, specialisation, tier), with acceptance and SLA tracking.\n- **Deal registration:** partners register opportunities; **conflict checks** and **channel manager approval**; a **protection period**.\n- **Opportunities and quotes** visible to the partner who owns them, plus co-selling with internal reps.\n- **Market development funds (MDF):** fund requests and claims with approvals [verify packaging].\n- **Onboarding and enablement:** partner applications, agreements, training and certifications.\n- **Partner performance:** tiers, scorecards, dashboards (Partner licence includes reports).\n\n**Partner tiers** (for example silver, gold, platinum) drive benefits, lead allocation and discounts.",
+  "analogy": "A PRM portal is a **franchise headquarters' extranet**. Franchisees get leads in their area, register big local deals so neighbours don't compete for them, request marketing money, complete training, and see how they rank against targets.",
+  "example": "A software vendor with 400 resellers: inbound leads are distributed by country and certification; partners register deals with a 90-day protection period after channel manager approval; MDF requests go through approval; dashboards show each partner's pipeline and certification status, which drive tier renewal.",
+  "diagramMermaid": "flowchart LR\n  L[Leads] -->|distribution rules| P[Partner users]\n  P --> DR[Deal registration]\n  DR --> CC{Conflict check}\n  CC -->|approved| O[Opportunity with protection period]\n  CC -->|conflict| CM[Channel manager review]\n  P --> MDF[MDF requests]\n  P --> T[Training and certifications]\n  O & MDF & T --> PERF[Partner scorecards and tiers]",
+  "keyPoints": [
+    "Partner accounts, users and **roles under channel managers**.",
+    "**Lead distribution** with acceptance SLAs.",
+    "**Deal registration** with **conflict checks**, approval and **protection periods**.",
+    "**MDF**, onboarding and training.",
+    "**Tiers and scorecards** drive benefits.",
+    "Partner Community licence (or Channel Account) for partner users."
+  ],
+  "limitsAndGotchas": "- Partners must not see other partners' leads or registrations; external OWD Private and careful sharing rules.\n- Conflict checks need access to data partners can't see; run them in server logic and return only the outcome.\n- Lead acceptance without SLAs leaves leads idle; automate reassignment.",
+  "interviewAngle": "Walk through **lead → registration → opportunity → performance**, and always mention **channel conflict** and **partner data isolation**.",
+  "tags": [
+    "experience-cloud",
+    "partner-channel",
+    "leads"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop two partners registering the same deal?",
+      "answer": "Check new registrations against open registrations and opportunities for the same end customer and product, route conflicts to the channel manager, and protect the first approved registration for a period."
+    },
+    {
+      "followUp": "How do channel managers see their partners' pipeline?",
+      "answer": "They own the partner accounts, so partner roles sit beneath their role; reports and dashboards roll up partner opportunities."
+    }
+  ]
+}

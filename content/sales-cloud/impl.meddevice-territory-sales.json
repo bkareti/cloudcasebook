@@ -1,0 +1,194 @@
+{
+  "slug": "meddevice-territory-sales",
+  "title": "Medical device field sales and capital equipment",
+  "summary": "Territories with clinical and capital-equipment overlays cover hospital groups. Capital deals follow a long, committee-driven process, consumables are forecast with schedules and compared with actual sales, and spend on healthcare professionals is captured for transparency reporting.",
+  "industry": "Medical devices",
+  "scale": "Illustrative design parameters: a surgical and imaging device maker with about 900 field reps and clinical specialists, hospitals organised in purchasing groups and health systems, capital equipment plus consumables, and annual territory realignment.",
+  "isComposite": true,
+  "order": 4,
+  "problemStatement": "Every year, territory realignment takes months of spreadsheet work and leaves reps unsure which hospitals are theirs. Capital-equipment specialists and clinical specialists overlap with geographic reps, and **credit disputes** follow.\n\nCapital deals (12–18 months, decided by hospital **value analysis committees**) are forecast optimistically, and once a system is installed, nobody tracks whether **consumables pull-through** happens.\n\nHospitals belong to **health systems and purchasing groups** whose contracts set prices, but the account structure doesn't reflect that. Spend on healthcare professionals (meals, travel for training) is collected by expense tools and reconciled manually for **transparency reporting**.",
+  "businessContext": "- **Motion:** territory-based field selling with overlays: geographic reps for consumables, capital specialists for equipment, clinical specialists in the operating room.\n- **Drivers:** faster realignment, credible capital forecasts, consumables pull-through, and compliant HCP interactions.\n- **Constraints:**\n  - The ERP holds orders and sales actuals; a contract management system holds purchasing-group pricing.\n  - **Transparency reporting** of payments and transfers of value to healthcare professionals is required in the US and some other countries [verify scope by country].\n  - Licensed healthcare-professional data comes from a third-party provider.\n- **Stakeholders:** VP Sales (sponsor), Sales Operations, Capital Equipment leader, Compliance, Finance, Supply Chain.",
+  "solution": "**Sales Cloud is the system of record for coverage, opportunities, forecasts and HCP interactions. The ERP holds orders and actuals; the contract system holds purchasing-group pricing.**\n\n- **Account hierarchy:** purchasing group → health system → hospital → department (record types per level). Licensed HCP data creates and updates contacts linked to hospitals.\n- **Sales Territories:** a geographic model for consumables reps, a **capital overlay** branch, a **clinical specialist** branch, and **key-account** territories for the largest health systems. Rules assign hospitals by postcode and segment; key accounts are assigned manually.\n- **Opportunity processes:**\n  - *Capital*: stages include *Clinical evaluation* and *Value analysis committee*, with exit criteria such as a committee date and an economic-buyer contact role.\n  - *Consumables agreement*: an annual opportunity with **revenue schedules** by month for expected usage.\n  - *Service contract* for installed equipment.\n- **Pull-through:** monthly sales actuals from the ERP land in a custom object per hospital and product family, compared with the consumables agreement schedules.\n- **Forecasting:** territory hierarchy, with separate forecast types for capital (opportunity amount, close date) and consumables (schedule revenue, schedule date).\n- **Field productivity:** **Salesforce Maps** for routes and check-ins; Sales Planning for annual capacity and realignment modelling [verify licensing].\n- **HCP interactions:** events record HCP attendees; an **HCP spend** custom object captures transfers of value against the event and the HCP, feeding the transparency reporting system.",
+  "landscapeDiagramMermaid": "flowchart LR\n  subgraph SF[Salesforce]\n    TER[Sales Territories<br/>geo, capital, clinical, key accounts]\n    ACC[Account hierarchy<br/>group, system, hospital]\n    OPP[Capital, consumables,<br/>service opportunities]\n    HCP[HCP contacts, events,<br/>spend records]\n    MAPS[Salesforce Maps]\n    FC[Territory forecasts]\n  end\n  ERP[(ERP<br/>orders and actuals)]\n  CLM[(Contract system<br/>purchasing-group pricing)]\n  HCPDATA[(Licensed HCP data)]\n  TR[Transparency reporting<br/>system]\n  ERP -->|monthly actuals| OPP\n  CLM -->|nightly contract prices| ACC\n  HCPDATA -->|weekly| HCP\n  HCP -->|monthly spend| TR\n  TER --> ACC\n  ACC --> OPP\n  OPP --> FC\n  MAPS --> ACC",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ ACCOUNT : \"parent of\"\n  ACCOUNT ||--o{ CONTACT : \"employs HCPs\"\n  ACCOUNT ||--o{ OPPORTUNITY : \"buys\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_LINE_ITEM : \"includes\"\n  OPPORTUNITY_LINE_ITEM ||--o{ LINE_ITEM_SCHEDULE : \"expected usage\"\n  ACCOUNT ||--o{ SALES_ACTUAL : \"actual sales\"\n  EVENT ||--o{ HCP_SPEND : \"records\"\n  CONTACT ||--o{ HCP_SPEND : \"received by\"\n  ACCOUNT {\n    string Level\n    string Purchasing_Group\n    string GPO_Contract_Id\n  }\n  SALES_ACTUAL {\n    string Product_Family\n    date Month\n    decimal Amount\n  }\n  HCP_SPEND {\n    string Spend_Type\n    decimal Amount\n    string Status\n  }\n  CONTACT {\n    string HCP_Identifier\n    string Specialty\n  }",
+  "securityAndSharing": "- **OWD:** Account and Opportunity Private; Contact Controlled by Parent.\n- **Territories** give reps, capital and clinical specialists access by assignment, with access levels per territory (overlay specialists read opportunities outside their product line).\n- **Opportunity territory assignment filter** (Apex): capital opportunities go to the capital overlay territory; consumables to the geographic territory.\n- **HCP spend** records are visible to the creating rep, their managers and Compliance; Compliance owns corrections after submission.\n- Licensed HCP data fields are read-only for users, to respect the data licence.",
+  "ldvAndPerformance": "- **Territory realignment** runs in a planning model; activation is scheduled for a weekend at year start with a sharing-recalculation window communicated to the field.\n- **Sales actuals** arrive monthly as aggregates (hospital × product family × month), not order lines, keeping volume small.\n- **HCP master data:** hundreds of thousands of HCPs; only HCPs linked to covered hospitals are loaded as contacts.\n- **Maps** geocodes are refreshed when addresses change, not in bulk every night.",
+  "governanceAndDevOps": "- **Realignment calendar:** draft model by Q3, impact review in Q4, sign-off, activation on the first working day of the year.\n- **Compliance controls** on HCP spend: validation rules (spend limits per interaction type), monthly review, and a locked state after submission to the reporting system.\n- **Territory metadata** in source control; account assignments loaded by scripts that are rehearsed in a full sandbox.\n- Release notes reviewed each release for Maps and planning changes.",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| Time to complete annual realignment | Was months of spreadsheets |\n| Capital forecast accuracy by quarter | Long-cycle deals were over-forecast |\n| Consumables actual vs agreement schedule, by hospital | Pull-through after capital placement |\n| Credit disputes between reps and specialists | Territory clarity |\n| HCP spend records reconciled without manual correction | Compliance effort |",
+  "lessonsLearned": "- **Decide the opportunity territory rule early**: the Apex filter ended most credit disputes.\n- Model **consumables as an agreement with schedules**, not hundreds of small opportunities.\n- HCP spend capture works only if it's **part of the event workflow** reps already use.\n- Realignment is a **business project** with a calendar, not an admin task.",
+  "tags": [
+    "territories",
+    "forecasting",
+    "regulated",
+    "integration",
+    "products-pricing"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Level__c (Group, System, Hospital, Department)",
+        "ParentId",
+        "GPO_Contract_Id__c",
+        "ERP_Customer_Number__c (External ID)"
+      ],
+      "relationships": "Self-hierarchy; contacts; opportunities; actuals",
+      "purpose": "Hospital and health-system structure with purchasing-group contracts."
+    },
+    {
+      "objectName": "Contact",
+      "kind": "STANDARD",
+      "keyFields": [
+        "HCP_Identifier__c (External ID)",
+        "Specialty__c"
+      ],
+      "relationships": "Account (hospital); HCP spend",
+      "purpose": "Healthcare professionals from licensed data, plus non-clinical buyers."
+    },
+    {
+      "objectName": "Opportunity",
+      "kind": "STANDARD",
+      "keyFields": [
+        "RecordTypeId (Capital, Consumables agreement, Service)",
+        "VAC_Date__c",
+        "Territory2Id"
+      ],
+      "relationships": "Account; line items with schedules",
+      "purpose": "Capital deals, annual consumables agreements and service contracts."
+    },
+    {
+      "objectName": "Sales_Actual__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Product_Family__c",
+        "Month__c",
+        "Amount__c"
+      ],
+      "relationships": "Lookup to Account (hospital)",
+      "purpose": "Monthly ERP actuals for pull-through comparison."
+    },
+    {
+      "objectName": "HCP_Spend__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Spend_Type__c",
+        "Amount__c",
+        "Status__c (Draft, Submitted, Locked)"
+      ],
+      "relationships": "Lookups to Event and Contact",
+      "purpose": "Transfers of value to HCPs for transparency reporting."
+    },
+    {
+      "objectName": "Territory2",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Territory2TypeId",
+        "ParentTerritory2Id",
+        "Territory2ModelId"
+      ],
+      "relationships": "Assigned accounts (ObjectTerritory2Association), users (UserTerritory2Association)",
+      "purpose": "Coverage model with overlays and key accounts."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Monthly sales actuals",
+      "sourceSystem": "ERP",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Pull-through analysis needs **monthly aggregates**, not order lines. **Batch** keeps volume small and reconciles to Finance's numbers.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Monthly aggregate file → integration layer → Bulk API 2.0 upsert into Sales_Actual__c",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Monthly; hospital × product family × month",
+      "errorHandlingRetry": "Unmatched customers to a data steward queue; control totals reconciled with Finance.",
+      "securityAuth": "Integration user with write access to Sales_Actual__c only"
+    },
+    {
+      "name": "Purchasing-group contract prices",
+      "sourceSystem": "Contract management system",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Contract prices change on contract cycles, not in real time. **Batch** sync into price books is enough and keeps quoting fast.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Nightly sync of contract IDs and tiers to accounts; contract price lists as custom price books",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Nightly",
+      "errorHandlingRetry": "Failed loads keep previous prices and alert Sales Ops.",
+      "securityAuth": "Integration user; price books visible by profile"
+    },
+    {
+      "name": "Licensed HCP data",
+      "sourceSystem": "HCP data provider",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Reference data from a provider arrives in periodic deltas. **Batch** upserts with external IDs are the natural fit.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Weekly delta file → Bulk API upsert on HCP_Identifier__c",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Weekly",
+      "errorHandlingRetry": "Merges and retirements handled by provider identifiers; conflicts to a steward queue.",
+      "securityAuth": "Fields from licensed data are read-only to users"
+    },
+    {
+      "name": "HCP spend to transparency reporting",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Transparency reporting system",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Transparency reporting is periodic and needs a **complete, reconciled set**. A monthly **batch** with acceptance feedback fits the compliance process.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Monthly extract of submitted HCP spend with HCP identifiers",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Monthly",
+      "errorHandlingRetry": "Rejected records returned with reasons and reopened for correction; records lock once accepted.",
+      "securityAuth": "Read-only integration user; encrypted transfer"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Coverage model",
+      "context": "Geographic reps, capital specialists, clinical specialists and key-account managers all cover the same hospitals. Coverage changes every year.",
+      "decision": "How should coverage be modelled?",
+      "optionsConsidered": [
+        "Account ownership plus account teams",
+        "Sales Territories with overlay branches and key-account territories",
+        "Separate custom coverage object"
+      ],
+      "chosenOption": "Sales Territories with overlay branches and key-account territories",
+      "rationale": "Territories model many-to-many coverage, give access by assignment, support a draft model for realignment, and drive a territory forecast hierarchy.",
+      "tradeoffs": "- Realignment triggers sharing recalculation; activation is scheduled and communicated.\n- An explicit opportunity territory assignment filter is required.\n- More moving parts than account teams for Sales Ops to own."
+    },
+    {
+      "title": "Consumables forecasting",
+      "context": "Consumables revenue follows capital placements as recurring monthly usage. Creating an opportunity per order would flood the pipeline.",
+      "decision": "How should consumables be forecast?",
+      "optionsConsidered": [
+        "One opportunity per expected order",
+        "Annual consumables agreement opportunity with monthly revenue schedules",
+        "Forecast consumables outside Salesforce from ERP history"
+      ],
+      "chosenOption": "Annual consumables agreement opportunity with monthly revenue schedules",
+      "rationale": "Schedules show expected monthly usage per hospital in the forecast (by schedule date), and actuals from the ERP compare against them for pull-through.",
+      "tradeoffs": "- Schedules must be re-established when agreements change.\n- Reps need guidance on setting realistic usage curves.\n- ERP-based statistical forecasts may be more accurate for mature products; used as a cross-check."
+    },
+    {
+      "title": "HCP spend capture",
+      "context": "Compliance needs accurate transfers of value per HCP. Reps already record meetings as events.",
+      "decision": "Where should HCP spend be captured?",
+      "optionsConsidered": [
+        "Expense tool only, reconciled later",
+        "Custom HCP spend object linked to events and contacts",
+        "Fields on the Event record"
+      ],
+      "chosenOption": "Custom HCP spend object linked to events and contacts",
+      "rationale": "Capturing spend in the same workflow as the meeting means one HCP can have many spend lines with proper identifiers, validation and locking.",
+      "tradeoffs": "- Duplicate entry with the expense tool unless an integration is added later.\n- Compliance takes on data ownership after submission.\n- Event fields would be simpler but can't model multiple HCPs and spend types well."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Swap in your own numbers.\n\n\"I designed field sales for a medical device maker with geographic reps, capital specialists and clinical specialists covering the same hospitals. Realignment took months, capital forecasts were optimistic, and nobody tracked consumables after an installation.\n\n**The solution** used Sales Territories with overlay branches and key-account territories, an account hierarchy from purchasing group to department, and three sales processes: capital, consumables agreements and service.\n\n**Three decisions mattered.** Territories with an **explicit opportunity assignment rule**, which ended most credit disputes. **Consumables as annual agreements with monthly schedules**, compared with ERP actuals for pull-through. And **HCP spend captured with the meeting**, feeding transparency reporting with locked records.\n\n**The outcome** was a realignment calendar measured in weeks, and a capital forecast tied to committee dates. If I did it again, I'd start the realignment rehearsal in a full sandbox a quarter earlier.\"",
+    "starStory": "#### Situation\nThe first activation of the new territory model was scheduled for the start of the year, and a rehearsal in the full sandbox showed sharing recalculation taking far longer than the weekend window.\n\n#### Task\nMake activation fit the window without delaying the new year's coverage.\n\n#### Action\n- Analysed the recalculation: many accounts were matched by overlapping rules, multiplying territory assignments.\n- Tightened the rules so overlays matched only relevant segments, and moved key accounts to manual assignment.\n- Worked with Salesforce Support on deferring sharing calculations for the activation window [verify availability].\n- Rehearsed twice more and published a field communication about the activation weekend.\n\n#### Result\nActivation completed inside the window, and reps saw their new territories on the first working day. Rule hygiene became part of the annual realignment checklist.",
+    "whatIdDoDifferently": "- Rehearse realignment activation in a full sandbox at least a quarter ahead.\n- Define the opportunity territory assignment rule before building territories.\n- Agree consumables usage curves with Finance before reps enter schedules.\n- Integrate HCP spend with the expense tool to avoid double entry."
+  }
+}

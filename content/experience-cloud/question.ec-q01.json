@@ -1,0 +1,39 @@
+{
+  "slug": "ec-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through an Experience Cloud implementation you architected.",
+  "summary": "Two-minute structure: users and volumes → licences → identity → sharing → integrations → decisions → outcomes.",
+  "modelAnswer": "1. **Who and how many:** personas, volumes, login frequency (for example 2 million customers, about one login a month).\n2. **Licences and why** (login vs member, Customer Community vs Plus vs Partner).\n3. **Identity:** registration and matching, SSO or passwordless, MFA.\n4. **Sharing:** external OWD Private, sharing sets or roles, guest limits.\n5. **Integrations:** what is fetched live, what is synced, what is virtualised.\n6. **Three decisions** with trade-offs (LWR vs Aura, licence model, store vs fetch).\n7. **Outcomes** you measured, and what you'd change.\n\n> The *Interview Talk Track* tab of each Experience Cloud implementation is a worked example.",
+  "keyPointsToHit": [
+    "Personas and volumes first",
+    "Licence reasoning",
+    "Identity and registration",
+    "Sharing model and guest security",
+    "Integration patterns",
+    "Decisions and outcomes"
+  ],
+  "redFlagAnswers": [
+    "Starting with page design",
+    "No mention of guest security",
+    "Licences not explained"
+  ],
+  "followUps": [
+    {
+      "followUp": "What would you do differently?",
+      "answer": "Something concrete, such as starting registration matching earlier or load testing peaks sooner, and what it would have prevented."
+    },
+    {
+      "followUp": "How did you measure success?",
+      "answer": "Self-service completion, deflected contacts, adoption by persona, response times at peak and satisfaction."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "storytelling"
+  ],
+  "implementation": "utility-customer-portal",
+  "concept": null
+}

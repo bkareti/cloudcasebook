@@ -1,0 +1,39 @@
+{
+  "slug": "sales-q17",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 17,
+  "question": "Lead routing: assignment rules, Flow, Omni-Channel or a third-party routing tool?",
+  "summary": "Simple criteria vs round-robin, capacity and working hours, speed to lead, account matching, maintainability.",
+  "modelAnswer": "| Approach | Strengths | Limits |\n|---|---|---|\n| **Lead assignment rules** | Declarative, ordered criteria, first match wins; Web-to-Lead applies them automatically | One active rule; no round-robin, capacity or working hours; API loads must request them [verify per API] |\n| **Record-triggered Flow** | Round-robin, working hours, lead-to-account matching, custom logic | You own the logic and its tests; concurrency on round-robin counters needs care |\n| **Omni-Channel for leads** | Push routing with presence and capacity, as in service | Suits teams that work leads like a queue; needs presence discipline from SDRs |\n| **Third-party routing app** | Rich matching, round-robin, SLAs and analytics out of the box | Licence cost; another tool to govern |\n\n**How I decide**\n- Simple territories by country or segment → **assignment rules**.\n- Round-robin by availability, account-based matching (lead → existing account owner) and SLA reassignment → **Flow** or a **routing app**, depending on complexity and the admin team's skills.\n- SDR teams that should *pull* from a live queue with capacity → **Omni-Channel**.\n\n**Always:** one owner of routing per lead source (two engines setting the owner will fight); speed-to-lead measurement; automated reassignment when the SLA is missed; and a route to the AI engagement agent for leads that match its criteria.",
+  "keyPointsToHit": [
+    "Assignment rules: simple, ordered, one active rule",
+    "Flow: round-robin, hours, account matching",
+    "Omni-Channel: capacity and presence",
+    "Routing apps: power vs licence cost",
+    "One routing owner per source",
+    "Speed-to-lead SLA with reassignment"
+  ],
+  "redFlagAnswers": [
+    "Assignment rules and Flow both setting the owner",
+    "No SLA on first touch",
+    "Routing every lead to a queue nobody watches"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you route a lead from an existing customer?",
+      "answer": "Match the lead to the account (by domain or enrichment), then route it to the account owner or account team, or convert it straight to a contact on that account. Assignment rules can't do the match, so use Flow or a routing tool."
+    },
+    {
+      "followUp": "How does the AI engagement agent fit in?",
+      "answer": "Routing assigns qualifying leads (for example long-tail or after-hours) to the agent user. The agent nurtures and books meetings, then hands the lead to a human owner using the same routing logic."
+    }
+  ],
+  "tags": [
+    "leads",
+    "routing"
+  ],
+  "implementation": "saas-inbound-velocity",
+  "concept": null
+}

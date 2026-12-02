@@ -1,0 +1,35 @@
+{
+  "slug": "inspections-and-compliance",
+  "title": "Inspections, assessments, violations and enforcement",
+  "summary": "Visits, action plans and assessment tasks, assessment indicators linked to regulatory codes, recording violations and enforcement actions, public complaints, scheduling and mobile inspections.",
+  "theme": "Licensing, permitting and inspections",
+  "order": 7,
+  "simpleExplanation": "| Object | Meaning |\n|---|---|\n| **Visit** | An inspector's site visit (place, time, purpose, inspector, related application) |\n| **ActionPlanTemplate** → **ActionPlan** | The checklist applied to the visit |\n| **AssessmentTask** | A task in the checklist (for example \"hand-washing facilities\") |\n| **AssessmentIndicatorDefinition** | A question or marker of compliance (for example \"soap available\") with defined values |\n| **RegulatoryCode** | The rule being enforced |\n| **RegCodeAssessmentInd** / **ViolationTypeAssessmentInd** | Junctions linking indicators to codes and violation types |\n| **RegulatoryCodeViolation** | A violation found, linked to the visit, code and application |\n| **ViolationEnforcementAction** | What the authority does about it (warning, fine, closure) |\n| **PublicComplaint** | A complaint from the public that may trigger an inspection |\n| **SignatureTask** | Signature acknowledging the inspection |\n\n**Flow**\nSchedule visit → apply checklist template → inspector answers indicators on mobile (often **offline**) → failed indicators create **violations** → enforcement actions and re-inspections → result feeds the licence decision or compliance history.\n\n**Scheduling** often uses **Field Service** for routing and capacity; mobile inspections use the Salesforce mobile app or Field Service mobile with offline support [verify which mobile option supports which inspection components].",
+  "analogy": "An inspection is a **driving test**: the examiner has a printed checklist tied to the highway code, ticks or crosses each item, and a cross becomes a written fault with consequences.",
+  "example": "A salon inspection applies the \"Salon health and safety\" template. The inspector records that towels are missing; the indicator links to the regulation requiring them, so a violation of type \"health and safety\" is created. The enforcement action is a correction notice with a re-inspection in 14 days.",
+  "diagramMermaid": "flowchart LR\n  CMP[Public complaint] --> V[Visit]\n  APP[Application needs inspection] --> V\n  V --> T[Action plan from template]\n  T --> AT[Assessment tasks and indicators]\n  AT -->|fail| RCV[Regulatory code violation]\n  RCV --> EA[Enforcement action]\n  EA --> RI[Re-inspection visit]",
+  "keyPoints": [
+    "**Visit + action plan template** = a repeatable inspection.",
+    "**Indicators** are linked to **regulatory codes** and **violation types**.",
+    "Failed indicators become **violations** with **enforcement actions**.",
+    "**Complaints** can trigger inspections; results feed licence decisions.",
+    "Plan **scheduling** (often Field Service) and **offline mobile** use."
+  ],
+  "limitsAndGotchas": "- Offline mobile behaviour must be tested with real devices, poor signal and photo uploads.\n- Checklist templates are versioned; changing a template shouldn't alter completed inspections.\n- Risk-based scheduling needs history and scores; plan where scores are calculated (rules engine, batch or Data 360).\n- Publishing inspection results to the public needs redaction rules and approvals.",
+  "interviewAngle": "Show the chain **indicator → code → violation → enforcement**, then talk about the inspector's day: scheduling, routing, offline, photos and signatures.",
+  "tags": [
+    "public-sector",
+    "inspections",
+    "field-service"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you prioritise 4,000 restaurant inspections a year with 12 inspectors?",
+      "answer": "Risk-based scheduling: score establishments by violation history, complaint volume and food type, set inspection frequency by risk band, and schedule and route through Field Service capacity."
+    },
+    {
+      "followUp": "An inspector loses signal mid-inspection. What happens?",
+      "answer": "With offline-enabled mobile, answers and photos are stored on the device and synced when back online; the design must handle conflicts and large photo uploads."
+    }
+  ]
+}

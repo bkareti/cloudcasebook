@@ -1,0 +1,36 @@
+{
+  "slug": "batch-apex",
+  "title": "Batch Apex",
+  "summary": "Chunked processing of large data sets: start, execute and finish, scope size, Database.Stateful, the flex queue, error handling and testing.",
+  "theme": "Asynchronous Apex",
+  "order": 7,
+  "simpleExplanation": "A **batch class** implements `Database.Batchable<sObject>` with three methods:\n\n- **`start`** returns the records to process: a `Database.QueryLocator` (up to **50 million** rows) or an `Iterable` (subject to normal query limits).\n- **`execute`** runs once per **chunk** (scope). Default scope is **200**, configurable up to **2,000**. Each chunk is its own transaction with fresh async limits, so one failing chunk doesn't roll back the others.\n- **`finish`** runs once at the end: send a summary, log, or chain the next job.\n\nStart it with `Database.executeBatch(new MyBatch(), scopeSize)`.\n\n**Useful options**\n- `Database.Stateful` keeps instance variables across chunks (counters, error lists). Use it sparingly: state is serialised between chunks.\n- `Database.AllowsCallouts` for callouts in `execute`.\n- `Database.RaisesPlatformEvents` publishes `BatchApexErrorEvent` when a chunk fails, so a subscriber can log or retry.\n\n**Concurrency:** up to **5** batch jobs are queued or active at once; up to **100** more wait in the **flex queue**, which admins can reorder.",
+  "analogy": "Batch Apex is **moving house with a van that holds 200 boxes**. `start` lists every box, `execute` is one van trip (if one trip crashes, the others still arrive), and `finish` is the final walkthrough. Stateful is the clipboard you carry between trips.",
+  "example": "Recalculate a health score on every active account each night, collecting failures and raising events for unexpected errors:\n\n```apex\npublic with sharing class AccountHealthBatch\n        implements Database.Batchable<SObject>, Database.Stateful, Database.RaisesPlatformEvents {\n\n    private Integer processed = 0;\n    private List<String> failures = new List<String>();\n\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator([\n            SELECT Id, (SELECT Id, IsClosed, CreatedDate FROM Cases WHERE CreatedDate = LAST_N_DAYS:90)\n            FROM Account\n            WHERE Status__c = 'Active'\n        ]);\n    }\n\n    public void execute(Database.BatchableContext bc, List<Account> scope) {\n        List<Account> updates = new List<Account>();\n        for (Account acc : scope) {\n            updates.add(new Account(Id = acc.Id, Health_Score__c = HealthScoreCalculator.score(acc.Cases)));\n        }\n        List<Database.SaveResult> results = Database.update(updates, false);\n        for (Integer i = 0; i < results.size(); i++) {\n            if (results[i].isSuccess()) {\n                processed++;\n            } else {\n                failures.add(updates[i].Id + ': ' + results[i].getErrors()[0].getMessage());\n            }\n        }\n    }\n\n    public void finish(Database.BatchableContext bc) {\n        AsyncApexJob job = [SELECT Status, NumberOfErrors, JobItemsProcessed FROM AsyncApexJob WHERE Id = :bc.getJobId()];\n        IntegrationLog.info('AccountHealthBatch', processed + ' updated, ' + failures.size() + ' record errors, '\n            + job.NumberOfErrors + ' failed chunks');\n    }\n}\n\n// Scheduled nightly with a scope of 500:\n// Database.executeBatch(new AccountHealthBatch(), 500);\n```",
+  "diagramMermaid": "flowchart LR\n  S[\"start: QueryLocator (up to 50M rows)\"] --> C1[\"execute chunk 1 (own transaction)\"]\n  S --> C2[execute chunk 2]\n  S --> C3[execute chunk n]\n  C1 --> F[finish: summary, chain next job]\n  C2 --> F\n  C3 --> F\n  C2 -. chunk fails .-> E[BatchApexErrorEvent]",
+  "keyPoints": [
+    "`start` → `execute` per chunk → `finish`. Each chunk is a **separate transaction**.",
+    "QueryLocator up to **50 million** rows; scope **200 by default, up to 2,000**.",
+    "`Database.Stateful` for counters and summaries; keep state small.",
+    "`Database.RaisesPlatformEvents` + `BatchApexErrorEvent` for robust error handling.",
+    "**5 active** batch jobs; others wait in the **flex queue** (up to 100).",
+    "Choose scope size by **work per record** (callouts, complex logic → smaller scope)."
+  ],
+  "limitsAndGotchas": "- Calling `Database.executeBatch` from a trigger can flood the flex queue during data loads. Guard it, or use a queueable coordinator.\n- **Large scope + heavy logic** hits CPU or heap limits; tune scope from real measurements.\n- Each `execute` with callouts is limited to the callout limits per transaction; use scope ≤ the number of callouts you can make.\n- Records can change between `start` and `execute`. Re-check critical conditions in `execute`.\n- In tests, only **one** `execute` runs, so test data should fit in one scope.",
+  "interviewAngle": "Explain chunk-level transactions (partial failure), scope tuning, and how you'd **monitor and recover** (AsyncApexJob, BatchApexErrorEvent, idempotent re-runs). Mention cursors + queueable as an alternative when batch slots are the bottleneck.",
+  "tags": [
+    "apex",
+    "async-apex",
+    "ldv"
+  ],
+  "followUps": [
+    {
+      "followUp": "A batch must process 30 million records nightly but takes too long. What do you look at?",
+      "answer": "Query selectivity in `start` (indexed filters), work per record and scope size, avoiding per-record DML or callouts, whether all records truly need processing (incremental by `SystemModstamp`), and whether the work can be parallelised with cursors and queueables or moved off-platform."
+    },
+    {
+      "followUp": "How do you rerun only the failed records?",
+      "answer": "Capture failed IDs (Stateful list or BatchApexErrorEvent subscriber) into a log object, then start the batch again with a query or iterable over those IDs. Make the processing idempotent so reruns are safe."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "salesforce-apis",
+  "title": "Salesforce APIs: REST, SOAP, Composite, GraphQL and Apex REST",
+  "summary": "Which API to use for which job, how to reduce round trips with Composite, when to write a custom Apex REST service, and the API limits architects must plan for.",
+  "theme": "Patterns and APIs",
+  "order": 2,
+  "simpleExplanation": "| API | Use it for | Notes |\n|---|---|---|\n| **REST API** | Most record operations and queries from modern clients | JSON, resource-based; `sobjects`, `query`, `search` |\n| **Composite resources** | Several operations in **one round trip** | `composite` (dependent steps with references, up to 25 subrequests), **sObject Collections** (up to 200 records per call), `composite/tree` (parent with children), `composite/batch` |\n| **GraphQL API** | Reading exactly the fields a UI needs across related objects in one query | Efficient for front ends and mobile |\n| **SOAP API** | Legacy or strongly typed enterprise clients (WSDL) | Still supported; also used for some admin operations |\n| **Bulk API 2.0** | Large volumes asynchronously | See the Bulk API concept |\n| **Pub/Sub API** | Subscribing to and publishing events (gRPC) | See event-driven integration |\n| **Apex REST / SOAP** (`@RestResource`) | A **business operation** that isn't simple CRUD | Your own contract, validation and transaction control |\n| **Metadata / Tooling API** | Deployments and developer tooling | Not for business data |\n\n**Custom Apex REST vs standard APIs:** standard APIs are free to maintain and well documented, but expose your data model to the client and push orchestration onto it. A custom Apex REST service gives a **stable contract**, one transaction and server-side validation. Use it when the client needs a business operation (\"submit claim\") rather than table access.\n\n**Limits to plan for:** **daily API request allocation** per org (based on edition and licences), the **concurrent long-running request** limit, and per-call limits (records per collection call, payload sizes) [verify current values]. Integrations should use **Bulk API** for volume and **Composite** to reduce call counts.",
+  "analogy": "Standard REST is a **self-service warehouse**: clients walk the aisles and pick items themselves. Composite is a **shopping list handed in at once**. A custom Apex REST service is a **counter with a clerk**: the client asks for \"a home office kit\" and the clerk assembles the right items, checks stock and charges once.",
+  "example": "Create an account with two contacts in one call using a composite request with references:\n\n```http\nPOST /services/data/v66.0/composite\nAuthorization: Bearer <access token>\nContent-Type: application/json\n\n{\n  \"allOrNone\": true,\n  \"compositeRequest\": [\n    { \"method\": \"POST\", \"url\": \"/services/data/v66.0/sobjects/Account\",\n      \"referenceId\": \"newAccount\", \"body\": { \"Name\": \"Northwind Traders\", \"ERP_Id__c\": \"C-48213\" } },\n    { \"method\": \"POST\", \"url\": \"/services/data/v66.0/sobjects/Contact\",\n      \"referenceId\": \"c1\", \"body\": { \"LastName\": \"Okafor\", \"AccountId\": \"@{newAccount.id}\" } },\n    { \"method\": \"POST\", \"url\": \"/services/data/v66.0/sobjects/Contact\",\n      \"referenceId\": \"c2\", \"body\": { \"LastName\": \"Lindqvist\", \"AccountId\": \"@{newAccount.id}\" } }\n  ]\n}\n```\n\nA custom business operation with Apex REST:\n\n```apex\n@RestResource(urlMapping='/claims/v1/submit')\nglobal with sharing class ClaimSubmissionApi {\n    global class ClaimRequest { public String policyNumber; public String description; public Date incidentDate; }\n    global class ClaimResponse { public String claimId; public String status; }\n\n    @HttpPost\n    global static ClaimResponse submit() {\n        ClaimRequest req = (ClaimRequest) JSON.deserializeStrict(RestContext.request.requestBody.toString(), ClaimRequest.class);\n        if (String.isBlank(req.policyNumber) || req.incidentDate == null) {\n            RestContext.response.statusCode = 400;\n            return null;\n        }\n        ClaimResponse res = new ClaimResponse();\n        res.claimId = ClaimService.submit(req.policyNumber, req.description, req.incidentDate);  // one transaction\n        res.status = 'RECEIVED';\n        RestContext.response.statusCode = 201;\n        return res;\n    }\n}\n```\n\nThe API version in URLs changes three times a year; pin a tested version in each client [verify the current version].",
+  "diagramMermaid": "flowchart TD\n  C{What does the client need?} -->|CRUD on a few records| R[REST API]\n  C -->|Several dependent operations at once| CO[Composite / sObject Collections]\n  C -->|UI needs related data in one read| G[GraphQL API]\n  C -->|Millions of records| B[Bulk API 2.0]\n  C -->|Events in or out| P[Pub/Sub API]\n  C -->|A business operation with its own contract| A[Apex REST service]",
+  "keyPoints": [
+    "**REST** for most CRUD; **Composite** and **sObject Collections** to cut round trips.",
+    "**GraphQL** for reading exactly what a UI needs.",
+    "**Apex REST** for business operations with a stable contract and one transaction.",
+    "**Bulk API 2.0** for volume; **Pub/Sub API** for events.",
+    "Plan **daily API allocations** and **concurrent long-running request** limits.",
+    "Pin and test **API versions** per client."
+  ],
+  "limitsAndGotchas": "- Chatty integrations (one call per record) exhaust daily API allocations. Use collections, composite or Bulk.\n- `allOrNone` semantics differ between composite resources. Choose deliberately and handle partial failures.\n- Custom Apex REST runs as the calling user: enforce sharing and user-mode access, and validate input strictly (`deserializeStrict`).\n- Breaking a public Apex REST contract breaks clients. Version the URL (`/v1/`, `/v2/`).",
+  "interviewAngle": "Expect \"an external system needs to create orders with lines in Salesforce. Which API?\" Answer with Composite (or sObject Collections) for small volumes, a custom Apex REST service if business validation and one transaction matter, and Bulk API 2.0 for large loads, then mention authentication through an External Client App.",
+  "tags": [
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you protect the daily API allocation?",
+      "answer": "Use bulk and composite calls, cache reference data in middleware, use events instead of polling, monitor API usage per integration user, and set alerts before the allocation is reached."
+    },
+    {
+      "followUp": "When would you choose SOAP today?",
+      "answer": "When an enterprise client already uses typed WSDL-based tooling or a vendor product only supports SOAP. For new integrations REST is the default."
+    }
+  ]
+}

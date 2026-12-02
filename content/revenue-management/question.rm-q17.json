@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q17",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 17,
+  "question": "Design fulfilment for multi-site telecom orders.",
+  "summary": "DRO decomposition per site, steps with dependencies (feasibility, provisioning, shipping, installation, activation), fallout queues, assets per site, billing start on activation.",
+  "modelAnswer": "- **Decompose** each site's bundle into fulfilment lines.\n- **Plan per site**: feasibility → circuit order → ship router → install (Field Service) → activate.\n- **Parallel** sites; dependencies within a site.\n- **Callouts** idempotent with timeouts; status via events.\n- **Fallout queues** with reasons and SLAs.\n- **Assets** per site created on activation; **billing** starts at activation date.\n- **Amendments** mid-fulfilment handled per policy.",
+  "keyPointsToHit": [
+    "Per-site decomposition",
+    "Dependencies",
+    "Idempotent callouts",
+    "Fallout",
+    "Assets and billing start"
+  ],
+  "redFlagAnswers": [
+    "One giant plan for all sites",
+    "No fallout handling"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test without real network systems?",
+      "answer": "Simulated endpoints with configurable responses."
+    },
+    {
+      "followUp": "When does billing start?",
+      "answer": "At service activation per site, not at order creation."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "integration"
+  ],
+  "implementation": "telco-b2b-orders",
+  "concept": "dynamic-revenue-orchestrator"
+}

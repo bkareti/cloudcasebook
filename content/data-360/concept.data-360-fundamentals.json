@@ -1,0 +1,35 @@
+{
+  "slug": "data-360-fundamentals",
+  "title": "Data 360 fundamentals: what it is and how it's built",
+  "summary": "What Data 360 (formerly Data Cloud) does, its lifecycle from connect to act, how it differs from CRM objects and warehouses, the key object types, and the consumption-based cost model.",
+  "theme": "Foundations",
+  "order": 1,
+  "simpleExplanation": "**Data 360** is Salesforce's customer data platform and data layer. Its lifecycle:\n\n1. **Connect**: bring data in through **data streams** or reach it in place with **zero copy**.\n2. **Harmonise**: land it in **data lake objects (DLOs)**, then map to **data model objects (DMOs)** on a common model.\n3. **Unify**: **identity resolution** builds unified profiles.\n4. **Analyse**: **calculated insights**, **streaming insights**, **data graphs**, semantic models.\n5. **Act**: **segments and activations**, **data actions**, **data-triggered flows**, CRM enrichment, **Agentforce** grounding, analytics.\n\n**Key object types**\n| Type | What it is |\n|---|---|\n| **DLO** (data lake object) | Storage for ingested or federated data, close to source shape |\n| **DMO** (data model object) | Harmonised view on the canonical model (for example `Individual`, `ContactPointEmail`, `SalesOrder`) |\n| **UDLO / UDMO** | Unstructured equivalents for documents, transcripts and other content |\n| **Unified objects** | Results of identity resolution, such as `UnifiedIndividual` plus link objects |\n| **CIO** (calculated insight object) | Stored results of calculated insights |\n\n**Platform facts**\n- Runs on **Hyperforce** alongside the org; you provision it in a **home org**.\n- Consumption-based: operations such as ingestion, transforms, identity resolution, queries, segmentation, activation and unstructured processing **consume credits** [verify current usage types on the rate card].\n- Renamed from Data Cloud to **Data 360** in October 2025; existing contracts are honoured.",
+  "analogy": "Data 360 is a **sorting office**: parcels arrive from everywhere in every shape, get relabelled to one address format, grouped by household, counted, and sent out to the right doors. Each step costs postage, so you only sort what you need.",
+  "example": "A retailer streams web events, loyalty transactions from a warehouse (via zero copy), and CRM contacts. Identity resolution links them into one profile; a calculated insight scores lifetime value; a segment of high-value lapsed customers activates to email and ads; a service agent sees the same profile and recent orders when a customer chats.",
+  "diagramMermaid": "flowchart LR\n  C[Connect] --> H[Harmonise]\n  H --> U[Unify]\n  U --> A[Analyse]\n  A --> X[Act]\n  X --> SEG[Segments and activation]\n  X --> FLOW[Flows and data actions]\n  X --> AGT[Agents and prompts]\n  X --> BI[Analytics]",
+  "keyPoints": [
+    "Lifecycle: **connect → harmonise → unify → analyse → act**.",
+    "**DLOs** store source-shaped data; **DMOs** give one model.",
+    "**Identity resolution** creates unified profiles.",
+    "Activation reaches **marketing, flows, CRM and agents**.",
+    "Costs are **consumption-based**: design with credits in mind."
+  ],
+  "limitsAndGotchas": "- Data 360 objects are **not** regular sObjects: they're queried differently (SQL via Query API, data graphs, Data 360-aware features) and have different limits.\n- Some choices are hard to change later (for example a data stream's category and primary key); design before you ingest at scale.\n- Latency varies by feature: batch jobs, near-real-time and real-time paths behave very differently.\n- Feature names and packaging change often; confirm current names and editions [verify].",
+  "interviewAngle": "Explain the lifecycle with **object names** and connect it to a **business outcome**. Then mention **cost**: \"every stream, transform and segment refresh consumes credits, so we model consumption up front\".",
+  "tags": [
+    "data-360",
+    "architecture",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "How is a DMO different from a custom object?",
+      "answer": "A DMO is a harmonised view in Data 360 built from mapped DLO data, stored in the lakehouse and queried through Data 360 interfaces; a custom object is a transactional record in the org database with standard CRUD, sharing and triggers."
+    },
+    {
+      "followUp": "Why not just put all external data into custom objects?",
+      "answer": "Volume, storage cost, no identity resolution, no activation pipeline and governor limits; Data 360 is built for high-volume engagement data and unification."
+    }
+  ]
+}

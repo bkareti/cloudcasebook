@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q15",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "Inspectors complain the mobile app loses their work in basements. What do you do?",
+  "summary": "Offline-capable mobile with briefcase priming, local storage of answers and photos, sync handling, device tests.",
+  "modelAnswer": "- Use **offline-capable** mobile (Field Service mobile or the mobile app's offline features) [verify component support].\n- **Prime the briefcase** with today's visits, establishment history and templates.\n- Store answers and **compressed photos** locally; upload large files on Wi-Fi.\n- Handle **sync conflicts** and show sync status clearly.\n- Test with **real devices**, low storage and poor signal; pilot before rollout.",
+  "keyPointsToHit": [
+    "Offline capability",
+    "Briefcase priming",
+    "Photo handling",
+    "Sync conflicts",
+    "Field pilots"
+  ],
+  "redFlagAnswers": [
+    "'Tell them to find signal'",
+    "No device testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "How big should the briefcase be?",
+      "answer": "Only what the day needs: assigned visits and their history, to keep sync fast and storage low."
+    },
+    {
+      "followUp": "What if two inspectors edit the same visit offline?",
+      "answer": "Avoid by assignment; otherwise define conflict rules and supervisor review."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "inspections",
+    "field-service"
+  ],
+  "implementation": "county-food-inspections",
+  "concept": "inspections-and-compliance"
+}

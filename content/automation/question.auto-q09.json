@@ -1,0 +1,38 @@
+{
+  "slug": "auto-q09",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "Design a multi-level discount approval that routes by amount and region, runs approvals in parallel for legal and finance on large deals, and updates the CPQ system after approval.",
+  "summary": "Flow approval process with dynamic routing, parallel stage, background step to CPQ, locking and integration considerations.",
+  "modelAnswer": "- **Type:** a **record-triggered approval orchestration** starting when `Discount > 10%` and `Status = Submitted`.\n- **Stage 1 – Sales management:** approver = regional sales director, determined from the opportunity's region (custom metadata mapping).\n- **Stage 2 – Large deals (amount > 1M or discount > 30%):** **parallel** approval steps for **Legal** and **Finance** groups; both must approve.\n- **Rejection** at any stage ends the orchestration, notifies the rep and resets status.\n- **After approval:** a **background step** calls the CPQ system (invocable Apex through a Named Credential) to apply the discount; fault path alerts the deal desk.\n- **Record locking and integrations:** decide whether the record is locked during approval and how integrations update it.\n- **Visibility:** the Approvals app and a record component show progress; reports on approval cycle time.\n\nIf the team needs delegated approvers or manual next-approver selection, compare with a classic process and check current Flow approval capabilities [verify].",
+  "keyPointsToHit": [
+    "Approval orchestration type",
+    "Dynamic approvers via metadata",
+    "Parallel stage",
+    "Background CPQ step with fault path",
+    "Locking and integrations",
+    "Visibility and reporting"
+  ],
+  "redFlagAnswers": [
+    "Hardcoded approver user IDs",
+    "Calling CPQ before approval completes"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you handle an approver on holiday?",
+      "answer": "Assign steps to groups or queues instead of individuals, add reassignment by admins in the Approvals app, or use delegation where supported."
+    },
+    {
+      "followUp": "How do you measure the process?",
+      "answer": "Report on approval request records: time per stage, rejection rates by region, and volume per approver."
+    }
+  ],
+  "tags": [
+    "automation",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "approval-processes"
+}

@@ -1,0 +1,36 @@
+{
+  "slug": "experience-cloud-fundamentals",
+  "title": "Experience Cloud fundamentals: sites, users and use cases",
+  "summary": "What a site is, how external users relate to accounts and contacts, the main site types (customer, partner, public), Experience Builder and Workspaces, and how a site sits on the same org as internal users.",
+  "theme": "Foundations",
+  "order": 1,
+  "simpleExplanation": "An **Experience Cloud site** is a web experience (portal, help centre, partner hub) that runs **on your Salesforce org** and shows its data and processes to people **outside** the company.\n\n**Building blocks**\n- **Site:** created from a **template** (LWR or Aura), with its own URL, branding, pages and navigation.\n- **Experience Builder** to design pages; **Experience Workspaces** to administer members, moderation, login, CMS and analytics.\n- **External users** are Salesforce users with an **external licence**, each linked to a **contact** (and so to an **account**). Customers can also be **person accounts**.\n- **Guest users** are unauthenticated visitors, represented by a single guest user per site.\n\n**Main use cases**\n| Type | Who | Typical content |\n|---|---|---|\n| **Customer self-service** | Consumers or business customers | Cases, orders, bills, knowledge, chat or agents |\n| **Partner (PRM)** | Resellers, distributors, dealers | Leads, deal registration, opportunities, training |\n| **Public / guest** | Anyone | Help articles, forms, product information |\n| **Other** | Members, students, suppliers, applicants | Applications, benefits, onboarding |\n\nBecause the site uses the **same org**, there's no data copy: what agents update, customers see, governed by external licences, sharing and site configuration.",
+  "analogy": "An Experience Cloud site is a **shop front built onto your warehouse**. Customers walk into a bright, branded shop (the site), but the shelves are stocked straight from the same warehouse your staff use (the org). Doors, counters and stock rooms decide what each visitor can reach.",
+  "example": "A home insurer runs three sites on one org: a **customer** portal (policies, claims, payments), a **broker** portal (quotes, policy servicing, commissions) and a **public** help centre (knowledge articles, claim notification form for guests). Agents in Service Cloud see the same claims customers track online.",
+  "diagramMermaid": "flowchart LR\n  G[Guest visitors] --> PUB[Public help centre]\n  C[Customers] --> CP[Customer portal]\n  P[Partners] --> PP[Partner portal]\n  PUB & CP & PP --> ORG[(One Salesforce org)]\n  AG[Internal agents and sellers] --> ORG",
+  "keyPoints": [
+    "A **site** shows the **same org's** data to external people; no copies.",
+    "External users = users with **external licences**, linked to a **contact and account**.",
+    "**Guest user** per site for unauthenticated access.",
+    "Use cases: **customer**, **partner (PRM)**, **public**, and other member portals.",
+    "**Experience Builder** for pages; **Workspaces** for administration.",
+    "Design every site around **licence, identity, sharing and guest access**."
+  ],
+  "limitsAndGotchas": "- Each org has limits on the number of sites [verify current limit].\n- External users must belong to an account; plan account structures for B2C (person accounts or individual accounts).\n- Every site adds a guest user and an attack surface; decommission unused sites.",
+  "interviewAngle": "Start every portal answer with **who the users are, how many, how often they log in, and what they must see**. That drives licences, identity and sharing, which interviewers care about far more than page layouts.",
+  "tags": [
+    "experience-cloud",
+    "portal",
+    "architecture"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why build a portal on Experience Cloud instead of a custom web app calling APIs?",
+      "answer": "It reuses the org's data model, sharing, automation and identity, with out-of-the-box components. A custom app gives full UI freedom but you rebuild security, identity and admin tooling. Headless options sit in between."
+    },
+    {
+      "followUp": "Can one org have several sites?",
+      "answer": "Yes: different audiences often get separate sites (customer, partner, public), each with its own login, branding, guest user and membership."
+    }
+  ]
+}

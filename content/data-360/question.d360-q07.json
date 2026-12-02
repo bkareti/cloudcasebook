@@ -1,0 +1,37 @@
+{
+  "slug": "d360-q07",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "A marketer needs a segment of customers who abandoned a cart in the last hour. How?",
+  "summary": "Ingest web events via SDK, streaming insight or real-time segment, consent, activation to the journey, and throttling.",
+  "modelAnswer": "1. **Web SDK** events for add-to-cart and purchase, with event time.\n2. **Streaming insight**: carts added without purchase within 60 minutes, per profile; or a near-real-time segment on engagement [verify segment type limits].\n3. **Consent** filter for the channel.\n4. **Data action** or real-time activation to the marketing journey.\n5. **Throttle**: no more than one reminder per day; exclude recent buyers.\n6. Measure conversion vs a control group.",
+  "keyPointsToHit": [
+    "Event ingestion",
+    "Streaming insight or real-time segment",
+    "Consent",
+    "Activation",
+    "Throttling and control"
+  ],
+  "redFlagAnswers": [
+    "Daily batch segment for a one-hour use case",
+    "No consent check"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if the customer is anonymous?",
+      "answer": "Only target channels you can reach (on-site personalisation, retargeting with consent) until they identify."
+    },
+    {
+      "followUp": "What drives cost here?",
+      "answer": "Real-time pipeline processing per rows and the frequency of evaluation."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "segmentation"
+  ],
+  "implementation": null,
+  "concept": "segmentation-activation"
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q08",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "Walk through the benefit management data model.",
+  "summary": "Program → Benefit → application → ProgramEnrollment → BenefitAssignment → BenefitDisbursement, with adjustments.",
+  "modelAnswer": "- **Program** groups benefits; **BenefitType** categorises; **Benefit** has min and max amounts and unit of measure.\n- **IndividualApplication** (or newer application forms) captures household, income and documents.\n- **ProgramEnrollment** records the constituent's enrolment.\n- **BenefitAssignment** holds the approved total, per-payment amount and frequency; **BenefitAssignmentAdjustment** records changes.\n- **BenefitDisbursement** is each payment or delivery; adjustments for corrections.\n- **Care plans** can include benefits for case-managed clients.",
+  "keyPointsToHit": [
+    "Program and benefit",
+    "Enrolment",
+    "Assignment and adjustments",
+    "Disbursements",
+    "Link to care plans"
+  ],
+  "redFlagAnswers": [
+    "Calling everything a case",
+    "No distinction between approved and paid"
+  ],
+  "followUps": [
+    {
+      "followUp": "How are disbursements usually created?",
+      "answer": "A scheduled flow or batch creates them from the assignment's schedule; payment execution happens in the payment system."
+    },
+    {
+      "followUp": "Where do overpayments fit?",
+      "answer": "As adjustments and a recovery process, often with the finance system; scope it explicitly."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "benefits",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "benefit-management"
+}

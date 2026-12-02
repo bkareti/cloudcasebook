@@ -1,0 +1,39 @@
+{
+  "slug": "id-q02",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 2,
+  "question": "Walk me through how SAML SSO works when an employee opens Salesforce.",
+  "summary": "SP-initiated sequence: My Domain, redirect, IdP authentication with MFA, signed assertion to ACS, validation, Federation ID match, session.",
+  "modelAnswer": "1. The employee opens the **My Domain** URL (or a deep link to a record).\n2. Salesforce (the **service provider**) redirects the browser to the corporate **IdP** with a **SAML request**.\n3. The IdP authenticates the user (with **MFA**) or reuses an existing IdP session.\n4. The IdP returns a **signed SAML assertion** through the browser to Salesforce's **ACS URL**.\n5. Salesforce validates the **signature** with the IdP certificate, checks **audience**, **issuer** and **validity time**, and finds the user by **Federation ID**.\n6. If **JIT provisioning** is on, it creates or updates the user from the assertion attributes.\n7. A Salesforce session starts and the user lands on the requested page.\n\n**Architect add-ons:** break-glass admin login, certificate rotation, deprovisioning through SCIM or HR feeds (JIT never deactivates), and separate login configuration for Experience Cloud sites.",
+  "keyPointsToHit": [
+    "SP-initiated flow in order",
+    "Signed assertion and ACS URL",
+    "Validation steps",
+    "Federation ID match",
+    "JIT provisioning",
+    "Break-glass, rotation, deprovisioning"
+  ],
+  "redFlagAnswers": [
+    "Saying Salesforce checks the user's password",
+    "No mention of the certificate",
+    "Forgetting deprovisioning"
+  ],
+  "followUps": [
+    {
+      "followUp": "What usually breaks SAML logins?",
+      "answer": "Expired or rotated IdP certificates, clock skew, wrong entity ID or ACS URL, Federation ID mismatches, and assertion attributes changing after IdP updates."
+    },
+    {
+      "followUp": "How do deep links work with SSO?",
+      "answer": "With SP-initiated SSO, Salesforce stores the requested URL (relay state) and returns the user there after the assertion is validated."
+    }
+  ],
+  "tags": [
+    "identity",
+    "sso"
+  ],
+  "implementation": null,
+  "concept": "saml-sso"
+}

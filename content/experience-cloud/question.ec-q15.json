@@ -1,0 +1,36 @@
+{
+  "slug": "ec-q15",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "Experience Cloud site or a custom web application calling Salesforce APIs?",
+  "summary": "Speed and built-in security vs full UI control; identity, sharing, licences and maintenance.",
+  "modelAnswer": "| Experience Cloud | Custom web app + APIs |\n|---|---|\n| Built-in identity, sharing, components, admin tools | Full UI and technology freedom |\n| Faster to build; admins can change pages | You build identity, security, caching and admin |\n| External user licences | API-only integration user or customer identity, plus your hosting |\n| Same org's data and automation directly | Must design APIs and data access carefully |\n\n**Middle path:** LWR site for most journeys, custom headless front ends for special experiences using the site as identity provider and Salesforce APIs.\n\nChoose custom when UX requirements, existing front-end platforms or scale economics justify owning the full stack.",
+  "keyPointsToHit": [
+    "Speed and built-in security",
+    "Full control and cost of ownership",
+    "Identity and licensing",
+    "Headless middle path"
+  ],
+  "redFlagAnswers": [
+    "'Custom is always more flexible, so better'",
+    "Ignoring licence implications of API access for external users"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can a custom app use one integration user for all customers?",
+      "answer": "That bypasses per-user sharing and is risky; customers should authenticate as themselves (site as IdP) so access is enforced per user, and licensing terms must allow it."
+    },
+    {
+      "followUp": "When is headless the right choice?",
+      "answer": "When an existing web or mobile platform must stay, and Salesforce provides data, processes and identity behind it."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "site-development"
+}

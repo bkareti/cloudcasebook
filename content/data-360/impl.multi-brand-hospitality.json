@@ -1,0 +1,168 @@
+{
+  "slug": "multi-brand-hospitality",
+  "title": "Multi-brand loyalty and privacy for a hotel group",
+  "summary": "A hotel group with several brands and two Salesforce orgs unifies guests across brands with data spaces, manages consent and deletion requests across regions, and personalises stays and marketing without mixing brand administration.",
+  "industry": "Hospitality",
+  "scale": "Illustrative design parameters: 15 million guest profiles, 5 brands, 2 orgs, guests in more than 40 countries.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "Loyalty members were treated as strangers at sister brands; consent was inconsistent across brands; deletion requests took weeks and missed systems.",
+  "businessContext": "A hotel group with luxury and midscale brands, a central loyalty program, a property management system per region, a marketing org and a service org, and privacy obligations in many jurisdictions.",
+  "solution": "- **Home org** in the service org; marketing org as a **companion org** via Data Cloud One.\n- **Data spaces** per brand group for administration and segmentation, with a shared loyalty view where policy allows [verify sharing approach across data spaces].\n- **Identity resolution** on loyalty ID and email plus name; reconciliation by source priority (loyalty first).\n- **Consent** per brand, channel and purpose; applied to every activation.\n- **Deletion requests** orchestrated across Data 360, both orgs, marketing platforms and property systems.\n- **Pre-arrival personalisation** using stay history and preferences in a data graph.",
+  "landscapeDiagramMermaid": "flowchart LR\n  PMS[(Property systems by region)] --> D360[Data 360 in service org]\n  LOY[Loyalty platform] --> D360\n  MKT[Marketing org] -->|Data Cloud One| D360\n  PREF[Preference centre] --> D360\n  D360 --> ACT[Brand activations]\n  D360 --> DG[Stay data graph]\n  DSR[Privacy request portal] --> ORCH[Deletion orchestration]\n  ORCH --> D360",
+  "dataModelDiagramMermaid": "erDiagram\n  UNIFIED_INDIVIDUAL ||--o{ INDIVIDUAL : links\n  INDIVIDUAL ||--o{ STAY : books\n  INDIVIDUAL ||--o{ CONTACT_POINT_CONSENT : grants\n  INDIVIDUAL ||--o{ PARTY_IDENTIFICATION : \"loyalty ID\"\n  STAY }o--|| PROPERTY : \"at\"",
+  "securityAndSharing": "- Brand teams administer only their data space; group loyalty team sees cross-brand loyalty data.\n- Consent by brand and purpose; no cross-brand marketing without group-level consent.\n- Deletion requests tracked with evidence of completion per system.",
+  "ldvAndPerformance": "Stay history ingested incrementally from regional systems; old stays beyond retention purged; data graph focused on the next stay and preferences.",
+  "governanceAndDevOps": "Privacy office owns consent model and deletion SLAs; changes to data spaces and activations reviewed by brand and privacy leads; quarterly audit of deletion completeness.",
+  "outcomesMetrics": "Measured: cross-brand loyalty recognition, deletion request completion time, consent coverage, personalisation uptake, and brand campaign performance.",
+  "lessonsLearned": "Defining which data is group-level and which is brand-level was a business decision, not a technical one; get it signed off early. Deletion orchestration needed an owner for each downstream system.",
+  "tags": [
+    "data-360",
+    "governance",
+    "identity-resolution",
+    "regulated"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Stay DMO",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Property",
+        "ArrivalDate",
+        "Nights",
+        "Revenue"
+      ],
+      "relationships": "Related to Individual and property.",
+      "purpose": "Stay history from property systems."
+    },
+    {
+      "objectName": "ContactPointConsent",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Channel",
+        "Purpose",
+        "Status",
+        "Brand"
+      ],
+      "relationships": "Related to contact points.",
+      "purpose": "Consent per brand and purpose [verify standard consent DMOs]."
+    },
+    {
+      "objectName": "PartyIdentification",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Loyalty ID"
+      ],
+      "relationships": "Related to Individual.",
+      "purpose": "Primary identity rule."
+    },
+    {
+      "objectName": "Privacy request",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "RequestType",
+        "Status",
+        "Systems completed"
+      ],
+      "relationships": "Related to individual (until deletion).",
+      "purpose": "Tracks deletion orchestration."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Stays from property systems",
+      "sourceSystem": "Regional property systems",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Property systems export in batches.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk Ingestion API via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hourly batches per region.",
+      "errorHandlingRetry": "Per-region retries; reconciliation.",
+      "securityAuth": "Ingestion API via an External Client App (OAuth client credentials or JWT) scoped to the Data 360 ingestion permissions."
+    },
+    {
+      "name": "Consent updates",
+      "sourceSystem": "Preference centre",
+      "targetSystem": "Data 360",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Opt-outs must take effect quickly.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Ingestion API (streaming)",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Retries; daily full consent reconciliation.",
+      "securityAuth": "Ingestion API via an External Client App (OAuth client credentials or JWT) scoped to the Data 360 ingestion permissions."
+    },
+    {
+      "name": "Marketing org access",
+      "sourceSystem": "Marketing org",
+      "targetSystem": "Data 360",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Marketing builds segments in its own org.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Data Cloud One",
+      "middleware": null,
+      "frequencyVolume": "Continuous.",
+      "errorHandlingRetry": "Connection monitoring.",
+      "securityAuth": "Companion org connection with permission sets."
+    },
+    {
+      "name": "Deletion orchestration",
+      "sourceSystem": "Privacy request system",
+      "targetSystem": "Data 360, orgs, marketing and property systems",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Deletion must reach every system with evidence.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Middleware orchestration calling each system's deletion API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hundreds a month.",
+      "errorHandlingRetry": "Per-system status tracking; escalation on SLA risk.",
+      "securityAuth": "Service accounts per system with deletion scope only."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Brand separation",
+      "context": "Brands want autonomy; group wants shared loyalty.",
+      "decision": "One instance with data spaces per brand group and shared loyalty view.",
+      "optionsConsidered": [
+        "One instance per brand",
+        "Data spaces in one instance"
+      ],
+      "chosenOption": "Data spaces in one instance",
+      "rationale": "Shared loyalty recognition with brand-level administration.",
+      "tradeoffs": "Careful design of what is shared."
+    },
+    {
+      "title": "Consent model",
+      "context": "Brands had different consent practices.",
+      "decision": "Consent by brand, channel and purpose with group consent for cross-brand marketing.",
+      "optionsConsidered": [
+        "Single global opt-in",
+        "Brand and purpose consent"
+      ],
+      "chosenOption": "Brand and purpose consent",
+      "rationale": "Matches privacy obligations and brand needs.",
+      "tradeoffs": "More complex segment filters."
+    },
+    {
+      "title": "Deletion approach",
+      "context": "Deletions missed systems.",
+      "decision": "Central orchestration with per-system evidence.",
+      "optionsConsidered": [
+        "Manual tickets per system",
+        "Central orchestration"
+      ],
+      "chosenOption": "Central orchestration",
+      "rationale": "Complete, auditable deletions within deadlines.",
+      "tradeoffs": "Middleware build and system owners' cooperation."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A hotel group unified guests across five brands in one Data 360 instance with data spaces, connected its marketing org through Data Cloud One, modelled consent by brand and purpose, and orchestrated deletion requests across every system with evidence.",
+    "starStory": "Situation: an audit found deletion requests completed in Salesforce but not in two property systems. Task: make deletions complete and provable. Action: built central orchestration with per-system status and escalation. Result: all subsequent requests completed within the deadline with evidence.",
+    "whatIdDoDifferently": "Get business sign-off on brand vs group data early, and assign an owner for deletion in every downstream system before go-live."
+  }
+}

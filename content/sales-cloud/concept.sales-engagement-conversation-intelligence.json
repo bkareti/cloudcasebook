@@ -1,0 +1,35 @@
+{
+  "slug": "sales-engagement-conversation-intelligence",
+  "title": "Sales Engagement and Conversation Intelligence",
+  "summary": "Cadences and work queues for structured outreach, and conversation intelligence for recording, transcribing and analysing calls and meetings, now powered by Momentum. Consent, coaching and data use.",
+  "theme": "Engagement and productivity",
+  "order": 10,
+  "simpleExplanation": "**Sales Engagement** (formerly High Velocity Sales) gives inside-sales teams a structured way to work many prospects.\n\n- A **cadence** is a sequence of steps: call, email, wait, custom step (for example a social touch), with **branching** on outcomes (\"if the call connected, go to step 5\").\n- The **Work Queue** shows each rep what to do next across all their cadences.\n- Leads and contacts are added to cadences manually, by Flow, or by AI agents.\n\n**Conversation Intelligence** (formerly Einstein Conversation Insights) records and analyses calls and video meetings:\n- **Transcripts and summaries**, keyword and competitor mentions, next steps, talk-time ratios, **call collections** for coaching.\n- Since Salesforce acquired **Momentum** (completed March 2026), conversation intelligence is described as *powered by Momentum*, capturing calls, emails and meetings from tools such as Zoom and Google Meet [verify current packaging].\n- **Call Coaching** lets admins define competencies and rate recorded calls against them, manually or with an AI coaching agent (Winter '27) [verify].\n- Recent features add **AI-suggested follow-up actions** after a meeting and **post-meeting voice notes** in the mobile app.\n\nThe data from both feeds pipeline insights and AI agents: what was said, what was promised, and what happens next.",
+  "analogy": "A **football coaching staff**.\n\n- The **training plan** for the week (cadence) sets drills in order, with adjustments if a player is injured (branching).\n- Each player's **daily schedule** comes from the plan (Work Queue).\n- Every match is **filmed and analysed** (conversation intelligence): who had the ball, which tactics worked, what the opponent did.\n- The coach reviews clips against agreed standards (call coaching competencies).",
+  "example": "**An SDR team working inbound and outbound.**\n\n1. New inbound leads that aren't sales-ready are added by Flow to a 14-day **nurture cadence** (email, call, wait, email, call).\n2. The SDR works the **Work Queue** each morning. A connected call branches the lead to a *meeting booking* step.\n3. AE discovery calls on Zoom are recorded with consent. **Conversation Intelligence** produces a summary, flags a competitor mention and suggests follow-up actions.\n4. The sales manager adds the best discovery calls to a **call collection** used in onboarding, and rates new AEs against three coaching competencies.\n5. Competitor mentions feed a weekly report to product marketing.",
+  "diagramMermaid": "flowchart LR\n  L[Leads and contacts] -->|Flow, rep or agent| CAD[Cadence<br/>steps and branches]\n  CAD --> WQ[Work Queue<br/>next best step]\n  WQ --> CALL[Calls and meetings]\n  CALL --> CI[Conversation Intelligence<br/>record, transcribe, summarise]\n  CI --> INS[Insights<br/>competitors, next steps, risk]\n  CI --> COACH[Coaching<br/>collections and competencies]\n  INS --> OPP[Opportunity and pipeline insights]",
+  "keyPoints": [
+    "**Cadences**: ordered steps with branching. **Work Queue**: what each rep does next.",
+    "Prospects enter cadences by rep, Flow or **AI agent**. Govern who can enrol whom.",
+    "**Conversation Intelligence**: recording, transcripts, summaries, mentions, coaching. Now powered by Momentum.",
+    "**Consent and recording law** differ by country and state. Design consent capture before switching recording on.",
+    "Conversation data feeds **deal insights** and **agents**. It is high-value and sensitive: control access and retention."
+  ],
+  "limitsAndGotchas": "- **Recording consent**: some jurisdictions require all parties to consent. Configure consent notices and per-country settings, and involve Legal.\n- **Packaging changes**: Sales Engagement, Conversation Intelligence and coaching features move between editions and add-ons; confirm what's included [verify current packaging].\n- **Cadence sprawl**: dozens of overlapping cadences with no owner. Name, version and retire them.\n- Prospects in a cadence can also be emailed by marketing. Coordinate **contact frequency** to avoid over-mailing.\n- Transcript storage and retention: recordings and transcripts may contain personal data and commercially sensitive statements. Set retention and access rules.\n- Agents and cadences both emailing the same prospect is a real risk. One owner per prospect at a time.",
+  "interviewAngle": "> \"Cadences give structure to high-volume outreach, and conversation intelligence gives evidence of what actually happens in calls. I design both with governance: who can enrol prospects, how contact frequency is coordinated with marketing and agents, and how recording consent and retention work per jurisdiction. Then I wire the outputs into pipeline insights and coaching, because that's where the value is.\"",
+  "tags": [
+    "sales-engagement",
+    "coaching",
+    "activity-capture"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop a prospect getting emails from a cadence, a marketing journey and an AI agent at the same time?",
+      "answer": "Define one **engagement owner** at a time. Use a status or flag on the lead or contact (for example *In sales cadence*, *Agent engaged*) that marketing journeys and agents check before sending; suppress marketing sends while a sales cadence is active; and exit the cadence automatically when an agent takes over (or vice versa). Report on contact frequency per prospect to catch leaks."
+    },
+    {
+      "followUp": "What legal considerations come with call recording?",
+      "answer": "Consent rules differ: some places require only one party's consent, others all parties. Users must be notified, and consent must be recorded. Data protection laws treat recordings and transcripts as personal data: you need a lawful basis, retention limits, access control and the ability to handle access and deletion requests. Employee monitoring rules (works councils in some countries) may also apply. Configure per-country settings and get Legal sign-off before go-live."
+    }
+  ]
+}

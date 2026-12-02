@@ -1,0 +1,41 @@
+{
+  "slug": "ps-q03",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "Design online building permits for a city, from application to issued permit.",
+  "summary": "Prescreen → OmniScript application → GIS validation → fees and payment → parallel reviews with statutory clocks → inspections → decision → certificate → renewals.",
+  "modelAnswer": "**Intake:** LWR portal with prescreening, contractor and resident accounts, OmniScript application creating `BusinessLicenseApplication` or `IndividualApplication`, places linked to **GIS parcels**, documents (large plans in a document store).\n\n**Fees:** calculated by authorisation type and valuation (Business Rules Engine), paid through a **hosted payment page**; receipts to finance.\n\n**Review:** action plan template per permit family; zoning, building and fire in parallel; requests for information **pause the statutory clock**.\n\n**Inspections:** visits booked online, scheduled with Field Service, completed offline; violations block issuance.\n\n**Decision and issue:** decision with reasons; certificate generated; status on portal; renewals or expiry managed.\n\n**Cross-cutting:** sharing sets for portal users, queues per department, accessibility, migration from legacy, metrics on time to decision.",
+  "keyPointsToHit": [
+    "Prescreening and portal",
+    "Standard licensing objects",
+    "GIS validation",
+    "Fees and hosted payments",
+    "Parallel reviews and statutory clocks",
+    "Inspections and violations",
+    "Decision and certificate"
+  ],
+  "redFlagAnswers": [
+    "One form per permit type",
+    "Storing card data",
+    "No statutory timing"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you scale to 150 permit types?",
+      "answer": "Group into intake patterns, drive questions and fees from configuration, reuse OmniScripts."
+    },
+    {
+      "followUp": "What happens when GIS is down?",
+      "answer": "Allow submission with an unvalidated address flag and a staff validation task, rather than blocking applicants."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "permitting",
+    "portal"
+  ],
+  "implementation": "city-permitting-portal",
+  "concept": "licensing-permitting-data-model"
+}

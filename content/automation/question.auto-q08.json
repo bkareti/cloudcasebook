@@ -1,0 +1,39 @@
+{
+  "slug": "auto-q08",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "Opportunity saves take 6 seconds. You find 14 record-triggered flows, 3 Apex triggers and 2 managed packages on Opportunity. What do you do?",
+  "summary": "Measure, consolidate flows with entry conditions and order, move heavy work async, align with Apex framework, review packages, governance.",
+  "modelAnswer": "1. **Measure** representative saves with debug logs (and the Log Analyzer): time and limits per flow, trigger and package.\n2. **Tighten entry conditions** so flows run only when relevant fields change.\n3. **Consolidate:** same-record updates into one before-save flow; related work into a few after-save flows with explicit **trigger order**.\n4. **Move heavy or external work** to async paths, scheduled paths or Queueable Apex.\n5. **Apex alignment:** one trigger per object through a framework; agree Flow vs Apex ownership; remove duplicate logic.\n6. **Packages:** check their settings and avoid unnecessary updates that trigger them.\n7. **Governance:** an automation inventory per object, a performance budget for saves, and design authority review for new automation.\n\nMeasure again after each step and report the improvement.",
+  "keyPointsToHit": [
+    "Measure first",
+    "Entry conditions",
+    "Consolidation and order",
+    "Async for heavy work",
+    "Apex framework alignment",
+    "Packages and governance"
+  ],
+  "redFlagAnswers": [
+    "Rewriting all flows in Apex immediately",
+    "No measurement"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's a realistic target?",
+      "answer": "Agree it with the business, for example under 2 seconds for a typical single save and stable bulk performance, and include it in performance tests."
+    },
+    {
+      "followUp": "How do you stop the problem returning?",
+      "answer": "Automation inventory, review gates for new automation on core objects, and automated performance tests with bulk data in CI."
+    }
+  ],
+  "tags": [
+    "automation",
+    "governor-limits",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "flow-vs-apex"
+}

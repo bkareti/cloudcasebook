@@ -1,0 +1,40 @@
+{
+  "slug": "sec-q10",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": true,
+  "order": 10,
+  "question": "Board scenario: present the security architecture for a health insurer moving members, claims and medical notes to Salesforce with a member portal and 30 integrations.",
+  "summary": "Data classification, identity, access model, external and guest access, encryption and masking, integrations, monitoring, secure delivery, governance and risks.",
+  "modelAnswer": "**1. Data classification:** members (PII), claims (financial), medical notes (special category health data). Regulations: privacy law, health data rules, retention.\n\n**2. Identity:** staff via corporate IdP (SAML, phishing-resistant MFA); members via the portal (Experience Cloud identity with MFA for sensitive actions); integrations via External Client Apps (JWT bearer) and dedicated users.\n\n**3. Internal access:** Private OWDs on Member, Claim, Medical Note; personas as permission set groups (claims handler, clinical reviewer, supervisor); medical notes in a separate object visible only to clinical roles; restriction rules where broad access must be narrowed (custom objects).\n\n**4. External access:** members see only their own policies and claims through sharing sets; guest access limited to public content and forms; no guest Apex returning personal data.\n\n**5. Data protection:** Shield encryption (deterministic for member IDs, probabilistic for notes and attachments), BYOK; Data Mask in sandboxes; export restrictions.\n\n**6. Integrations:** least privilege, field ownership matrix, Named Credentials outbound, monitoring per integration user.\n\n**7. Monitoring and response:** Field Audit Trail on claims decisions and member details; Event Monitoring to SIEM; Transaction Security for exports and anomalous access; incident runbook.\n\n**8. Secure delivery:** Code Analyzer in CI, separation of duties, security review of packages.\n\n**9. Governance:** access reviews, Health Check baseline, DPIA for new features, design authority.\n\n**Risks:** over-broad access for operational convenience (mitigate with personas and monitoring), portal account takeover (MFA, anomaly detection), sandbox data leaks (masking).",
+  "keyPointsToHit": [
+    "Classification and regulation first",
+    "Identity per population",
+    "Internal model with sensitive-data separation",
+    "External and guest controls",
+    "Encryption, masking, exports",
+    "Monitoring, delivery, governance, risks"
+  ],
+  "redFlagAnswers": [
+    "Listing features without tying them to risks",
+    "No separation of medical notes",
+    "No sandbox data plan"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why put medical notes in a separate object?",
+      "answer": "To give them their own OWD, sharing and FLS, independent of claims, so only clinical roles can access them and auditing is simpler."
+    },
+    {
+      "followUp": "How do you show the board that controls work?",
+      "answer": "Test evidence per control (role-based access tests, penetration test, encryption verification), monitoring dashboards, and access review records."
+    }
+  ],
+  "tags": [
+    "security",
+    "architecture",
+    "regulated"
+  ],
+  "implementation": null,
+  "concept": "security-architecture"
+}

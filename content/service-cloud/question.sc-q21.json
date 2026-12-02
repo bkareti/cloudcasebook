@@ -1,0 +1,37 @@
+{
+  "slug": "sc-q21",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 21,
+  "question": "Customer Community vs Customer Community Plus for a support portal.",
+  "summary": "Sharing sets and scale vs roles, sharing rules and reports; licence model by login frequency.",
+  "modelAnswer": "| | Customer Community | Customer Community Plus |\n|---|---|---|\n| Typical users | Consumers, very large volumes | B2B customers needing hierarchy or advanced sharing |\n| Access model | **Sharing sets** (Account or Contact match), share groups | **Roles**, sharing rules, manual sharing |\n| Reports and dashboards | No | Yes |\n| Scale and cost | Highest scale, lower cost | Higher cost; role and sharing recalculation load |\n\n**Choose Customer Community** when users only need their own (or their account's) records. **Choose Plus** when users must see colleagues' records through a hierarchy, need sharing rules, or must run reports in the portal.\n\nEither comes **login- or member-based**, chosen by visit frequency.",
+  "keyPointsToHit": [
+    "Sharing sets vs roles and sharing rules",
+    "Reports only in Plus",
+    "Scale and recalculation implications",
+    "Login vs member licensing"
+  ],
+  "redFlagAnswers": [
+    "Choosing Plus 'just in case'",
+    "Not knowing sharing sets",
+    "Ignoring licence cost at scale"
+  ],
+  "followUps": [
+    {
+      "followUp": "A B2B customer's managers must see all their company's cases. Which licence?",
+      "answer": "Customer Community can do this with a sharing set on Account (all cases for the user's account) if a flat company view is enough. If managers need hierarchy-based visibility (manager sees their team, not the whole company), use Plus with roles."
+    },
+    {
+      "followUp": "Portal users need a dashboard of their cases. Do you need Plus?",
+      "answer": "Native portal reports and dashboards need Plus. Alternatives: a custom LWC summarising the user's own records via Apex (respecting sharing), or embedded analytics, so you don't pay for Plus across a huge population."
+    }
+  ],
+  "tags": [
+    "portal",
+    "sharing"
+  ],
+  "implementation": null,
+  "concept": "self-service-experience-cloud"
+}

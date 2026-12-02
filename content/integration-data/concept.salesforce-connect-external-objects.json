@@ -1,0 +1,36 @@
+{
+  "slug": "salesforce-connect-external-objects",
+  "title": "Salesforce Connect and external objects",
+  "summary": "Data virtualization: external objects backed by OData, cross-org or custom Apex adapters, external and indirect lookups, and what you give up compared with copying the data.",
+  "theme": "Data at scale",
+  "order": 5,
+  "simpleExplanation": "**Salesforce Connect** shows data that lives in another system as **external objects** (API names end in `__x`). Records are fetched **live** when a user or code asks for them. Nothing is stored in Salesforce.\n\n**Adapters**\n- **OData 2.0 / 4.0:** the external system (or middleware such as MuleSoft) exposes an OData endpoint.\n- **Cross-org:** read data from another Salesforce org through its APIs.\n- **Custom adapter** with the **Apex Connector Framework** (`DataSource.Connection`, `DataSource.Provider`) for any REST API.\n- Additional adapters for specific platforms exist and change by release [verify current list].\n\n**Relationships**\n- **External lookup:** an external object looks up to another external object (by external ID).\n- **Indirect lookup:** an external object links to a **standard or custom object** through a unique external ID field on the Salesforce record (for example order history → Account by `ERP_Id__c`).\n- Standard and custom objects can **look up to external objects** too.\n\n**What works:** related lists on records, list views, SOQL (translated into calls to the source), search (if enabled), LWC and Apex access, and writable external objects where the adapter supports it.\n\n**What you give up:** triggers and record-triggered flows, most reporting features, rollups, sharing rules (access is controlled by object permissions and the external system), and performance that depends on the source system.",
+  "analogy": "External objects are a **window into the neighbour's shop**. You can see what's on their shelves right now and even ask them to change something, but you don't own the stock, you can't rearrange it, and if they close their shutters, the window shows nothing.",
+  "example": "Order history (300 million rows in the data warehouse) shown on the Account page:\n\n- MuleSoft exposes an **OData 4.0** endpoint over the warehouse's order view, with paging and filtering pushed down to SQL.\n- External object `Order_History__x` with an **indirect lookup** from `Customer_Id__c` to `Account.ERP_Id__c`.\n- A related list on Account shows the latest orders; a filter on date keeps queries fast.\n- No storage cost, always current. In exchange, the team accepts that order history can't trigger automation and isn't available when the warehouse is down (the page shows an error message rather than failing).\n\nQuerying it from Apex looks like normal SOQL:\n\n```apex\nList<Order_History__x> recent = [\n    SELECT ExternalId, Order_Number__c, Order_Date__c, Total__c\n    FROM Order_History__x\n    WHERE Customer_Id__c = :account.ERP_Id__c AND Order_Date__c = LAST_N_DAYS:90\n    ORDER BY Order_Date__c DESC\n    LIMIT 50\n];\n```",
+  "diagramMermaid": "flowchart LR\n  U[User opens Account] --> RL[Related list: Order_History__x]\n  RL --> SC[Salesforce Connect]\n  SC -->|OData 4.0 query with filters| MW[Middleware OData service]\n  MW --> DW[(Data warehouse)]\n  DW --> MW --> SC --> RL",
+  "keyPoints": [
+    "External objects (`__x`) read data **live** from the source; **no storage**.",
+    "Adapters: **OData 2.0/4.0**, **cross-org**, **custom Apex Connector Framework**.",
+    "**External lookup** (to external objects) and **indirect lookup** (to Salesforce records by external ID).",
+    "Works in record pages, list views, SOQL, Apex and LWC; writable where supported.",
+    "No **triggers or record-triggered flows**, limited reporting, performance depends on the source.",
+    "Choose virtualization for **large, read-mostly, rarely reported** data."
+  ],
+  "limitsAndGotchas": "- Each page view can trigger **callouts**; there are hourly limits on OData callouts per org [verify current value]. Cache or paginate.\n- **Filters must be pushed down** to the source. A source that can't filter or page efficiently makes pages slow.\n- **Licensing:** Salesforce Connect is a paid add-on in most editions [verify].\n- **Security:** decide between a single integration identity (named principal) and per-user authentication to the source; per-user is stronger but needs identity mapping.\n- If users need to **report** on the data or **automate** on it, copying (batch sync or Data 360) may be better.",
+  "interviewAngle": "Bring up Salesforce Connect whenever an interviewer describes **large, external, read-mostly data** (\"10 years of transactions\"). Then show judgement: name what you lose (automation, reporting, availability) and when you'd copy a summary instead.",
+  "tags": [
+    "integration",
+    "ldv",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "The business wants a report of total order value per account from external objects. What do you say?",
+      "answer": "Reports on external objects are limited and slow. Calculate the totals in the source or middleware and sync them to an Account field (batch sync), or use Data 360 or the warehouse for analytics. Keep the external object for drill-down."
+    },
+    {
+      "followUp": "Can you write back through external objects?",
+      "answer": "Yes, if the adapter and the external system support it (writable external objects). Writes are synchronous calls to the source, so handle errors and conflicts, and remember there are no triggers on the external object."
+    }
+  ]
+}

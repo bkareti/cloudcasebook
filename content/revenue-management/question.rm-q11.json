@@ -1,0 +1,38 @@
+{
+  "slug": "rm-q11",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "Design usage-based billing for an API product.",
+  "summary": "Usage resources and entitlements, aggregation outside Salesforce, loading summaries, rating with tiers, billing in arrears, late usage and corrections.",
+  "modelAnswer": "1. **Catalog:** usage resource (API calls), included entitlement per plan, overage rate plan with tiers.\n2. **Quote and asset:** usage terms on the asset.\n3. **Metering:** aggregate per customer per day outside Salesforce.\n4. **Load** summaries daily via middleware.\n5. **Rating:** apply entitlements and tiers; rating waterfall explains charges.\n6. **Billing** in arrears monthly; invoice shows included and overage usage.\n7. **Late usage:** cut-off rules and adjustments next cycle; re-rating process.\n8. **Alerts** when customers near their limits.",
+  "keyPointsToHit": [
+    "Usage resources and entitlements",
+    "Aggregation outside",
+    "Rating and waterfall",
+    "Billing in arrears",
+    "Late usage",
+    "Alerts"
+  ],
+  "redFlagAnswers": [
+    "Loading raw events",
+    "No correction process"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you show usage to customers?",
+      "answer": "Portal views of rated usage and entitlements, with drill-down in the metering platform."
+    },
+    {
+      "followUp": "Prepaid credits?",
+      "answer": "Model commitments with drawdown and top-ups."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "ldv"
+  ],
+  "implementation": null,
+  "concept": "usage-rate-management"
+}

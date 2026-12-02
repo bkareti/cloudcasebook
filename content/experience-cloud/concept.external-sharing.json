@@ -1,0 +1,35 @@
+{
+  "slug": "external-sharing",
+  "title": "External sharing: OWD, sharing sets, share groups, roles and sharing rules",
+  "summary": "How external users get record access: external OWD, sharing sets for high-volume users, share groups, roles and sharing rules for Plus and Partner users, and implicit and Apex sharing.",
+  "theme": "Access and security",
+  "order": 6,
+  "simpleExplanation": "**External OWD** (per object) must be **equal to or more restrictive** than the internal OWD. Start with **Private**.\n\n**For Customer Community (high-volume) users** (no roles):\n- **Sharing sets:** grant access to records whose account or contact (or a related lookup) matches the user's account or contact, for example *Cases where Case.AccountId = User.Contact.AccountId*.\n- **Share groups:** share records **owned by** high-volume users with internal users or groups.\n- Records they own are visible to them.\n\n**For Customer Community Plus and Partner users:**\n- **Roles** (account roles beneath the account owner's role) and **sharing rules** to and from portal roles and groups.\n- Sharing sets can also apply [verify licence coverage].\n\n**Other mechanisms:** manual sharing, **Apex managed sharing** for complex relationships, and **implicit sharing** (for example access to a case gives read access to its account).\n\n**Design rule:** keep high-volume customer access on **sharing sets**, and reserve roles for users who truly need hierarchy-based access.",
+  "analogy": "A sharing set is a **rule at the reception desk**: \"anyone from Company X can collect parcels addressed to Company X\". Roles are **office keys arranged by seniority**, needed only where a company's managers must see their staff's work.",
+  "example": "Insurance customer portal: external OWD Private for Policy, Claim and Case. A **sharing set** gives users access to Policies and Claims where `Policyholder__c` = their contact, and Cases where `AccountId` = their account. A **share group** makes claims documents uploaded by customers visible to the claims team.",
+  "diagramMermaid": "flowchart TD\n  U[High-volume customer user] -->|sharing set: same account/contact| R[Records]\n  U -->|owns| O[Own records] -->|share group| INT[Internal users]\n  P[Plus or Partner user] -->|account roles| R2[Records of their role and below]\n  P -->|sharing rules| R3[Shared records]",
+  "keyPoints": [
+    "**External OWD** ≤ internal; start **Private**.",
+    "**Sharing sets** for high-volume customer users; **share groups** for records they own.",
+    "**Roles and sharing rules** for Plus and Partner users.",
+    "**Apex managed sharing** for relationships rules can't express.",
+    "Prefer sharing sets for scale; roles add sharing calculation cost."
+  ],
+  "limitsAndGotchas": "- Sharing sets support specific objects and access paths; check that your lookup path is supported [verify].\n- Many portal roles (thousands of accounts × three roles) make sharing recalculation slow; use the minimum roles per account.\n- Implicit sharing can expose parent account details; check what account fields external users can see (FLS).",
+  "interviewAngle": "Always name the **licence first**, then the **mechanism** it supports. Interviewers reward choosing sharing sets for scale and explaining role-count impact.",
+  "tags": [
+    "experience-cloud",
+    "sharing",
+    "security"
+  ],
+  "followUps": [
+    {
+      "followUp": "A customer user needs to see cases of all contacts at their company. How?",
+      "answer": "A sharing set on Case using AccountId = the user's contact's AccountId. No roles are needed."
+    },
+    {
+      "followUp": "Why avoid roles for two million customers?",
+      "answer": "Each account with roles adds groups and share rows to recalculate; at that scale sharing calculations and storage grow significantly. Sharing sets avoid the role hierarchy."
+    }
+  ]
+}

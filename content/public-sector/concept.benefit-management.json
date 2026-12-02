@@ -1,0 +1,35 @@
+{
+  "slug": "benefit-management",
+  "title": "Benefit management: programs, eligibility, enrolment and payments",
+  "summary": "Programs and benefits, prescreening and applications, eligibility with the rules engine, enrolment, benefit assignments and disbursements, change of circumstances, and the multi-program application.",
+  "theme": "Social programs, grants and investigations",
+  "order": 8,
+  "simpleExplanation": "| Object | Meaning |\n|---|---|\n| **Program** | A government program (for example home energy assistance) |\n| **BenefitType** / **Benefit** | Categories and specific benefits within programs, with min and max amounts |\n| **IndividualApplication** (or newer application forms) | The application, with participants |\n| **ProgramEnrollment** | The constituent enrolled in the program |\n| **BenefitAssignment** | Approved benefit: total, amount per payment, frequency |\n| **BenefitAssignmentAdjustment** | Changes to an assignment |\n| **BenefitDisbursement** | Each payment or delivery |\n| **UnitOfMeasure** | Currency, hours, items |\n\n**Lifecycle**\nPrescreen → apply (household, income, documents) → eligibility check (Business Rules Engine) → caseworker review → enrol → assign benefit → disburse on schedule (usually through the agency's payment system) → **change of circumstances** and redetermination.\n\n**Winter '27:** one **combined application** across multiple programs, prefilled from known data, with eligibility checked as the applicant goes and authorised representatives able to apply on someone's behalf [verify edition and licensing].",
+  "analogy": "Benefit management is a **subscription service run by the state**: you sign up (application), they check you qualify (eligibility), choose your plan (assignment), deliver on schedule (disbursements) and re-check whenever your circumstances change.",
+  "example": "A household applies for home energy assistance and food assistance in one application. The rules engine finds them eligible for energy assistance at a monthly amount and refers food assistance to a caseworker for verification. Disbursements are created monthly and sent to the state payment system, which returns payment confirmations.",
+  "diagramMermaid": "flowchart LR\n  PRE[Prescreen] --> APP[Application with household]\n  APP --> ELIG[Eligibility rules]\n  ELIG --> REV[Caseworker review]\n  REV --> ENR[Program enrolment]\n  ENR --> BA[Benefit assignment]\n  BA --> BD[Benefit disbursements]\n  BD --> PAY[(Payment system)]\n  COC[Change of circumstances] --> ELIG",
+  "keyPoints": [
+    "**Program → benefit → enrolment → assignment → disbursements.**",
+    "Eligibility and amounts from the **Business Rules Engine**.",
+    "Payments usually executed by the **agency's payment system**; Salesforce tracks them.",
+    "**Change of circumstances** triggers redetermination.",
+    "Newer releases support **multi-program applications** and **representatives**."
+  ],
+  "limitsAndGotchas": "- Statutory eligibility systems for some national programs may need to stay the system of record; PSS may handle intake and casework only.\n- Disbursement volumes grow quickly (monthly payments × caseload × years); plan archiving.\n- Overpayment recovery, appeals and fair hearings are often required; scope them explicitly.\n- Shipped sample rules are not production logic.",
+  "interviewAngle": "Draw the lifecycle with object names and then clarify **system-of-record boundaries**: what Salesforce decides, what the legacy eligibility or payment system decides, and how they stay consistent.",
+  "tags": [
+    "public-sector",
+    "benefits",
+    "business-rules"
+  ],
+  "followUps": [
+    {
+      "followUp": "Should Salesforce or the legacy mainframe make the final eligibility decision?",
+      "answer": "It depends on policy, certification and risk: often Salesforce runs prescreening and intake while the certified legacy engine decides, with a plan to move decisions later; if PSS decides, rules must be tested and auditable."
+    },
+    {
+      "followUp": "How do you handle a constituent reporting new income mid-benefit?",
+      "answer": "Capture a change-of-circumstances request, rerun eligibility with the new data and the rule version in force, adjust the benefit assignment, and notify the constituent of the new amount and their rights."
+    }
+  ]
+}

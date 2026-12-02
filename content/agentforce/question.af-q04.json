@@ -1,0 +1,40 @@
+{
+  "slug": "af-q04",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 4,
+  "question": "Design a customer service agent for order status, delivery changes and returns.",
+  "summary": "Subagents, verification script, actions, data graph, policy retrieval, hand-off, channels, tests, observability, cost.",
+  "modelAnswer": "**Subagents:** order status and delivery; returns and refunds; product questions; out of scope.\n\n**Agent Script:** verify (one-time code or session) → set customer variable → only then order actions; refund only within policy and threshold.\n\n**Actions:** get orders (data graph), change delivery (carrier API), create return (provider API), refund (Flow), summarise for hand-off (prompt template).\n\n**Grounding:** real-time data graph; policy retriever with citations.\n\n**Security:** agent user least privilege; actions use verified variable, not user-typed IDs.\n\n**Channels:** web, app (session identity), voice (short responses).\n\n**Hand-off:** Omni-Channel with summary.\n\n**Testing:** selection, actions, policy edge cases, injection; thresholds.\n\n**Run:** observability, verified resolution KPI, credits per conversation.",
+  "keyPointsToHit": [
+    "Subagent split",
+    "Scripted verification",
+    "Concrete actions",
+    "Grounding with citations",
+    "Least privilege",
+    "Hand-off",
+    "Testing and KPIs"
+  ],
+  "redFlagAnswers": [
+    "Generic 'query any order' action",
+    "No verification",
+    "No hand-off design"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep voice fast?",
+      "answer": "Precomputed data graph, combined actions, short responses, async confirmations."
+    },
+    {
+      "followUp": "What's your main KPI?",
+      "answer": "Verified resolution with low repeat contact."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "agent-design"
+  ],
+  "implementation": "retail-service-agent",
+  "concept": "subagents-instructions"
+}

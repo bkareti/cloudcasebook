@@ -1,0 +1,35 @@
+{
+  "slug": "rm-q16",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "How do contract terms affect renewals and billing?",
+  "summary": "Store key terms as data (uplift caps, price holds, payment terms, notice periods) so pricing, renewals and billing apply them.",
+  "modelAnswer": "- **Renewal uplift caps** → renewal pricing elements.\n- **Price holds** → pricing lookups until a date.\n- **Payment terms** → billing due dates.\n- **Notice periods** → cancellation and renewal processes.\n- Terms trapped in PDFs are ignored; capture them during contract generation or integrate from legal CLM.",
+  "keyPointsToHit": [
+    "Terms as data",
+    "Renewal pricing",
+    "Billing terms",
+    "Notice periods",
+    "CLM integration"
+  ],
+  "redFlagAnswers": [
+    "Terms only in PDFs"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if legal uses another CLM?",
+      "answer": "Integrate key terms back as fields after signature."
+    },
+    {
+      "followUp": "How are non-standard terms controlled?",
+      "answer": "Approval workflows and reporting on deviations."
+    }
+  ],
+  "tags": [
+    "revenue"
+  ],
+  "implementation": null,
+  "concept": "contracts-clm"
+}

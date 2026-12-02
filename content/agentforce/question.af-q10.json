@@ -1,0 +1,36 @@
+{
+  "slug": "af-q10",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 10,
+  "question": "API action, MCP or A2A: how do you choose for an external integration?",
+  "summary": "API for stable critical integrations; MCP for catalogues of tools; A2A for delegating whole tasks to another agent; all governed centrally.",
+  "modelAnswer": "| Option | Choose when | Watch out for |\n|---|---|---|\n| **API action** (Named Credential / MuleSoft) | One system, stable contract, critical path | Build effort per operation |\n| **MCP client** | A provider exposes many tools; admins pick allowed tools | Tool vetting, injection and tool poisoning risks |\n| **A2A** | Another agent should own the task end to end | Cross-vendor tracing, SLAs, data sharing |\n\nGovern with a **registry** (for example Agent Fabric), **allowed tool lists**, **risk checks** and **observability**.",
+  "keyPointsToHit": [
+    "Decision criteria",
+    "Security of MCP tools",
+    "A2A ownership",
+    "Central governance"
+  ],
+  "redFlagAnswers": [
+    "'MCP for everything'",
+    "No governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can Salesforce be the MCP server?",
+      "answer": "Yes, Salesforce capabilities can be exposed to external AI hosts via MCP [verify product availability]."
+    },
+    {
+      "followUp": "How do you trace a request across A2A?",
+      "answer": "Correlation IDs passed through and logged on both sides."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "interoperability"
+  ],
+  "implementation": "employee-helpdesk-agent",
+  "concept": "interoperability"
+}

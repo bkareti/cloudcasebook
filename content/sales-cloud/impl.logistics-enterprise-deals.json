@@ -1,0 +1,223 @@
+{
+  "slug": "logistics-enterprise-deals",
+  "title": "Global logistics enterprise deal management",
+  "summary": "Multi-country tenders are managed as opportunities summarised by service line, with lanes priced in the rate management system. Origin and destination countries share revenue splits and specialists get overlay credit. Pipeline Management and forecasting agents keep a multi-currency forecast current.",
+  "industry": "Logistics",
+  "scale": "Illustrative design parameters: a global freight-forwarding and contract-logistics provider with about 1,500 sellers and specialists in roughly 40 countries, multi-country tenders with thousands of lanes, many currencies, and a separate rate management system.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "Large customers run **tenders** covering hundreds or thousands of **lanes** (origin, destination, mode). Each tender involves a global account manager, country sellers at origin and destination, and specialists for air, ocean, customs and warehousing.\n\nToday tenders are tracked in spreadsheets per country. **Revenue credit is disputed** between origin and destination countries, and specialists get no credit, so they avoid tender work. Pipeline data is stale: close dates are weeks out of date and next steps are blank.\n\nThe forecast is assembled manually in one currency from country submissions, and leadership doesn't trust it.",
+  "businessContext": "- **Motion:** key-account management with periodic tenders, plus transactional spot business handled outside Salesforce.\n- **Drivers:** a trusted global forecast, fair credit across countries and specialists, less admin for sellers, and faster tender turnaround.\n- **Constraints:**\n  - The **rate management system** prices lanes and holds tender submissions.\n  - The **transport management system** (TMS) holds shipments and actual volumes.\n  - Finance owns credit limits and daily exchange rates.\n- **Stakeholders:** Chief Commercial Officer (sponsor), global key-account management, country sales leaders, product heads (air, ocean, contract logistics, customs), Finance, Sales Operations.",
+  "solution": "**Sales Cloud is the system of record for accounts, tenders as opportunities, credit and forecasts. The rate management system owns lane pricing, the TMS owns shipments, and Finance owns credit limits and rates.**\n\n- **Global accounts:** customer group hierarchies with a global account plan; key-account teams through account teams.\n- **Tenders as opportunities:** one opportunity per tender per customer group. Lanes stay in the **rate management system**; the opportunity carries **products by service line** (air, ocean, road, contract logistics, customs) with annual revenue and **revenue schedules** over the contract term. The rate system updates the tender summary through the API.\n- **Teams and credit:**\n  - **Opportunity teams** with roles: global account manager, origin seller, destination seller, product specialist.\n  - **Revenue splits** by an agreed origin/destination policy (for example a fixed share to origin and destination countries), totalling 100%.\n  - **Overlay splits** for product specialists.\n- **Multi-currency:** opportunities in the customer's contract currency; **dated exchange rates** loaded daily from Treasury; forecasts in corporate currency [verify the scope of dated rates in forecasts].\n- **Forecasting:** forecast types for opportunity revenue (role hierarchy), product family by service line, and revenue splits by country.\n- **Agents:**\n  - **Pipeline Management agent** reads emails, notes and recorded calls and updates *Next step* and *Close date* autonomously; *Stage* and *Amount* are suggestions only.\n  - **Forecasting help** summarises changes and risks for weekly forecast calls [verify current agent name and availability].\n  - **Deal insights** flag competitor mentions and engagement gaps.\n- **Credit check** at the *Proposal* stage and **customer onboarding** in operations systems on closed-won.",
+  "landscapeDiagramMermaid": "flowchart LR\n  subgraph SF[Salesforce Sales Cloud]\n    ACC[Global accounts<br/>and teams]\n    OPP[Tender opportunities<br/>service-line products, splits]\n    AG[Pipeline Management agent<br/>field policy]\n    FC[Forecasts<br/>multi-currency]\n  end\n  RMS[(Rate management<br/>lanes and tender pricing)]\n  TMS[(Transport management<br/>shipments)]\n  FIN[(Finance<br/>credit limits, rates)]\n  OPS[Operations onboarding]\n  EM[Email, meetings,<br/>recorded calls]\n  RMS -->|tender summary API| OPP\n  OPP -->|credit check| FIN\n  FIN -->|daily rates| FC\n  TMS -->|monthly volumes| ACC\n  OPP -->|closed-won event| OPS\n  EM --> AG\n  AG --> OPP\n  OPP --> FC",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ ACCOUNT : \"group of\"\n  ACCOUNT ||--o{ OPPORTUNITY : \"tenders\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_LINE_ITEM : \"service lines\"\n  OPPORTUNITY_LINE_ITEM ||--o{ LINE_ITEM_SCHEDULE : \"revenue over term\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_SPLIT : \"credits\"\n  OPPORTUNITY ||--o{ OPPORTUNITY_TEAM_MEMBER : \"worked by\"\n  ACCOUNT ||--o{ VOLUME_ACTUAL : \"ships\"\n  OPPORTUNITY {\n    string Tender_Id\n    string CurrencyIsoCode\n    integer Lane_Count\n    date Contract_Start\n  }\n  OPPORTUNITY_SPLIT {\n    string Split_Type\n    string Country\n    decimal SplitPercentage\n  }\n  VOLUME_ACTUAL {\n    string Service_Line\n    date Month\n    decimal Revenue\n  }",
+  "securityAndSharing": "- **OWD:** Account Private, Opportunity Private.\n- **Role hierarchy** by region and country; global account managers in a global key-account branch.\n- **Account teams** give country sellers and specialists access to global accounts; **opportunity teams** add the people on each tender.\n- **Agent user** for pipeline management: permission set limited to Opportunity fields in the field policy, plus read access to related activities. Validation rules apply to the agent.\n- Rate details stay in the rate system; Salesforce holds summaries only, so commercially sensitive lane prices aren't widely visible.",
+  "ldvAndPerformance": "- **Lanes are not stored in Salesforce**: tens of thousands of lanes per year would bloat line items and slow tender saves.\n- **Opportunity history and field history** grow quickly with agent updates; history tracking is limited to the fields agents may change and key forecast fields.\n- **Actual volumes** from the TMS arrive as monthly aggregates per customer group and service line.\n- **Exchange rates:** daily dated rates are loaded for active currencies only.",
+  "governanceAndDevOps": "- **Split policy** (origin/destination shares) is owned by the CCO's office; changes take effect at period boundaries only.\n- **Agent field policy** is documented and reviewed monthly using acceptance and override rates per field.\n- **Weekly forecast cadence:** submissions on Thursdays, with forecasting summaries prepared for regional calls.\n- Source control for metadata; release checks include agent test scenarios (emails and calls that should and shouldn't trigger updates).",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| Forecast accuracy (week-6 call vs actual) by region | Leadership trust |\n| % of open opportunities updated in the last 14 days | Pipeline freshness |\n| Agent suggestion acceptance rate by field | Agent quality and policy tuning |\n| Credit disputes raised per quarter | Fairness of the split policy |\n| Tender turnaround time | Commercial responsiveness |\n| Won tender revenue vs actual shipped volume | Quality of tender assumptions |",
+  "lessonsLearned": "- **Agree the split policy before building splits.** Technology can't settle a credit argument.\n- **Keep lanes in the pricing system**; summaries by service line were enough for forecasting.\n- A **per-field agent policy** won sellers' trust faster than all-or-nothing autonomy.\n- Show **won tender vs shipped volume**: tenders are promises, shipments are revenue.",
+  "tags": [
+    "agentforce",
+    "forecasting",
+    "opportunities",
+    "pipeline",
+    "integration"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Opportunity",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Tender_Id__c (External ID)",
+        "CurrencyIsoCode",
+        "Lane_Count__c",
+        "Contract_Start__c",
+        "Contract_Term_Months__c"
+      ],
+      "relationships": "Account (customer group); line items; splits; team",
+      "purpose": "One tender per customer group, summarised by service line."
+    },
+    {
+      "objectName": "OpportunityLineItem",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Product2Id (service line)",
+        "TotalPrice",
+        "Schedules"
+      ],
+      "relationships": "Opportunity, price book entry; revenue schedules",
+      "purpose": "Annual revenue per service line, scheduled over the contract term."
+    },
+    {
+      "objectName": "OpportunitySplit",
+      "kind": "STANDARD",
+      "keyFields": [
+        "SplitTypeId (Revenue, Overlay)",
+        "Country__c",
+        "SplitPercentage"
+      ],
+      "relationships": "Opportunity, User",
+      "purpose": "Origin/destination revenue credit and specialist overlay credit."
+    },
+    {
+      "objectName": "Volume_Actual__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Service_Line__c",
+        "Month__c",
+        "Revenue__c",
+        "Shipments__c"
+      ],
+      "relationships": "Lookup to Account",
+      "purpose": "Monthly shipped volume and revenue from the TMS, compared with tender assumptions."
+    },
+    {
+      "objectName": "DatedConversionRate",
+      "kind": "STANDARD",
+      "keyFields": [
+        "IsoCode",
+        "StartDate",
+        "ConversionRate"
+      ],
+      "relationships": "Used by Advanced Currency Management",
+      "purpose": "Daily exchange rates from Treasury for opportunity conversion."
+    },
+    {
+      "objectName": "Tender_Closed__e",
+      "kind": "PLATFORM_EVENT",
+      "keyFields": [
+        "Opportunity_Id__c",
+        "Tender_Id__c",
+        "Idempotency_Key__c"
+      ],
+      "relationships": "Published on closed-won",
+      "purpose": "Triggers customer onboarding in operations systems."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Tender summary from rate management",
+      "sourceSystem": "Rate management system",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "The rate system knows when a tender is priced, so it **calls in** to update Salesforce. **Remote Call-In** keeps Salesforce in sync without polling and without storing lanes.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Rate system calls Salesforce REST API (Composite) to upsert the tender summary and service-line products on Tender_Id__c",
+      "middleware": null,
+      "frequencyVolume": "On each tender submission or revision",
+      "errorHandlingRetry": "Rate system retries with backoff; the upsert is idempotent on Tender_Id__c and line keys; failures alert the tender desk.",
+      "securityAuth": "OAuth 2.0 client credentials (connected app) for a dedicated integration user limited to Opportunity and line items"
+    },
+    {
+      "name": "Customer credit check",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Finance system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "The seller needs the **current** credit position before committing terms, so it's **Request and Reply**, gated at a specific stage rather than every save.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Apex → Named Credential → finance credit API at the Proposal stage",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Per tender at stage change; on demand",
+      "errorHandlingRetry": "Timeout shows 'credit check pending' and blocks only the move to Negotiation until a result arrives.",
+      "securityAuth": "OAuth 2.0 client credentials; only limit and status returned"
+    },
+    {
+      "name": "Daily exchange rates",
+      "sourceSystem": "Treasury",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Rates change daily and must match Finance. A daily **batch** is the simple, auditable choice.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Daily file → integration → API inserts into DatedConversionRate",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Daily, active currencies",
+      "errorHandlingRetry": "Missing rates alert Finance; previous day's rate remains in effect.",
+      "securityAuth": "Integration user with permission to manage currencies"
+    },
+    {
+      "name": "Shipped volumes",
+      "sourceSystem": "Transport management system",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Account managers need **trends**, not shipments. Monthly **batch** aggregates keep Salesforce lean.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Monthly aggregates → Bulk API 2.0 upsert into Volume_Actual__c",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Monthly per customer group and service line",
+      "errorHandlingRetry": "Unmatched customer groups to a steward queue; totals reconciled with Finance.",
+      "securityAuth": "Write access to Volume_Actual__c only"
+    },
+    {
+      "name": "Customer onboarding on closed-won",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Operations systems",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Onboarding is a long operational process. **Fire and Forget** with status callbacks starts it immediately without coupling deal closure to operations systems.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Tender_Closed__e (Platform Event) → integration subscriber → onboarding workflow; status callback",
+      "middleware": "Integration platform",
+      "frequencyVolume": "Tens a month",
+      "errorHandlingRetry": "Idempotency key; failures alert the onboarding team; status visible on the opportunity.",
+      "securityAuth": "Publish-only permission for the event; callback user limited to onboarding fields"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Where tender lanes live",
+      "context": "Tenders contain hundreds to thousands of lanes that change through pricing rounds. Sellers need service-line totals and the forecast needs annual revenue over the term.",
+      "decision": "Should lanes be stored as opportunity products?",
+      "optionsConsidered": [
+        "Every lane as an opportunity line item",
+        "Service-line summary products with lanes kept in the rate system",
+        "A custom Lane object under the opportunity"
+      ],
+      "chosenOption": "Service-line summary products with lanes kept in the rate system",
+      "rationale": "The rate system is the system of record for lane pricing. Summaries by service line give the forecast what it needs, keep opportunity saves fast, and keep sensitive lane prices out of broad visibility.",
+      "tradeoffs": "- Sellers go to the rate system for lane detail (deep link from the opportunity).\n- Lane-level analytics happen in the rate system or the warehouse.\n- If lane-level negotiation tracking is later needed in CRM, a custom object with external storage would be revisited."
+    },
+    {
+      "title": "Credit split policy",
+      "context": "Origin and destination countries both work tenders; specialists support many tenders. Disputes block collaboration.",
+      "decision": "How is credit allocated?",
+      "optionsConsidered": [
+        "Opportunity owner gets all credit",
+        "Revenue splits by a fixed origin/destination policy plus overlay splits for specialists",
+        "Manual splits agreed per tender"
+      ],
+      "chosenOption": "Revenue splits by a fixed origin/destination policy plus overlay splits for specialists",
+      "rationale": "A published policy removes negotiation per deal. Revenue splits total 100% for country forecasts and commission; overlay splits recognise specialists without double-counting revenue.",
+      "tradeoffs": "- The policy is a business decision; exceptions need an approval path.\n- Split maintenance is automated when team members change, which needs testing.\n- Country forecasts depend on accurate split data, so splits lock after close."
+    },
+    {
+      "title": "AI field update policy",
+      "context": "Pipeline data is stale. A Pipeline Management agent can update fields from emails and calls, but sellers and leadership worry about AI changing the forecast.",
+      "decision": "How much autonomy should the pipeline agent have?",
+      "optionsConsidered": [
+        "Fully autonomous on all suggested fields",
+        "Suggestions only on all fields",
+        "Per-field policy: autonomous on next step and close date, suggestion-only on stage and amount, never on forecast category"
+      ],
+      "chosenOption": "Per-field policy: autonomous on next step and close date, suggestion-only on stage and amount, never on forecast category",
+      "rationale": "Low-risk, high-staleness fields get updated automatically, while forecast-moving fields stay under seller control. Every change carries source context, and acceptance rates tune the policy.",
+      "tradeoffs": "- Close-date changes still move the forecast between periods; monitored weekly.\n- Field history must cover agent-updated fields.\n- Less automation than full autonomy, but higher trust."
+    },
+    {
+      "title": "Currency handling",
+      "context": "Tenders are priced in many contract currencies; leadership forecasts in corporate currency; Finance wants rates consistent with its own.",
+      "decision": "How should currencies be handled?",
+      "optionsConsidered": [
+        "Corporate currency only on all opportunities",
+        "Multi-currency with static rates updated monthly",
+        "Multi-currency with dated exchange rates loaded daily from Treasury"
+      ],
+      "chosenOption": "Multi-currency with dated exchange rates loaded daily from Treasury",
+      "rationale": "Sellers work in contract currency, while forecasts convert using rates consistent with Finance and with the opportunity's close date.",
+      "tradeoffs": "- Dated rates apply to a limited set of objects and features; some reports use static rates [verify scope].\n- Rate loading becomes a daily operational dependency.\n- Currency choices are permanent once multi-currency is enabled."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Swap in your own numbers.\n\n\"I designed tender and pipeline management for a global logistics provider. Tenders covered thousands of lanes across many countries, credit was fought over between origin and destination, specialists got nothing, and the global forecast was a spreadsheet.\n\n**The design** treats each tender as an opportunity summarised by service line, with lanes kept in the rate management system, which updates Salesforce through the API. Opportunity teams carry origin, destination and specialist roles.\n\n**Three decisions mattered.** A **published split policy**: revenue splits for origin and destination, overlay splits for specialists. **Dated exchange rates** from Treasury, so the forecast matched Finance. And a **per-field policy for the Pipeline Management agent**: autonomous on next step and close date, suggestion-only on stage and amount, never on forecast category.\n\n**The outcome** was a fresher pipeline and a forecast leadership used. If I did it again, I'd get the split policy signed before building anything.\"",
+    "starStory": "#### Situation\nIn the first month of the pipeline agent pilot, sellers in two regions started rejecting most close-date updates, and one region asked to switch the agent off.\n\n#### Task\nFind out why, and decide whether to change the policy or the agent's inputs.\n\n#### Action\n- Reviewed rejected suggestions with Sales Ops: many came from internal email threads where colleagues speculated about dates.\n- Excluded internal-only threads from the agent's inputs and limited close-date suggestions to customer-sent emails and recorded customer calls.\n- Added the source snippet to each suggestion so sellers could see *why* in one click.\n- Published weekly acceptance rates by region and field.\n\n#### Result\nAcceptance rates rose over the following weeks, the region kept the agent on, and close-date freshness improved. The input-filtering rule was applied globally.",
+    "whatIdDoDifferently": "- Sign off the **split policy** with country leaders before design.\n- Pilot the agent with **customer-sent inputs only** from day one.\n- Put **won tender vs shipped volume** reporting in the first release.\n- Agree the forecast calendar and currency rules with Finance in discovery."
+  }
+}

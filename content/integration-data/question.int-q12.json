@@ -1,0 +1,40 @@
+{
+  "slug": "int-q12",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": true,
+  "order": 12,
+  "question": "Board scenario: a utility with SAP, a billing platform, a field workforce system and a data lake wants Salesforce as the customer engagement layer. Present the integration architecture.",
+  "summary": "Systems of record, API-led middleware, pattern per flow, events, data virtualization, security, monitoring, and phasing.",
+  "modelAnswer": "**1. Systems of record:** SAP (customers, contracts, assets), billing (accounts, invoices, payments), field workforce (work orders, appointments), data lake (consumption history). Salesforce owns engagement: cases, interactions, consent, and service requests.\n\n**2. Integration layer:** MuleSoft with **system APIs** per back end, **process APIs** (for example *move-in/move-out*), and **experience APIs** for Salesforce, the portal and the mobile app.\n\n**3. Flows and patterns**\n- Customer and contract master → **batch sync** nightly plus **events** for changes.\n- Balance and next bill → **request-reply** on page load (cached).\n- Move-in request from Salesforce → **fire-and-forget** process API; status back via **remote call-in**.\n- Outage and payment-failure alerts → **platform events** → console banners (**UI update**).\n- Meter readings and consumption history → **data virtualization** (external objects) or Data 360 for analytics.\n- Work orders → events between Salesforce (Field Service or the existing workforce system) and SAP.\n\n**4. Security:** inbound via External Client Apps (JWT bearer or client credentials) with least-privilege integration users; outbound via Named Credentials; no card data in Salesforce; encryption and event monitoring where regulated.\n\n**5. Operations:** correlation IDs end to end, central monitoring and alerting, replay and reconciliation jobs, and API limits dashboards.\n\n**6. Phasing:** start with read-only views and request-reply (quick value), then events and process APIs, then retire legacy point-to-point links.\n\n**Risks:** SAP performance for request-reply (cache), data quality in customer matching (MDM rules), event volumes (allocations).",
+  "keyPointsToHit": [
+    "Systems of record stated first",
+    "API-led layering",
+    "Pattern per flow, justified",
+    "Events for change and alerts",
+    "Security inbound and outbound",
+    "Monitoring, reconciliation, phasing and risks"
+  ],
+  "redFlagAnswers": [
+    "Copying everything into Salesforce",
+    "No middleware for five back ends",
+    "No error handling or monitoring story"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not put consumption history in Salesforce?",
+      "answer": "Volume (readings every 15 or 30 minutes per meter) would overwhelm storage and performance. Virtualize detail, sync summaries, and use the data lake or Data 360 for analytics."
+    },
+    {
+      "followUp": "How do you handle a customer who exists in SAP and billing with different IDs?",
+      "answer": "A master data rule (MDM or middleware cross-reference) maps IDs; Salesforce stores both external IDs on the account and middleware resolves them for each call."
+    }
+  ],
+  "tags": [
+    "integration",
+    "architecture",
+    "regulated"
+  ],
+  "implementation": null,
+  "concept": "integration-patterns"
+}

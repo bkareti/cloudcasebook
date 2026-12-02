@@ -1,0 +1,182 @@
+{
+  "slug": "state-benefits-modernisation",
+  "title": "Integrated benefits application for a state human services agency",
+  "summary": "A state agency offers one online application for energy assistance, childcare subsidy and emergency food support, with rules-based eligibility, caseworker review, authorised representatives and payments through the existing state payment system.",
+  "industry": "State government",
+  "scale": "Illustrative design parameters: about 300,000 applications a year, 1,200 caseworkers, peaks in winter and after policy announcements.",
+  "isComposite": true,
+  "order": 2,
+  "problemStatement": "Families filled in a separate paper or PDF form per program, repeating the same household and income information; caseworkers re-keyed it into three systems; decisions took weeks and were inconsistent between offices.",
+  "businessContext": "A state human services agency with a mainframe that calculates and pays some benefits, a separate childcare subsidy system, call centres, and obligations for accessibility, languages and fair hearings. Hosted in Government Cloud Plus because of the data handled [verify environment for your agency].",
+  "solution": "- **Benefit management:** programs, benefits, enrolments, benefit assignments and disbursements on standard objects.\n- **One combined application** (OmniScript and Discovery Framework) covering three programs, prefilled for returning constituents.\n- **Eligibility** in the Business Rules Engine with effective-dated versions; results and explanations stored on the application.\n- **Caseworker workspace:** household view, documents, verification tasks, decision reasons, notices.\n- **Authorised representatives** for guardians and advocates, with scoped access.\n- **Payments** remain in the state payment system; Salesforce sends approved disbursements and receives confirmations.\n- **Agentforce** answers program questions and checks application status for authenticated users.",
+  "landscapeDiagramMermaid": "flowchart LR\n  RES[Residents and representatives] --> PORT[LWR portal with state digital ID]\n  PORT --> PSS[Public Sector Solutions]\n  CW[Caseworkers] --> PSS\n  PSS --> BRE[Business Rules Engine]\n  PSS -->|request-reply| VER[(Income and identity verification services)]\n  PSS -->|batch| MF[(Mainframe payments)]\n  MF -->|confirmations| PSS\n  PSS -->|events| CC[(Childcare subsidy system)]\n  AG[AI agent] --> PSS",
+  "dataModelDiagramMermaid": "erDiagram\n  HOUSEHOLD ||--o{ PERSON_ACCOUNT : members\n  PERSON_ACCOUNT ||--o{ INDIVIDUAL_APPLICATION : submits\n  INDIVIDUAL_APPLICATION ||--o{ APPLICATION_PARTICIPANT : includes\n  PROGRAM ||--o{ BENEFIT : offers\n  PERSON_ACCOUNT ||--o{ PROGRAM_ENROLLMENT : \"enrolled in\"\n  PROGRAM_ENROLLMENT ||--o{ BENEFIT_ASSIGNMENT : receives\n  BENEFIT_ASSIGNMENT ||--o{ BENEFIT_DISBURSEMENT : pays",
+  "securityAndSharing": "- Internal OWD Private; caseworkers see applications for their region and program through sharing rules on region and program fields; supervisors through the role hierarchy.\n- Restricted households (for example address confidentiality) owned by a restricted queue with explicit shares.\n- Portal users see their own household's applications through sharing sets; representatives through a relationship record with scope and expiry checked in Apex `with sharing` and user mode.\n- Shield encryption on identifiers and income details; Event Monitoring retained for the audit period; sandboxes masked.",
+  "ldvAndPerformance": "- Disbursements grow by roughly the caseload every month; older disbursements archived after the retention-defined period with a read-only view.\n- Person accounts owned by a set of integration-owner users spread by region to avoid ownership skew.\n- Load tested for winter peaks and policy announcement spikes; eligibility checks run in Integration Procedures with timeouts on external verification.",
+  "governanceAndDevOps": "Policy analysts own decision matrices with regression test packs per version; a change advisory board approves rule versions and effective dates; quarterly accessibility audits; releases avoid peak application months.",
+  "outcomesMetrics": "Measured: share of applications submitted online, time from application to decision per program, decisions overturned on appeal, re-keying eliminated, call volumes for status questions, and agent containment rate.",
+  "lessonsLearned": "Rule ownership and test packs were the critical path, not the build. Make the mainframe boundary explicit to caseworkers: 'approved' and 'paid' are different statuses owned by different systems.",
+  "tags": [
+    "public-sector",
+    "benefits",
+    "business-rules",
+    "portal"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "IndividualApplication",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Rule_Version__c",
+        "Eligibility_Explanation__c",
+        "Submitted_Channel__c"
+      ],
+      "relationships": "Lookup to person account; participants; program applications.",
+      "purpose": "The combined application."
+    },
+    {
+      "objectName": "ProgramEnrollment",
+      "kind": "STANDARD",
+      "keyFields": [
+        "ProgramId",
+        "Status",
+        "StartDate",
+        "Redetermination_Due__c"
+      ],
+      "relationships": "Lookup to account and program.",
+      "purpose": "Enrolment per program."
+    },
+    {
+      "objectName": "BenefitAssignment",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Amount",
+        "Frequency",
+        "TotalAmount"
+      ],
+      "relationships": "Lookup to enrolment and benefit.",
+      "purpose": "Approved benefit and schedule."
+    },
+    {
+      "objectName": "BenefitDisbursement",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Amount",
+        "Status",
+        "Payment_Confirmation__c"
+      ],
+      "relationships": "Lookup to benefit assignment.",
+      "purpose": "Each payment sent to the mainframe."
+    },
+    {
+      "objectName": "Representative_Scope__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Representative__c",
+        "Constituent__c",
+        "Scope__c",
+        "Expires__c"
+      ],
+      "relationships": "Lookups to person accounts.",
+      "purpose": "What an authorised representative may do and until when (used only if the standard representative features don't fit) [verify standard capability]."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Income and identity verification",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "State and federal verification services",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Verification during application reduces caseworker effort and fraud.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST and SOAP system APIs",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Tens of thousands of calls a day at peak.",
+      "errorHandlingRetry": "Timeouts route to manual verification tasks; responses logged for audit.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Disbursements to payment system",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Mainframe payment system",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "The mainframe accepts payment instructions as a nightly file.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "File generated by integration layer from disbursement records",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly; hundreds of thousands of rows a month.",
+      "errorHandlingRetry": "Control totals; rejected rows returned and turned into tasks.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Payment confirmations",
+      "sourceSystem": "Mainframe payment system",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Constituents and caseworkers need to see what was actually paid.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 upsert by disbursement external ID",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly.",
+      "errorHandlingRetry": "Unmatched confirmations reported; retries next run.",
+      "securityAuth": "Integration layer calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Childcare enrolments",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Childcare subsidy system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "The childcare system manages providers and attendance; it needs approved enrolments.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform events via Pub/Sub API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Replay from last replay ID; acknowledgements written back.",
+      "securityAuth": "Integration layer calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Who decides eligibility",
+      "context": "The mainframe already calculated some benefits; new programs had no system.",
+      "decision": "Business Rules Engine decides the three programs in scope; mainframe keeps calculating payments for legacy programs.",
+      "optionsConsidered": [
+        "Mainframe decides all",
+        "Business Rules Engine decides programs in scope"
+      ],
+      "chosenOption": "Business Rules Engine decides programs in scope",
+      "rationale": "Faster policy changes and explainable decisions for the new single application.",
+      "tradeoffs": "Two rule locations during transition; documented boundaries."
+    },
+    {
+      "title": "Single application vs separate forms",
+      "context": "Families applied to several programs separately.",
+      "decision": "One combined application with program-specific sections shown only when relevant.",
+      "optionsConsidered": [
+        "Separate forms per program",
+        "One combined application"
+      ],
+      "chosenOption": "One combined application",
+      "rationale": "Families enter shared data once; rules decide which sections apply.",
+      "tradeoffs": "More complex form testing and versioning."
+    },
+    {
+      "title": "Archive disbursements",
+      "context": "Monthly disbursements accumulate quickly.",
+      "decision": "Archive older disbursements after the retention-defined period with read-only access.",
+      "optionsConsidered": [
+        "Keep all in Salesforce",
+        "Archive after retention period"
+      ],
+      "chosenOption": "Archive after retention period",
+      "rationale": "Controls storage and keeps queries fast.",
+      "tradeoffs": "Old payment history needs a separate view."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A state human services agency replaced three separate benefit applications with one online application. We used Public Sector Solutions benefit management, OmniScripts with the Discovery Framework, effective-dated eligibility in the Business Rules Engine, scoped authorised representatives, and kept payments in the mainframe through nightly files and confirmations.",
+    "starStory": "Situation: a policy change raised income limits from 1 October while applications submitted in September were still being decided. Task: apply the right rule to each application. Action: effective-dated decision matrix versions, with the application's submission date driving version selection, plus test packs for both. Result: no manual recalculation and consistent decisions.",
+    "whatIdDoDifferently": "Agree the eligibility rule ownership model and testing approach in the first month, and design 'approved' versus 'paid' statuses with caseworkers early."
+  }
+}

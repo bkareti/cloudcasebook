@@ -1,0 +1,35 @@
+{
+  "slug": "rm-q22",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 22,
+  "question": "Separate product per variant, or one product with attributes?",
+  "summary": "Attributes when variants share pricing logic and lifecycle; separate products when selling model, fulfilment, accounting or lifecycle differ.",
+  "modelAnswer": "| Use attributes | Use separate products |\n|---|---|\n| Same selling model | Different selling model |\n| Pricing differs by attribute rules | Completely different pricing |\n| Same fulfilment and accounting | Different fulfilment or GL treatment |\n| Avoids SKU explosion | Clear reporting by product needed |\n\nClassifications keep attributes consistent across similar products.",
+  "keyPointsToHit": [
+    "Attribute criteria",
+    "Separate product criteria",
+    "SKU explosion",
+    "Classifications"
+  ],
+  "redFlagAnswers": [
+    "Always one product per variant"
+  ],
+  "followUps": [
+    {
+      "followUp": "How does reporting work with attributes?",
+      "answer": "Report on attribute values stored on quote and order lines and assets."
+    },
+    {
+      "followUp": "Can attributes drive price?",
+      "answer": "Yes, through attribute-based pricing elements."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "product-catalog-management"
+}

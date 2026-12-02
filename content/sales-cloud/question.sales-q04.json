@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q04",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 4,
+  "question": "Role hierarchy and sharing rules, or Enterprise Territory Management? When do you introduce territories?",
+  "summary": "Ownership-based access vs coverage-based access; triggers for ETM; costs of each; a combined design.",
+  "modelAnswer": "**The real question is whether access and forecast roll-up should follow *who owns* a record or *who covers* the customer.**\n\n| Role hierarchy + sharing rules | Enterprise Territory Management |\n|---|---|\n| Access follows the **owner** and their managers | Access follows **coverage**: every user in the account's territories |\n| Simple, understood by everyone, cheap to run | Several people from different teams can cover one account without owning it |\n| Realignment means **changing owners** (data changes, history noise) | Realignment means **re-running rules** in a new model |\n| Forecasts roll up the **role hierarchy** | **Territory forecasts** roll up the territory hierarchy |\n\n**Signals that justify ETM:**\n- Accounts are covered by **several roles** (geography plus industry plus product overlay).\n- **Annual realignment** is significant and you want to model next year's coverage while this year's is still active (planning vs active models).\n- The **forecast** must roll up by territory, not by reporting line.\n- Coverage depends on account attributes (country, segment, size) that rules can express.\n\n**The costs of ETM:** more concepts for admins and users; opportunity territory assignment needs a filter (Apex) to pick one territory; rule runs and activation are **asynchronous** and trigger **sharing recalculation**; and account assignments are data, which complicates deployments.\n\n**What I usually recommend:** keep the role hierarchy for management reporting lines and ownership. Add ETM when coverage diverges from ownership. Keep the OWD for Account and Opportunity **Private** (or Read for Account where appropriate), and let territories grant access.",
+  "keyPointsToHit": [
+    "Ownership-based vs coverage-based access",
+    "Concrete triggers: multiple coverers, realignment, territory forecasts",
+    "Planning vs active model",
+    "Opportunity territory assignment filter",
+    "Asynchronous rule runs and sharing recalculation",
+    "The role hierarchy still exists alongside ETM"
+  ],
+  "redFlagAnswers": [
+    "'ETM replaces the role hierarchy'",
+    "Introducing ETM because 'we have regions'",
+    "Not knowing that one opportunity gets one territory",
+    "Running realignment mid-quarter without a freeze"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you run the annual realignment safely?",
+      "answer": "Build next year's model in **Planning**, run the rules, review the coverage gaps with Sales Ops, communicate a freeze window, activate out of hours, monitor sharing recalculation, then re-run opportunity territory assignment. Archive the old model for history."
+    },
+    {
+      "followUp": "What happens to open opportunities when an account changes territory?",
+      "answer": "They don't automatically follow. The opportunity territory assignment job has to be re-run (or the filter logic invoked). Decide the policy first: do open deals move with the account, or stay with the rep who built them until close?"
+    }
+  ],
+  "tags": [
+    "territories",
+    "sharing",
+    "forecasting"
+  ],
+  "implementation": null,
+  "concept": "sales-territories"
+}

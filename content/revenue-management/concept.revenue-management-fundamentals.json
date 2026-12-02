@@ -1,0 +1,34 @@
+{
+  "slug": "revenue-management-fundamentals",
+  "title": "Revenue Management fundamentals: the quote-to-cash platform",
+  "summary": "What Revenue Management is, its capabilities from catalog to collections, how it is built on core with standard objects and business APIs, the naming history, licensing at a high level, and what makes it different from CPQ.",
+  "theme": "Foundations",
+  "order": 1,
+  "simpleExplanation": "**Revenue Management** manages the whole **revenue lifecycle**: what you sell, how it's priced and configured, how deals are quoted, contracted, ordered, fulfilled, changed over time, billed and collected.\n\n**Capabilities**\n| Area | Capability |\n|---|---|\n| Sell | **Product Catalog Management**, **Product Configurator**, **Salesforce Pricing**, **Transaction Management** (quotes and orders), approvals, documents |\n| Deliver | **Dynamic Revenue Orchestrator (DRO)**, **assets** and their lifecycle |\n| Consume | **Usage Management** and **Rate Management** |\n| Collect | **Billing** (Revenue Cloud Billing): schedules, invoices, payments, collections, accounting data |\n\n**Architecture**\n- Built **on core**: standard objects, Flow, permission sets, reports. No separate managed package.\n- **API-first**: business APIs and invocable actions (for example Product Discovery, pricing and Place Sales Transaction) so web, partner, commerce and agent channels use the same logic.\n- **Context service**: pricing, configuration and billing work on a shared context, not directly on records.\n- **Composable**: start with the parts you need.\n\n**Names**: Revenue Lifecycle Management → Revenue Cloud Advanced → Agentforce Revenue Management → **Revenue Management**. Documentation still says Revenue Cloud in places.",
+  "analogy": "Revenue Management is a **railway line from order to cash**: stations for catalog, quote, order, fulfilment and invoice, all on one track gauge (the data model), so the train doesn't have to change at every station.",
+  "example": "A software company sells a platform subscription, add-on modules and API usage. Sellers configure and price on quotes; partners use the same catalog via APIs; the order becomes assets with billing schedules; usage is rated monthly; invoices and payments are tracked, and finance posts summaries to the ERP.",
+  "diagramMermaid": "flowchart LR\n  SELL[Catalog, configure, price, quote] --> DELIVER[Order, orchestrate, assets]\n  DELIVER --> CONSUME[Usage and rating]\n  DELIVER --> COLLECT[Billing, payments, collections]\n  CONSUME --> COLLECT\n  DELIVER -->|amend, renew| SELL",
+  "keyPoints": [
+    "Covers **catalog to collections** on one data model.",
+    "**Core platform**, standard objects, **API-first**, composable.",
+    "**Context service** underpins pricing, configuration and billing.",
+    "**Assets** drive amendments and renewals.",
+    "Current name: **Revenue Management**; Billing is a related licence."
+  ],
+  "limitsAndGotchas": "- Many configuration items are **data records**, not metadata; deployment needs a sequence (see DevOps).\n- Feature coverage is still growing; check gaps against requirements, especially vs mature CPQ customisations [verify].\n- Licensing is split across products (for example billing separately); confirm what's owned [verify].",
+  "interviewAngle": "Show the **lifecycle**, the **core and API-first architecture**, and one **difference from CPQ** that matters to the customer.",
+  "tags": [
+    "revenue",
+    "architecture"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why does 'API-first' matter?",
+      "answer": "Every channel (seller UI, partner portal, web store, agent) uses the same pricing and transaction logic instead of duplicating it."
+    },
+    {
+      "followUp": "What's the biggest mindset change from CPQ?",
+      "answer": "Logic lives in standard objects, pricing procedures, constraint models and APIs rather than in managed package records and a JavaScript plugin."
+    }
+  ]
+}

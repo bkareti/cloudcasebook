@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q13",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "The portal slows down badly on the day bills are issued. What do you investigate and change?",
+  "summary": "Front end, cacheability, Apex queries, callouts to billing, sharing, load testing and peak planning.",
+  "modelAnswer": "- **Front end:** LWR? Are pages light? Are images and scripts optimised?\n- **Data access:** uncached Apex on every page view, non-selective queries, large related lists.\n- **Callouts:** bill retrieval from SAP: timeouts, middleware caching, rate limiting.\n- **Sharing:** account skew or role-based sharing for millions of users.\n- **Peaks:** load tests at bill-run volumes; spread notifications over the day; queue non-urgent work.\n\n**Changes:** cacheable reads, middleware cache for bills, shorter timeouts with fallbacks, staggered bill notifications, and peak load testing before each change.",
+  "keyPointsToHit": [
+    "Front end and LWR",
+    "Cacheable Apex and selective queries",
+    "Back-end callouts and caching",
+    "Sharing at scale",
+    "Load testing and peak planning"
+  ],
+  "redFlagAnswers": [
+    "Asking Salesforce for more capacity first",
+    "No measurement"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why stagger bill notifications?",
+      "answer": "Sending millions of emails at once creates a login spike; staggering flattens the peak without changing the customer experience much."
+    },
+    {
+      "followUp": "How do you test peak load safely?",
+      "answer": "In a full sandbox with production-like data and agreed load testing, measuring response times and limits."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "ldv"
+  ],
+  "implementation": "utility-customer-portal",
+  "concept": "site-performance-scale"
+}

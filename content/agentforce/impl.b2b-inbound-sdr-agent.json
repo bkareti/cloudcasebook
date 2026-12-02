@@ -1,0 +1,155 @@
+{
+  "slug": "b2b-inbound-sdr-agent",
+  "title": "Inbound lead qualification and follow-up agent for a B2B software company",
+  "summary": "A software company uses an SDR-style agent to answer inbound leads by email and web chat, qualify them against criteria, book meetings, and follow up over weeks, with guardrails on claims and consent.",
+  "industry": "Technology",
+  "scale": "Illustrative design parameters: 15,000 inbound leads a month, 40 human SDRs, 120 account executives.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Inbound leads waited hours or days for a response; SDRs spent time on low-fit leads; follow-up was inconsistent.",
+  "businessContext": "A B2B SaaS vendor with Sales Cloud, Marketing Cloud, Data 360, a product documentation site and a scheduling tool.",
+  "solution": "- **SDR agent** responds to new leads within minutes by email or chat.\n- **Qualification** criteria in Agent Script (company size, region, use case, timeline) with enrichment from Data 360 and firmographic data.\n- **Answers** grounded in product docs and approved messaging; no pricing promises or roadmap claims.\n- **Meeting booking** via scheduling action; hand-off to the right AE with a summary.\n- **Long-horizon follow-up** for unresponsive good-fit leads over three weeks with stop conditions [verify long-horizon availability].\n- **Consent** and unsubscribe respected; frequency caps.",
+  "landscapeDiagramMermaid": "flowchart LR\n  LEAD[New lead] --> AG[SDR agent]\n  AG --> D360[Data 360 enrichment]\n  AG --> DOCS[Product docs retriever]\n  AG -->|qualify| SCR[Agent Script criteria]\n  AG -->|book| CAL[Scheduling tool]\n  AG -->|hand-off| AE[Account executive]\n  AG --> FU[Follow-up schedule]",
+  "dataModelDiagramMermaid": "erDiagram\n  LEAD ||--o{ TASK : \"follow-ups\"\n  LEAD ||--o| EVENT : \"meeting booked\"\n  LEAD ||--o{ EMAIL_MESSAGE : \"agent emails\"\n  LEAD }o--|| CAMPAIGN : \"source\"",
+  "securityAndSharing": "Agent user can read and update leads, create tasks and events, and send emails from a shared sender identity; no access to opportunities or contracts. Unsubscribed leads are excluded by script.",
+  "ldvAndPerformance": "Burst handling after webinars via queued processing; email sending throttled to deliverability limits.",
+  "governanceAndDevOps": "Marketing approves messaging snippets; sales operations owns qualification criteria; weekly review of transcripts and booked-meeting quality.",
+  "outcomesMetrics": "Measured: time to first response, meeting booking rate, AE-accepted meetings, unsubscribe and complaint rates, and pipeline from agent-handled leads.",
+  "lessonsLearned": "AE acceptance of meetings was the metric that mattered; tightening criteria improved acceptance more than raising volume.",
+  "tags": [
+    "agentforce",
+    "leads",
+    "agent-design"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Lead",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Fit_Score__c",
+        "Agent_Stage__c",
+        "Next_Followup__c"
+      ],
+      "relationships": "Related to campaign.",
+      "purpose": "Inbound leads handled by the agent."
+    },
+    {
+      "objectName": "Task",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Type",
+        "ActivityDate"
+      ],
+      "relationships": "Related to lead.",
+      "purpose": "Follow-up activities."
+    },
+    {
+      "objectName": "Event",
+      "kind": "STANDARD",
+      "keyFields": [
+        "StartDateTime",
+        "Owner"
+      ],
+      "relationships": "Related to lead.",
+      "purpose": "Booked meetings."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Firmographic enrichment",
+      "sourceSystem": "Enrichment provider",
+      "targetSystem": "Salesforce",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Qualification needs company size and industry.",
+      "direction": "INBOUND",
+      "protocolOrApi": "API action",
+      "middleware": null,
+      "frequencyVolume": "Per lead.",
+      "errorHandlingRetry": "Fallback to asking the lead.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Scheduling",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Scheduling tool",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Book meetings in the AE's calendar.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "API action",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Offer alternate times on failure.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Email",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Email delivery",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Agent emails must respect deliverability and consent.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform email with sender identity",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Bounces and complaints suppress the lead.",
+      "securityAuth": "Authenticated sending domain."
+    },
+    {
+      "name": "Marketing consent",
+      "sourceSystem": "Marketing Cloud",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Unsubscribes must stop agent emails.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Sync of preferences",
+      "middleware": null,
+      "frequencyVolume": "Near real time.",
+      "errorHandlingRetry": "Daily reconciliation.",
+      "securityAuth": "Connector integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Qualification logic",
+      "context": "Sales ops needs consistent criteria.",
+      "decision": "Deterministic criteria in Agent Script; LLM gathers answers conversationally.",
+      "optionsConsidered": [
+        "LLM judges fit",
+        "Scripted criteria"
+      ],
+      "chosenOption": "Scripted criteria",
+      "rationale": "Consistent, explainable qualification.",
+      "tradeoffs": "Criteria updates need deployment."
+    },
+    {
+      "title": "Claims and pricing",
+      "context": "Risk of the agent overpromising.",
+      "decision": "Answers limited to approved docs; pricing questions handed to AEs.",
+      "optionsConsidered": [
+        "Agent answers pricing",
+        "Hand off pricing"
+      ],
+      "chosenOption": "Hand off pricing",
+      "rationale": "Avoids inaccurate commitments.",
+      "tradeoffs": "Some leads wait for an AE."
+    },
+    {
+      "title": "Follow-up duration",
+      "context": "Good-fit leads often go quiet.",
+      "decision": "Three-week follow-up with stop conditions.",
+      "optionsConsidered": [
+        "Single follow-up",
+        "Long-horizon follow-up"
+      ],
+      "chosenOption": "Long-horizon follow-up",
+      "rationale": "Recovers leads without SDR effort.",
+      "tradeoffs": "Needs careful frequency caps and monitoring."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A SaaS company used an SDR agent to respond to inbound leads in minutes, qualify them with scripted criteria, answer from approved docs, book meetings with the right AE, and follow up over three weeks with stop conditions and consent controls.",
+    "starStory": "Situation: AEs rejected many agent-booked meetings. Task: improve quality. Action: tightened scripted criteria, added a timeline question and reviewed transcripts with AEs. Result: acceptance improved while volume fell slightly, increasing pipeline per meeting.",
+    "whatIdDoDifferently": "Agree acceptance criteria with AEs before launch and measure accepted meetings, not booked ones."
+  }
+}

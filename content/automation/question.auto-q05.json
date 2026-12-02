@@ -1,0 +1,37 @@
+{
+  "slug": "auto-q05",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Design the automation for case escalation: priority defaults, VIP notifications, an SLA reminder and a callout to a warranty system.",
+  "summary": "Before-save defaults, after-save notifications with fault paths, scheduled path reminder, async path callout, order and logging.",
+  "modelAnswer": "| Need | Automation |\n|---|---|\n| Priority and category defaults | **Before-save** flow: entry on create or when `Product` changes |\n| VIP notification | **After-save** flow: entry when `Account.Tier = VIP` and case created; send notification and create a task |\n| SLA reminder | **Scheduled path** on the same after-save flow: 2 hours before the target time, notify the queue supervisor if still open |\n| Warranty check | **Asynchronous path** calling an invocable Apex action (or External Services) through a Named Credential; writes the result back |\n\n**Cross-cutting:** trigger order on the two flows, fault paths logging to an error object, entry conditions that avoid re-running on every edit, and Flow tests with bulk records.",
+  "keyPointsToHit": [
+    "Before-save for defaults",
+    "After-save for notifications",
+    "Scheduled path for SLA",
+    "Async path for callout",
+    "Order, fault paths, tests"
+  ],
+  "redFlagAnswers": [
+    "Callout in the immediate path",
+    "After-save updating the same case's priority"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if the warranty callout fails?",
+      "answer": "The async path's fault path logs the error and sets a 'Warranty check failed' flag, and a retry mechanism (scheduled flow or Queueable with Finalizer) tries again."
+    },
+    {
+      "followUp": "Why not use entitlements for the SLA reminder?",
+      "answer": "If milestones are already used, use milestone warning actions instead; a scheduled path is a lighter alternative when entitlements aren't in place."
+    }
+  ],
+  "tags": [
+    "automation",
+    "sla"
+  ],
+  "implementation": null,
+  "concept": "record-triggered-flow-design"
+}

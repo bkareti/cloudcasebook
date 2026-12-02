@@ -1,0 +1,39 @@
+{
+  "slug": "sc-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "Walk me through the Case lifecycle. How would you design statuses, record types and support processes?",
+  "summary": "Few, stage-based statuses that drive SLAs, capacity and reporting; record types only where the process genuinely differs.",
+  "modelAnswer": "- **Lifecycle:** New → Working → (Waiting on Customer / Escalated) → Closed, with a defined reopen policy. Each status is flagged open or closed, which drives `IsClosed`.\n- **Statuses describe stage, not team.** *Who* is handled by owner and queues, *where* by status. Keep the list short, because statuses feed:\n  - SLA pausing (`IsStopped` from *Waiting on Customer*),\n  - Omni-Channel status-based capacity,\n  - reporting (backlog by stage).\n- **Record types** only where the process, layout or statuses genuinely differ (complaint vs service request vs technical support). Each record type maps to a **support process** that limits the status values it can use.\n- **Collaboration and structure:**\n  - Case Teams for role-based access without ownership changes.\n  - Parent/child for related issues such as an outage master.\n  - Merge for duplicates (up to 3, irreversible).\n- **Automation hooks:** creation (classification, entitlement), status changes (SLA pause/resume, capacity), closure (milestone completion, survey).",
+  "keyPointsToHit": [
+    "Stage-based statuses with an open/closed flag",
+    "Ownership vs status separation",
+    "Record type → support process",
+    "Statuses drive SLAs, capacity and reporting",
+    "Parent/child vs merge",
+    "Reopen policy"
+  ],
+  "redFlagAnswers": [
+    "One status per team",
+    "Dozens of record types for routing purposes",
+    "Not knowing support processes exist",
+    "No reopen policy"
+  ],
+  "followUps": [
+    {
+      "followUp": "How many record types is too many?",
+      "answer": "When record types differ only in routing or ownership, they're too many. Record types should reflect genuinely different processes, layouts or status sets. Use fields and routing logic for everything else; each extra record type multiplies page layouts, validation and test effort."
+    },
+    {
+      "followUp": "How do statuses interact with Omni-Channel?",
+      "answer": "With status-based capacity, the service channel maps status values to in-progress, completed and (in Enhanced Omni-Channel) paused. Waiting statuses can then release or pause capacity, so status design directly affects agent throughput."
+    }
+  ],
+  "tags": [
+    "lifecycle"
+  ],
+  "implementation": null,
+  "concept": "case-lifecycle"
+}

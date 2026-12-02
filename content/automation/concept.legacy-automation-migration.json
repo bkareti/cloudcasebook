@@ -1,0 +1,35 @@
+{
+  "slug": "legacy-automation-migration",
+  "title": "Migrating legacy automation: Workflow Rules and Process Builder to Flow",
+  "summary": "End of support for Workflow Rules and Process Builder, the Migrate to Flow tool and its limits, consolidation instead of one-to-one conversion, testing and cut-over.",
+  "theme": "Approvals and orchestration",
+  "order": 7,
+  "simpleExplanation": "**Status:** Workflow Rules and Process Builder reached **end of support on 31 December 2025**. New ones can't be created; existing ones may still run, but there are **no fixes or support**. Migrate them to Flow.\n\n**Migrate to Flow tool:** converts many workflow rules and processes into record-triggered flows (criteria, field updates, email alerts, scheduled actions). Some actions or patterns need manual rebuilding [verify current coverage].\n\n**Better than one-to-one conversion: consolidate**\n1. **Inventory** all workflow rules, processes, flows and triggers per object.\n2. **Classify** each action: same-record field update (→ **before-save** flow), related records or emails (→ after-save), time-based (→ **scheduled paths**), callouts (→ async path or Apex).\n3. **Consolidate** into a small number of focused flows per object with **trigger order**; remove dead or duplicate logic.\n4. **Test** with bulk data and compare results with the old automation in a sandbox.\n5. **Cut over:** deploy flows inactive, then in one release activate flows and deactivate the old automation together. Monitor errors after go-live.\n\nRemember **time-based workflow actions** already queued: decide whether to let them finish or recreate them as scheduled paths.",
+  "analogy": "Moving house: the tool packs each room's boxes as they are (one-to-one conversion). A good move **sorts while packing**: throw away what you don't use, put kitchen items together, and label boxes for the right room in the new house (consolidated flows per object).",
+  "example": "Account object with 9 workflow rules and 3 processes:\n- 6 same-record field updates → one **before-save** flow *Account – Field Defaults*.\n- 3 email alerts and a task → one **after-save** flow *Account – Notifications*.\n- 2 time-based reminders → **scheduled paths** on the notifications flow.\n- 1 process calling an Apex invocable → kept as an after-save flow calling the same action.\nResult: 2 flows instead of 12 automations, with explicit order, fault paths and Flow tests.",
+  "diagramMermaid": "flowchart LR\n  I[Inventory per object] --> CL[Classify actions]\n  CL --> BS[Before-save: same-record updates]\n  CL --> AS[After-save: related records, emails]\n  CL --> SP[Scheduled paths: time-based]\n  CL --> AP[Async path or Apex: callouts]\n  BS & AS & SP & AP --> T[Bulk tests, compare results]\n  T --> CO[Cut over: activate flows, deactivate legacy]",
+  "keyPoints": [
+    "Workflow Rules and Process Builder: **end of support 31 Dec 2025**.",
+    "**Migrate to Flow** tool helps, but **consolidation** gives better results.",
+    "Map actions to **before-save, after-save, scheduled paths, async**.",
+    "**Inventory** all automation per object, including triggers.",
+    "**Test with bulk data** and compare outcomes.",
+    "**Atomic cut-over**: activate new, deactivate old in one release."
+  ],
+  "limitsAndGotchas": "- Running old and new automation at the same time causes **double updates and emails**.\n- Converted flows inherit poor old designs (for example several flows updating the same field); review them.\n- Pending time-based workflow actions need a decision before deactivation.\n- Managed packages may still contain workflow rules; vendors must migrate them.",
+  "interviewAngle": "\"How would you migrate legacy automation?\" is common in 2026. Give the **inventory → classify → consolidate → test → cut-over** sequence, and mention that the tool is a starting point, not the design.",
+  "tags": [
+    "automation",
+    "governance"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not just run the Migrate to Flow tool on everything?",
+      "answer": "It converts one-to-one, so you end up with many flows per object, no clear order and the same old inefficiencies. Use it to speed up conversion, then consolidate and test."
+    },
+    {
+      "followUp": "How do you prove the new flows behave the same?",
+      "answer": "Run the same test data through both in sandboxes (old automation active vs new flows active) and compare resulting field values, records created and emails sent, including bulk scenarios."
+    }
+  ]
+}

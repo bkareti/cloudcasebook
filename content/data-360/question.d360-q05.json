@@ -1,0 +1,37 @@
+{
+  "slug": "d360-q05",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Calculated insight vs streaming insight: when do you use each?",
+  "summary": "CI for scheduled SQL metrics over history; streaming insights for time-window counts on events as they arrive.",
+  "modelAnswer": "- **Calculated insight:** SQL with dimensions and measures over DMOs, refreshed on a schedule. Lifetime value, order counts, days since purchase.\n- **Streaming insight:** aggregations over **time windows** on engagement data as it arrives. \"3 declines in 1 hour\", \"5 product views today\".\n- CIs feed segments, graphs and CRM; streaming insights usually trigger **data actions** and real-time journeys.\n- Cost: heavy CIs refreshed too often waste credits; streaming insights must be tuned to avoid floods.",
+  "keyPointsToHit": [
+    "Scheduled vs real-time",
+    "SQL vs windows",
+    "Use cases",
+    "Consumers",
+    "Cost"
+  ],
+  "redFlagAnswers": [
+    "Using a CI for real-time alerts",
+    "Streaming insight for lifetime value"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you combine them?",
+      "answer": "Yes: a daily CI for long-term value plus a streaming insight for recent behaviour, both in a data graph."
+    },
+    {
+      "followUp": "What about late events?",
+      "answer": "Design windows and event-time handling so late arrivals don't trigger wrong alerts."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "analytics"
+  ],
+  "implementation": null,
+  "concept": "insights-semantics"
+}

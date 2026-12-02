@@ -1,0 +1,36 @@
+{
+  "slug": "case-ldv-archiving-sharing",
+  "title": "Case data volume, archiving and sharing at scale",
+  "summary": "LDV for Case: selectivity, skinny tables, ownership and parent skew, sharing recalculation, and archive options (Salesforce Archive, Big Objects, off-platform with Salesforce Connect).",
+  "theme": "Operate and scale",
+  "order": 14,
+  "simpleExplanation": "Service orgs grow fast: cases, `EmailMessage` rows, feed items and files. **Large data volume (LDV)** problems show up as slow list views, timeouts, record locking and long sharing recalculations.\n\n**Performance levers**\n\n- **Selective queries.** The optimiser uses an index only when the filter is selective. For a **standard index**, under 30% of the first million records and 15% after, capped at 1M. For a **custom index**, 10% and 5%, capped at 333,333. Use the Query Plan tool.\n- **Custom indexes** (requested from Support or deployed for some field types) and **skinny tables** (enabled by Support).\n- **Avoid data skew**: over about 10,000 child records under one parent (account or lookup skew), or one owner holding over about 10,000 records (ownership skew), causes locking and sharing recalculation pain.\n- **Sharing**: Private OWD with role-based access is normal for cases. Watch role-hierarchy depth, queue ownership and the number of sharing rules. Deferred sharing calculation (enabled by Support) helps during big loads.\n\n**Archiving options**\n\n| Option | What it is |\n|---|---|\n| **Salesforce Archive** | Native product: archive and purge policies, retention periods, in-context viewing and restore |\n| **Big Objects** | On-platform, massive scale, index-based queries, no standard UI |\n| **Off-platform + Salesforce Connect** | A data lake or warehouse, read back in context via external objects (OData) |",
+  "analogy": "A **busy office's filing system**.\n\n- Indexes are the drawer labels: they only help if you ask for a small, specific set of folders.\n- Skew is one overloaded cabinet that everyone queues at.\n- Archiving moves old folders to off-site storage. Salesforce Archive is the provider who still lets you look up a folder from your desk, and an external data lake is your own warehouse with a delivery van (Salesforce Connect).",
+  "example": "**A telco with tens of millions of closed cases.**\n\n1. **Diagnose:** slow list views were non-selective (\"All Closed Cases\") and one integration user owned millions of cases (ownership skew).\n2. **Fix the live org:**\n   - Selective list views filtered on owner or queue plus a date.\n   - A custom index on `External_Ref__c`.\n   - Integration-created cases spread across queues, and closed cases left owned by the closing agent.\n3. **Policy with Legal:** keep 24 months live. Retain longer per regulation.\n4. **Archive:** closed cases older than 24 months, with EmailMessages and files, go to the data lake via Bulk API 2.0. After count and checksum reconciliation, they're hard-deleted in Salesforce.\n5. **Read path:** agents see archived history as a read-only related list via Salesforce Connect.",
+  "diagramMermaid": "flowchart LR\n  LIVE[(Live org<br/>last 24 months)] -->|Bulk API 2.0 extract| VER{Reconcile<br/>counts and checksums}\n  VER -->|verified| DEL[Hard delete in batches<br/>off-peak]\n  VER -->|mismatch| RETRY[Retry batch, nothing deleted]\n  LIVE -.extract.-> LAKE[(Data lake archive)]\n  LAKE -->|OData| XO[External object<br/>read-only in console]\n  XO --> LIVE\n  SA[Salesforce Archive<br/>alternative: policies, retention, restore] -.option.-> LIVE",
+  "keyPoints": [
+    "Diagnose before archiving: query plans, list-view filters, skew and sharing.",
+    "Selectivity: standard index under 30% of the first 1M then 15%, max 1M. Custom index under 10% then 5%, max 333,333.",
+    "Skew guidance is about 10,000 children per parent or records per owner. Spread ownership, and avoid hot parents.",
+    "Archive the whole graph: Case + `EmailMessage` + files + feed. Agree retention with Legal.",
+    "Salesforce Archive (native policies and restore) vs Big Objects (build your own access) vs off-platform + Salesforce Connect (enterprise lake, read-only in context).",
+    "Delete safely: verify the copy, then Bulk API 2.0 hard delete in date-range batches, by a dedicated user."
+  ],
+  "limitsAndGotchas": "- **Queue ownership skew**: millions of closed cases owned by one queue or integration user degrades sharing operations. Reassign or archive.\n- **Lookup skew on hot parents** (for example, every outage case pointing at one outage record) causes lock errors under load. Use a text reference or batch the link.\n- **External objects** have limitations in reports, search and automation compared with native records. Agents get read access, not full parity.\n- **Big Objects** support only index-based queries and no standard reports. You build the UI.\n- **Salesforce Archive** is an extra licence. Confirm search, reporting and restore behaviour for your use case [verify current capabilities].\n- Hard delete skips the Recycle Bin. Keep an audit log of every batch.",
+  "interviewAngle": "> \"First I check whether it's really volume: query plans, non-selective list views, ownership skew, sharing. Then I agree a retention policy with Legal, because it decides what stays live. For the archive, I compare three options: Salesforce Archive for a native, policy-driven solution with in-context access; an off-platform lake plus Salesforce Connect when the enterprise already has retention tooling; Big Objects when the data must stay on-platform and I'm prepared to build the access. Whatever I choose, I archive the whole graph (cases, emails, files) and delete only after verified reconciliation.\"",
+  "tags": [
+    "ldv",
+    "archiving",
+    "sharing"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why does one integration user owning all system-created cases cause problems?",
+      "answer": "**Ownership skew.** When a user owns a very large number of records (guidance is around 10,000+), changes to that user's role or sharing trigger expensive recalculations, and record locking can increase. Mitigations: spread ownership across queues or users, give such users no role or a role at the top of the hierarchy, and move closed records off them by reassigning or archiving."
+    },
+    {
+      "followUp": "Big Objects or Salesforce Archive for case history?",
+      "answer": "Big Objects keep data on-platform at massive scale but only support index-based queries and need custom UI and access logic. Salesforce Archive gives policy-based archiving, retention, in-context viewing and restore without building that layer, at the cost of an additional licence. Choose Big Objects when you need programmatic, on-platform storage and accept the build; choose Archive for business-user access and governance out of the box."
+    }
+  ]
+}

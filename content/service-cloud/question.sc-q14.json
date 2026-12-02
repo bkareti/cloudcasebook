@@ -1,0 +1,44 @@
+{
+  "slug": "sc-q14",
+  "type": "DESIGN",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "Design a multi-channel contact centre for ~2,000 agents (voice, messaging, email) on Service Cloud.",
+  "summary": "Channels → routing → capacity → workspace → knowledge → AI → analytics → security → LDV → DevOps.",
+  "modelAnswer": "Structure the answer as a whiteboard walk:\n\n1. **Requirements and assumptions:** volumes per channel, languages, hours, BPOs, SLAs, telephony contract status.\n2. **Channels:**\n   - Voice: a Contact Center option (Amazon Connect-based, partner CCaaS or native), or Open CTI if telephony stays.\n   - Enhanced messaging (web, app, WhatsApp).\n   - On-Demand Email-to-Case.\n   - Help-centre portal.\n3. **Routing:** Enhanced Omni-Channel with an Omni-Channel Flow. Skills-based for real-time channels, queues for back office, unified routing for voice, fallback queues and skill timeouts.\n4. **Capacity:** tab or interruptible for voice and chat, status-based for email. Presence configurations per role.\n5. **Workspace:** Service Console, Dynamic Forms, macros, Knowledge sidebar, customer 360 components (billing or orders via APIs).\n6. **Knowledge and AI:** data categories, article recommendations, generative replies and summaries, an AI agent on narrow intents.\n7. **SLAs:** entitlements and milestones where contractual.\n8. **Integration:** API-led middleware to the systems of record. Pattern per need (Request and Reply, events, virtualisation).\n9. **Security:** Private OWDs, role branches per BPO, SSO and MFA, Shield where regulated.\n10. **LDV:** person accounts, ownership spread, selective list views, an archive policy.\n11. **Analytics:** Omni Supervisor, KPI definitions, snapshots and CRM Analytics.\n12. **Delivery:** design authority, CI/CD, performance testing, phased channel rollout.\n\nClose with the **top three risks** (IVR migration, routing complexity, data volume) and how you'd mitigate them.",
+  "keyPointsToHit": [
+    "Clarify volumes and constraints first",
+    "Channel-by-channel decisions",
+    "Routing and capacity model",
+    "Workspace and knowledge",
+    "Integration patterns",
+    "Security and BPO isolation",
+    "LDV and archive",
+    "Analytics",
+    "Delivery and risks"
+  ],
+  "redFlagAnswers": [
+    "Jumping into features without requirements",
+    "No routing or capacity model",
+    "Ignoring telephony migration",
+    "No security model for outsourced agents"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which channel would you launch first, and why?",
+      "answer": "Usually the one with the most value and least migration risk. Email and messaging often come first because they're internal to Salesforce, then voice once routing and the workspace are proven, especially if IVR migration is complex. The answer depends on the telephony contract dates and the volume mix."
+    },
+    {
+      "followUp": "What are your top risks?",
+      "answer": "IVR and contact-flow migration (timeline), routing complexity (skills governance and starvation), data volume (cases and EmailMessages), BPO data isolation, and agent adoption. Mitigate with early load tests, a governed skills matrix, an archive policy, a role-branch sharing design and phased rollout with champions."
+    }
+  ],
+  "tags": [
+    "architecture",
+    "voice",
+    "routing"
+  ],
+  "implementation": "telecom-contact-centre",
+  "concept": null
+}

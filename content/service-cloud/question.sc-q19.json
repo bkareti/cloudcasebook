@@ -1,0 +1,38 @@
+{
+  "slug": "sc-q19",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 19,
+  "question": "Flow vs Apex for high-volume case automation.",
+  "summary": "Bulkification, order of execution, testability, ownership; a pragmatic hybrid with one framework per object.",
+  "modelAnswer": "- **Flow (record-triggered):** fast to build and admin-maintainable. Before-save flows are very efficient for same-record field updates. Good for straightforward logic.\n- **Apex:** full control over bulk behaviour, complex logic, error handling and transactions, unit tests with assertions, and performance tuning for high volume.\n\n**At high volume** (bulk loads, Email-to-Case spikes, Platform Event subscribers):\n- Prefer **before-save flows** for simple field defaults.\n- Use **Apex trigger frameworks** for complex, multi-object or performance-sensitive logic.\n- Avoid mixing many after-save flows and triggers on the same object without a documented order.\n\n**Pragmatic rule:** one automation strategy per object (or a clear split, with flows for simple field logic and Apex for the rest), with `Flow Trigger Explorer` and order settings documented, and bypass switches (custom metadata or permissions) for data loads.\n\nDecide on **team skills and maintainability** too, not just capability.",
+  "keyPointsToHit": [
+    "Before-save flow efficiency",
+    "Apex for complex and bulk logic",
+    "Order of execution and one strategy per object",
+    "Testing and error handling",
+    "Bypass for data loads",
+    "Team skills and ownership"
+  ],
+  "redFlagAnswers": [
+    "'Flow can't handle bulk' (it's bulkified, but has limits)",
+    "'Always code' or 'never code' dogma",
+    "Many uncoordinated flows and triggers on Case"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you bypass automation for a 10-million-row migration?",
+      "answer": "A bypass mechanism checked by every flow and trigger, such as a custom permission or a custom metadata switch scoped to the migration user. Run the necessary logic in the migration itself (pre-calculated fields), and re-enable and validate afterwards."
+    },
+    {
+      "followUp": "How do you test flows at scale?",
+      "answer": "Flow tests for paths, Apex tests that insert 200+ records to exercise bulk behaviour (flows run in those tests), and performance tests in a full sandbox for event or Email-to-Case spikes."
+    }
+  ],
+  "tags": [
+    "governance"
+  ],
+  "implementation": null,
+  "concept": null
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "field-service-overview",
+  "title": "Field Service (overview)",
+  "summary": "Case → Work Order → Service Appointment; resources, territories, operating hours, scheduling policies, optimisation, the dispatcher console and the mobile app.",
+  "theme": "Operate and scale",
+  "order": 12,
+  "simpleExplanation": "**Field Service** extends Service Cloud for work that happens on site.\n\n- **Work Order** (and **Work Order Line Items**) is *what* needs doing, often created from a Case or an Asset.\n- **Service Appointment** is *when and where* the work happens, with a time window and a status.\n- **Service Resource** is the technician (or crew or equipment), with **skills**, belonging to **Service Territories** with **Operating Hours**.\n- A **Scheduling Policy** combines **work rules** (hard constraints such as skills, territory and working hours) and **service objectives** (soft goals such as minimising travel or preferring an ASAP slot).\n- **Optimisation** (Enhanced Scheduling and Optimization) schedules appointments in bulk or one at a time.\n- The **Dispatcher Console** (a Gantt chart and map) and the **Field Service mobile app** (offline capable) are where the work happens.\n- **Assets, maintenance plans and products consumed** cover preventive maintenance and parts.",
+  "analogy": "A **taxi company for engineers**. The case is the customer's call. The work order is the job sheet. The appointment is the booked slot. The dispatcher's board shows every engineer's day on a map, and the scheduling rules say \"only send a gas-certified engineer, within their own area, and keep driving time down\".",
+  "example": "**A boiler fault.**\n\n1. The customer calls and a case is created. The agent can't fix it remotely and creates a **work order** from the case for the customer's Asset (the boiler).\n2. The **service appointment** is booked in the customer's preferred window. The scheduler picks a technician with the *Gas Safe* skill in the *North* territory, minimising travel.\n3. The technician sees the job in the mobile app (offline in a basement), records parts used, captures a signature and completes the appointment.\n4. The work order closes and the case resolves. Parts consumption updates stock.",
+  "diagramMermaid": "flowchart LR\n  CASE[Case] --> WO[Work Order]\n  ASSET[Asset] --> WO\n  WO --> WOLI[Work Order Line Items]\n  WO --> SA[Service Appointment<br/>window, status]\n  SP[Scheduling Policy<br/>work rules plus objectives] --> OPT[Scheduling and optimisation]\n  OPT --> SA\n  SR[Service Resource<br/>skills, territory, hours] --> OPT\n  SA --> MOB[Mobile app<br/>offline, parts, signature]\n  DC[Dispatcher Console<br/>Gantt and map] --> SA",
+  "keyPoints": [
+    "Case = customer issue. Work Order = the job. Service Appointment = the scheduled visit.",
+    "Resources have skills and belong to territories with operating hours.",
+    "Scheduling policies = hard work rules + weighted service objectives. Optimisation applies them at scale.",
+    "The Dispatcher Console and the offline-capable mobile app are central to adoption.",
+    "Assets and maintenance plans drive preventive work. Parts consumption links to inventory."
+  ],
+  "limitsAndGotchas": "- **Data quality drives scheduling quality.** Bad addresses, missing skills or wrong operating hours produce bad schedules.\n- Territory design (size, overlap) has a large effect on optimisation performance and results.\n- Mobile offline scope must be designed (briefcase priming, record limits) or technicians arrive without data.\n- Licensing is by role (dispatcher, technician, contractor) [verify current packaging].\n- Integration with an EAM or ERP for assets and parts is usually needed. Decide which system owns work orders.",
+  "interviewAngle": "> \"At overview level: the case captures the problem, the work order describes the job, and service appointments are what the scheduling engine places, using skills, territories, operating hours and a scheduling policy of hard rules plus weighted objectives. The architecture questions are which system owns assets and work orders (Salesforce or EAM), mobile offline scope, and data quality for scheduling.\"",
+  "tags": [
+    "field-service"
+  ],
+  "followUps": [
+    {
+      "followUp": "When does a case become a work order?",
+      "answer": "When the issue needs on-site or physical work that remote support can't resolve: a technician visit, installation or inspection. Keep the case as the customer-facing record (communication, SLA) and the work order as the operational job. Link them so updates flow back to the customer."
+    },
+    {
+      "followUp": "The client's SAP PM already manages maintenance orders. Do you still use Field Service?",
+      "answer": "Decide the system of record per object. A common split is that SAP owns the asset master and maintenance planning while Salesforce Field Service owns scheduling, dispatch and mobile execution, with work orders synced both ways. If SAP's own scheduling is adequate and technicians already use its mobile app, Field Service may add little. That's a business-case decision."
+    }
+  ]
+}

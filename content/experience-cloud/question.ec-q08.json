@@ -1,0 +1,38 @@
+{
+  "slug": "ec-q08",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "Partners complain they don't receive leads, and channel managers say partners sit on leads. How do you fix lead distribution?",
+  "summary": "Clear distribution rules, acceptance with SLA, automatic reassignment, visibility and partner scorecards.",
+  "modelAnswer": "- **Rules:** distribute by territory, specialisation, tier and capacity (Flow or a routing tool), documented and owned by channel ops.\n- **Acceptance:** leads land in a partner queue or with a partner user as *pending acceptance*; partners accept or reject with a reason.\n- **SLA:** if not accepted within, say, 48 hours, reassign automatically to the next partner or to inside sales.\n- **Visibility:** partners see their lead pipeline on the portal; channel managers see acceptance and conversion per partner.\n- **Feedback loop:** acceptance and conversion rates feed partner tiers and future allocation.",
+  "keyPointsToHit": [
+    "Documented distribution rules",
+    "Acceptance step",
+    "SLA with reassignment",
+    "Dashboards for both sides",
+    "Scorecards affect allocation"
+  ],
+  "redFlagAnswers": [
+    "Assigning leads without acceptance tracking",
+    "Manual email distribution"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do partners reject a lead?",
+      "answer": "With a required reason (not my territory, bad data, duplicate) that feeds lead quality reporting and reassignment."
+    },
+    {
+      "followUp": "Where does the SLA run?",
+      "answer": "A scheduled path or scheduled flow checks pending leads and reassigns them when the time is exceeded."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "partner-channel",
+    "leads"
+  ],
+  "implementation": null,
+  "concept": "partner-relationship-management"
+}

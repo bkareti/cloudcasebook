@@ -1,0 +1,40 @@
+{
+  "slug": "sc-q23",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 23,
+  "question": "CTA board: present a complaints solution with regulatory SLAs and defend your stop-the-clock design under challenge.",
+  "summary": "Regime-specific entitlement processes, calendar vs business hours, no stop-clock where the rules don't allow it, and how you evidence it to an auditor.",
+  "modelAnswer": "**Present:**\n- Complaint record type on Case with issue lines.\n- Capture from all channels through a guided flow.\n- **One entitlement process per regulatory regime**:\n  - Standard: 8 weeks on 24×7 hours, because calendar weeks.\n  - Payment services: 15/35 business days on bank hours.\n  - Early resolution by the close of the 3rd business day.\n- Deadlines also stamped on the case for letters and MI.\n- Four-eyes approval, idempotent redress events, Shield (encryption, Event Monitoring, Field Audit Trail).\n\n**The challenge: \"Why no stop-clock?\"** Because Compliance confirmed the regulatory clock doesn't pause while waiting for the customer. Operational delay is handled by holding responses, not pauses. Where a rule *does* allow pausing in your jurisdiction, show how `IsStopped` would be used with an audit trail of why and when.\n\n**Evidence for an auditor:**\n- Signed decision table of clock rules.\n- Apex tests over edge cases (weekends, holidays, late receipt, regime switch) run in CI.\n- Field Audit Trail on outcome, deadline and category fields.\n- Milestone history.\n- Quarterly control re-performance with Internal Audit.\n\n**Trade-offs acknowledged:** more processes to maintain, business hours become controlled data, and reclassification requires a controlled switch.",
+  "keyPointsToHit": [
+    "Per-regime processes with correct business hours",
+    "Stop-clock as a regulatory decision",
+    "Deadline stamping for letters and MI",
+    "Evidence: decision table, tests, audit trail",
+    "Four-eyes and redress controls",
+    "Acknowledged trade-offs"
+  ],
+  "redFlagAnswers": [
+    "'I'd stop the clock while waiting for the customer' without regulatory backing",
+    "No evidence strategy",
+    "One process for all regimes with the wrong hours"
+  ],
+  "followUps": [
+    {
+      "followUp": "The regulator changes a deadline. How fast can you respond?",
+      "answer": "Create a new process version or update business hours through a controlled change with Compliance sign-off, re-run the deadline test suite, and decide which complaints move (normally new complaints only). Because deadlines are configuration plus tests, the change is days, not a project."
+    },
+    {
+      "followUp": "A complaint turns out to be payment-services after day 10. What happens?",
+      "answer": "A controlled flow switches the entitlement to the payment-services process and recalculates deadlines from the original receipt date, with an audit note. A human checks whether a holding response is now due, and the MI reflects the reclassification."
+    }
+  ],
+  "tags": [
+    "sla",
+    "regulated",
+    "security"
+  ],
+  "implementation": "bank-complaints",
+  "concept": "entitlements-milestones"
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "service-console-macros",
+  "title": "Service Console and macros",
+  "summary": "The agent workspace: console navigation, split view, utility bar, case feed actions, quick text, macros and bulk macros, and Dynamic Forms.",
+  "theme": "Agent productivity",
+  "order": 7,
+  "simpleExplanation": "The **Lightning Service Console** is a console-navigation app built for agents who juggle many records at once.\n\n- **Workspace tabs and subtabs** keep a case with its contact and account side by side.\n- **Split view** shows a list view next to the open record.\n- The **utility bar** holds always-on tools: the Omni-Channel widget, the softphone, history, macros, notes and outage banners.\n- **Lightning pages** (Dynamic Forms and conditional visibility) show the right fields and components for each case type.\n\nProductivity tools sit on top:\n\n- **Quick Text** inserts standard snippets into emails and messages.\n- **Macros** record a sequence of console actions, such as \"send the refund template, set status, add a feed post\", and replay it with one click. Use **bulk macros** across many records, and flag **irreversible** steps clearly.\n- **Quick actions and screen flows** guide agents through multi-step processes.",
+  "analogy": "An **air-traffic controller's desk**. All the instruments the controller needs are in one place, and several flights (records) are tracked at once without losing context. Macros are the pre-agreed checklists the controller runs with one press instead of twenty manual steps.",
+  "example": "**The \"Refund approved\" macro on a billing case.**\n\n1. Inserts Quick Text with the refund confirmation.\n2. Sends the email using the *Refund Approved* template.\n3. Sets `Status = Resolved` and `Resolution Code = Refund`.\n4. Adds an internal feed note.\n\nRun in bulk on 40 cases after a billing incident, this saves several clicks per case and produces consistent wording. The send-email step is irreversible, so the macro is labelled accordingly.",
+  "diagramMermaid": "flowchart LR\n  subgraph Console[Lightning Service Console]\n    LV[Split view list] --> WT[Workspace tab: Case]\n    WT --> ST1[Subtab: Contact]\n    WT --> ST2[Subtab: Account]\n    WT --> FEED[Case feed actions<br/>email, call log, post]\n    UB[Utility bar<br/>Omni-Channel, softphone, macros, history]\n  end\n  MAC[Macro] -->|replays| FEED\n  QT[Quick Text] --> FEED\n  KN[Knowledge sidebar] --> WT",
+  "keyPoints": [
+    "Console navigation: workspace tabs and subtabs, split view, utility bar, keyboard shortcuts.",
+    "Lightning record pages with Dynamic Forms and component visibility rules keep layouts lean for each case type.",
+    "Macros automate repetitive console steps. Bulk macros apply them across records. Mark irreversible steps (send email, submit).",
+    "Quick Text standardises snippets. Screen flows guide branching processes.",
+    "Measure the console: clicks per case, AHT and macro usage show where to optimise."
+  ],
+  "limitsAndGotchas": "- **Page weight** (too many components, related lists or custom LWCs making callouts) slows the console more than data volume does. Lazy-load and use tabs.\n- Macros run *as the agent*: they can't do what the agent lacks permission for.\n- Bulk macros are limited to steps that don't need agent input, and irreversible steps need care [verify current bulk-macro constraints].\n- Utility-bar components that subscribe to events (outage banners) should be lightweight and handle reconnects.",
+  "interviewAngle": "> \"I design the console around the top five case journeys. A lean Lightning page per journey using Dynamic Forms. Macros and Quick Text for repeatable steps. Screen flows for guided branching. The utility bar for always-on tools like Omni-Channel and the softphone. Then I measure clicks and AHT per journey, because console performance and agent effort are usually the biggest AHT levers.\"",
+  "tags": [
+    "productivity"
+  ],
+  "followUps": [
+    {
+      "followUp": "Macro, quick action or screen flow: how do you choose?",
+      "answer": "**Macro**: replays a fixed sequence of console actions the agent starts, which is good for repeatable resolutions. **Quick action**: a single focused create or update with defaults. **Screen flow**: guided, branching logic with validation and data lookups. Start simple and step up only when you need branching or validation."
+    },
+    {
+      "followUp": "The console is slow. Where do you start?",
+      "answer": "Measure first (browser performance and Lightning usage metrics). Then reduce page weight: fewer components above the fold, lazy-loaded tabs, no synchronous callouts on load, trimmed related lists. Check custom LWCs for repeated Apex calls and utility-bar subscriptions. Data volume is rarely the first culprit."
+    }
+  ]
+}

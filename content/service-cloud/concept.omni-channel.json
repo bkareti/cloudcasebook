@@ -1,0 +1,41 @@
+{
+  "slug": "omni-channel",
+  "title": "Omni-Channel routing",
+  "summary": "Push-based work distribution: service channels, queue-based vs skills-based vs Omni-Channel Flow, routing configurations, presence, capacity models and Omni Supervisor.",
+  "theme": "Work and routing",
+  "order": 4,
+  "simpleExplanation": "Omni-Channel **pushes** work to the right available agent, so agents don't cherry-pick from list views. Every routable item (a case, a messaging session, a voice call, a lead, or a custom-object record) becomes a work request. Omni-Channel matches it against each agent's **presence** and **capacity**, and records the assignment as an `AgentWork` record.\n\nThree building blocks:\n\n- **Service channels** say *what* kind of work it is: one per object type, such as Case, Messaging or Voice.\n- **Routing** says *who* is eligible. That can be a **queue** (queue-based), a set of **skills** (skills-based), or logic in an **Omni-Channel Flow** that routes to a queue, a specific agent, or by skills.\n- **Presence and capacity** say whether an agent is online for that channel and how much work they can hold. Capacity is either *tab-based* or *status-based*.\n\n**Enhanced Omni-Channel** is now the only architecture: Standard Omni-Channel was retired in Summer '26. Enhanced adds unified routing for voice, paused work under status-based capacity, and newer supervisor tooling.",
+  "analogy": "Think of an airport taxi rank with a dispatcher. Passengers (work items) arrive at different ranks (queues).\n\n- **Queue-based:** the dispatcher sends the next passenger to whichever driver at *that rank* is free.\n- **Skills-based:** the dispatcher reads each passenger's needs (\"speaks Tamil, needs a wheelchair-accessible car\") and sends them to a free driver with those skills, wherever that driver is parked.\n\n**Presence** is the driver's roof light. **Capacity** is how many seats are still free.",
+  "example": "**Scenario:** a postpaid customer writes in Hindi on WhatsApp about a disputed roaming charge.\n\n1. The messaging session starts the channel's inbound **Omni-Channel Flow**.\n2. The flow identifies the customer and sets `Language = Hindi`, `Product = Postpaid` and `Tier = VIP`.\n3. A **Route Work** action uses skills-based routing with *Hindi* and *Billing* as required skills. *VIP handling* is an **additional skill** that is dropped after a timeout, so the work never starves.\n4. The routing configuration gives the item a high priority and a capacity weight.\n5. Omni-Channel offers it to a matching agent who is online with spare capacity. If that agent declines, or the push timeout elapses, the item goes to the next match.\n6. The team lead watches the **skills backlog** in Omni Supervisor.\n\n```mermaid\nsequenceDiagram\n  participant C as Customer on WhatsApp\n  participant F as Omni-Channel Flow\n  participant O as Omni-Channel\n  participant A as Agent with Hindi and Billing\n  C->>F: New messaging session\n  F->>F: Identify customer and classify\n  F->>O: Route Work with skills Hindi, Billing, plus VIP\n  O->>A: Offer work\n  A-->>O: Accept\n  O-->>C: Agent joins conversation\n```",
+  "diagramMermaid": "flowchart TD\n  A[Work item created<br/>Case, Messaging, Voice] --> B{Routing method}\n  B -->|Queue-based| Q[Queue plus routing configuration<br/>priority, model, capacity]\n  B -->|Skills-based| S[Skill requirements<br/>required plus additional]\n  B -->|Omni-Channel Flow| F[Flow: Route Work action]\n  F --> Q\n  F --> S\n  F --> D[Direct to agent]\n  Q --> M[Match on presence and capacity]\n  S --> M\n  D --> M\n  M --> O[Offer to agent<br/>push timeout]\n  O -->|Accept| W[AgentWork created<br/>owner becomes agent]\n  O -->|Decline or timeout| M",
+  "keyPoints": [
+    "Omni-Channel routes work. It does not decide *what* the work is, so classify first (Flow, Einstein Case Classification).",
+    "Queue-based: the routing configuration sets routing priority, routing model (Most Available or Least Active) and capacity weight.",
+    "Skills-based: required skills, optionally with levels. Additional skills can be dropped after a timeout to prevent starvation.",
+    "An Omni-Channel Flow is the modern single entry point: classification, routing and fallback live in one place.",
+    "Capacity is tab-based (held until the tab closes) or status-based (freed or paused according to the record's status).",
+    "Enhanced Omni-Channel is the only architecture after the Summer '26 retirement of Standard. It brings unified voice routing and paused work.",
+    "Omni Supervisor gives real-time agent, queue and skills-backlog views, and lets supervisors reassign work."
+  ],
+  "limitsAndGotchas": "- **The owner changes on accept.** Accepted work becomes owned by the agent, so automation keyed on queue ownership must allow for that.\n- **Don't double-route.** If assignment rules also fire on the same case, you get race conditions. Choose one routing owner per channel.\n- **Skills starvation.** An over-specific skill set with no timeout or fallback leaves work stuck while agents sit idle.\n- **Presence configuration is not presence status.** Capacity and auto-accept live on the *configuration*. Which channels an agent is online for live on the *status*.\n- **Status-based capacity** needs a status field mapped to completed, in-progress and (in Enhanced) paused values. A wrong mapping silently blocks capacity.\n- Migrating from Standard to Enhanced changes routing internals, so regression-test routing and reporting.",
+  "interviewAngle": "**Lead with the decision rule, then the mechanics.**\n\n> \"I default to queue-based routing for back-office work where any agent in the team can take the item. I use skills-based routing when the match depends on attributes of the work, like language, product or tier, that would otherwise explode into dozens of queues. I put that decision in an Omni-Channel Flow so classification, routing and fallback live in one place, and I always add a skills timeout or a fallback queue so nothing starves. Capacity is status-based for email cases that wait on the customer, and tab-based for real-time channels.\"\n\nThen show you've *run* it, not just configured it: tuning the push timeout, decline reasons, time-in-queue, and the skills backlog in Omni Supervisor.",
+  "tags": [
+    "routing",
+    "omni-channel",
+    "capacity"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop VIP work starving when no VIP-skilled agent is online?",
+      "answer": "Model *VIP handling* as an **additional skill** with a drop timeout, so after N seconds the item routes on its required skills alone. Alternatively, have the Omni-Channel Flow check whether a skilled agent is available and route to a fallback queue if not [verify current action name]. Back this up with a supervisor alert on skills-backlog age."
+    },
+    {
+      "followUp": "Does an email case that's waiting on the customer still use up the agent's capacity?",
+      "answer": "With **tab-based** capacity, yes: until the agent closes the tab. With **status-based** capacity, you map statuses so *Waiting on Customer* releases or pauses capacity. The agent can then take new work while still owning the case."
+    },
+    {
+      "followUp": "Can Omni-Channel route records other than cases?",
+      "answer": "Yes. Any supported object with a **service channel**: cases, leads, messaging sessions, voice calls and custom objects. That's why it suits back-office work queues as well as contact-centre work."
+    }
+  ]
+}

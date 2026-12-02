@@ -1,0 +1,40 @@
+{
+  "slug": "id-q08",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "How do you secure an integration that writes orders into Salesforce from an external platform?",
+  "summary": "User, app, token, network, data permissions, monitoring and incident response.",
+  "modelAnswer": "1. **User:** a dedicated integration user with the Salesforce Integration licence, API-only profile, and a permission set granting only Order, Order Item and the needed fields.\n2. **App:** an **External Client App** with **JWT bearer** (certificate) or client credentials; admin-approved users; minimal scopes (`api`).\n3. **Token:** short-lived access tokens; no refresh token unless needed; certificate rotation calendar.\n4. **Network:** IP restrictions to the platform's egress addresses where possible.\n5. **Data:** validation rules and server-side checks (or a custom Apex REST service) so bad payloads are rejected; external IDs for idempotent upserts.\n6. **Monitoring:** API usage and failures per integration user, Event Monitoring for API events, alerts for anomalies.\n7. **Incident response:** documented steps to revoke tokens, disable access, rotate credentials and review activity.",
+  "keyPointsToHit": [
+    "Dedicated, least-privilege user",
+    "ECA with a modern flow",
+    "Short tokens and rotation",
+    "IP restrictions",
+    "Validation and idempotency",
+    "Monitoring and incident response"
+  ],
+  "redFlagAnswers": [
+    "Using a named employee's credentials",
+    "Modify All Data on the integration user",
+    "No monitoring"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop the integration from changing fields it shouldn't?",
+      "answer": "Field-level security in its permission set, plus a field-ownership matrix enforced by validation or the API design, so only owned fields are writable."
+    },
+    {
+      "followUp": "What evidence would an auditor want?",
+      "answer": "The integration's permission set, ECA policies, certificate management records, login and API event logs, and the incident runbook."
+    }
+  ],
+  "tags": [
+    "identity",
+    "security",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "integration-users-api-security"
+}

@@ -1,0 +1,36 @@
+{
+  "slug": "af-q15",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "One agent with many subagents, or several agents?",
+  "summary": "Start with one agent; split by audience, security boundary, ownership or scale; use orchestrator patterns with contracts and tracing.",
+  "modelAnswer": "| One agent, many subagents | Several agents |\n|---|---|\n| Simpler routing and context | Clear ownership and boundaries |\n| One test suite | Independent releases |\n| Risk of overlap as it grows | Hand-off latency and complexity |\n\n**Split when:** different audiences (customers vs employees), different security boundaries, different owning teams, or too many subagents to route well.\n**Then:** orchestrator + specialists, contracts for inputs and outputs, correlation IDs, shared customer context.",
+  "keyPointsToHit": [
+    "Start simple",
+    "Reasons to split",
+    "Orchestrator pattern",
+    "Contracts and tracing"
+  ],
+  "redFlagAnswers": [
+    "One agent per subagent by default",
+    "Monolith forever"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do agents share context?",
+      "answer": "Pass a structured summary and IDs; reload grounding in the receiving agent."
+    },
+    {
+      "followUp": "What about agents on other platforms?",
+      "answer": "A2A delegation with governance."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "multi-agent-long-horizon"
+}

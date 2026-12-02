@@ -1,0 +1,37 @@
+{
+  "slug": "sec-q07",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "Saving accounts has become slow and integrations hit lock errors. Investigation shows one integration user owns 5 million records and a 'Default Customer' account has 300,000 contacts. What do you do?",
+  "summary": "Ownership skew and account data skew; redistribute ownership, user outside hierarchy, split the account, plan recalculation.",
+  "modelAnswer": "**Diagnosis:** classic **ownership skew** (one owner with millions of records) and **account data skew** (one parent with hundreds of thousands of children). Both make sharing recalculation and locking expensive.\n\n**Fix**\n1. **Ownership:** distribute records across several integration owners (by region or business unit) and place them **outside the role hierarchy** or at leaf roles. Grant visibility through criteria-based sharing to the right groups.\n2. **Default account:** split into many accounts (for example by region and year), or stop creating contacts there (use person accounts or proper matching).\n3. **Execution:** transfer ownership and re-parent contacts in batches out of hours, with **sharing deferral** where available, sorting by parent to reduce locks; pause non-essential automation.\n4. **Prevent recurrence:** an ownership assignment rule in the integration, data quality checks, and an LDV review in the design authority.",
+  "keyPointsToHit": [
+    "Identify both skews",
+    "Spread ownership, user outside hierarchy",
+    "Split the catch-all account",
+    "Batch execution with deferral",
+    "Prevent recurrence"
+  ],
+  "redFlagAnswers": [
+    "Adding more retries",
+    "Giving everyone View All to avoid sharing"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why does account skew cause locks?",
+      "answer": "Inserting or updating a child (contact, case, opportunity) can lock the parent account; with hundreds of thousands of children under one account, concurrent operations contend for that lock."
+    },
+    {
+      "followUp": "How do you test the fix?",
+      "answer": "Rehearse the data changes in a full sandbox, measure recalculation time and save performance before and after, and run the integrations' load tests."
+    }
+  ],
+  "tags": [
+    "sharing",
+    "ldv"
+  ],
+  "implementation": null,
+  "concept": "sharing-performance"
+}

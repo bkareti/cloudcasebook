@@ -1,0 +1,35 @@
+{
+  "slug": "rm-q07",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "A new custom field should change the price, but nothing happens. How do you debug?",
+  "summary": "Check context definition and mapping, the tag used by the pricing element, decision table refresh, and the waterfall.",
+  "modelAnswer": "1. Is the field in the **context definition** (extended standard definition)?\n2. Is it **mapped** for the object in use (quote, order, cart)?\n3. Does the **pricing element** reference the right **tag**?\n4. If a **decision table** is involved, was it **refreshed** and does it include the value?\n5. Inspect the **price waterfall** to see which steps ran.\n6. Test in a sandbox with a minimal quote.",
+  "keyPointsToHit": [
+    "Context definition",
+    "Mapping",
+    "Tags",
+    "Decision table refresh",
+    "Waterfall"
+  ],
+  "redFlagAnswers": [
+    "Adding a trigger to set the price"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why does context matter?",
+      "answer": "Pricing reads the context, not the record directly."
+    },
+    {
+      "followUp": "How do you prevent this next time?",
+      "answer": "A checklist for new pricing attributes plus regression tests."
+    }
+  ],
+  "tags": [
+    "revenue"
+  ],
+  "implementation": null,
+  "concept": "context-service"
+}

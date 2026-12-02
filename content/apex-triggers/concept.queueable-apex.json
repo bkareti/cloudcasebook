@@ -1,0 +1,36 @@
+{
+  "slug": "queueable-apex",
+  "title": "Queueable Apex: chaining, Finalizers, AsyncOptions and cursors",
+  "summary": "The default async tool: objects as input, job IDs, chaining, transaction Finalizers for failure handling, delays, duplicate signatures and stack-depth control.",
+  "theme": "Asynchronous Apex",
+  "order": 6,
+  "simpleExplanation": "A **Queueable** class implements `Queueable` and is started with `System.enqueueJob(...)`, which returns an `AsyncApexJob` ID.\n\n**What makes it the default**\n- **Any serialisable input** (lists of sObjects, wrapper classes), set through the constructor.\n- **Chaining:** enqueue the next job from `execute()` (one child per job) to build multi-step processes.\n- **Callouts:** implement `Database.AllowsCallouts`.\n- **Finalizers:** attach a `System.Finalizer` with `System.attachFinalizer(...)`. It runs after the job finishes **even if the job failed with an uncatchable limit exception**, so you can log, retry or alert.\n- **Delay:** `System.enqueueJob(job, delayInMinutes)` with a 0–10 minute minimum delay, useful for back-off.\n- **`AsyncOptions`:** set a **duplicate signature** (so the same logical job isn't queued twice), a **maximum stack depth** for chains, and a minimum delay.\n- **Apex Cursors:** hold a `Database.Cursor` as an instance variable and fetch chunks across a chain, as an alternative to Batch Apex for large volumes.\n\n**Limits:** up to 50 jobs enqueued from a synchronous transaction, 1 from inside a queueable. Developer and trial orgs limit chain depth (historically 5).",
+  "analogy": "A Queueable chain is a **relay race**. Each runner (job) carries the baton (state) for one leg and hands it to the next. A Finalizer is the **team coach at the finish line**: whatever happened in the leg, even a fall, the coach records it and decides whether to send a substitute runner.",
+  "example": "A queueable that submits won opportunities to ERP, with a Finalizer that retries with back-off and logs a permanent failure:\n\n```apex\npublic with sharing class ErpOrderSubmissionJob implements Queueable, Database.AllowsCallouts {\n    private final Set<Id> opportunityIds;\n    private final Integer attempt;\n\n    public ErpOrderSubmissionJob(Set<Id> opportunityIds) { this(opportunityIds, 1); }\n\n    public ErpOrderSubmissionJob(Set<Id> opportunityIds, Integer attempt) {\n        this.opportunityIds = opportunityIds;\n        this.attempt = attempt;\n    }\n\n    public void execute(QueueableContext ctx) {\n        System.attachFinalizer(new RetryFinalizer(opportunityIds, attempt));\n        List<Opportunity> opps = [\n            SELECT Id, Name, Amount, Account.ERP_Customer_Id__c\n            FROM Opportunity WHERE Id IN :opportunityIds\n        ];\n        ErpClient.submitOrders(opps);   // callout via Named Credential; throws on failure\n    }\n\n    public class RetryFinalizer implements Finalizer {\n        private final Set<Id> ids;\n        private final Integer attempt;\n        public RetryFinalizer(Set<Id> ids, Integer attempt) { this.ids = ids; this.attempt = attempt; }\n\n        public void execute(FinalizerContext ctx) {\n            if (ctx.getResult() == ParentJobResult.SUCCESS) {\n                return;\n            }\n            if (attempt < 3) {\n                // Back off: 1, then 2 minutes.\n                System.enqueueJob(new ErpOrderSubmissionJob(ids, attempt + 1), attempt);\n            } else {\n                IntegrationLog.error('ERP order submission', ids, ctx.getException());\n            }\n        }\n    }\n}\n```\n\nAvoiding duplicate jobs for the same record set with `AsyncOptions`:\n\n```apex\nAsyncOptions options = new AsyncOptions();\noptions.DuplicateSignature = QueueableDuplicateSignature.Builder()\n    .addString('ErpOrderSubmission')\n    .addId(accountId)\n    .build();\nSystem.enqueueJob(new ErpOrderSubmissionJob(oppIds), options);\n```",
+  "diagramMermaid": "sequenceDiagram\n  participant T as Trigger\n  participant Q as Queueable job\n  participant E as ERP API\n  participant F as Finalizer\n  T->>Q: System.enqueueJob(job)\n  Q->>Q: attachFinalizer\n  Q->>E: callout\n  E-->>Q: error or timeout\n  Q-->>F: job ends (failed)\n  F->>Q: re-enqueue with delay (attempt 2)\n  F->>F: after max attempts, log and alert",
+  "keyPoints": [
+    "`System.enqueueJob` returns a **job ID**; inputs can be **sObjects and wrappers**.",
+    "**Chain** one child job per execution; control depth with `AsyncOptions.MaximumQueueableStackDepth`.",
+    "**Finalizers** run even after uncatchable failures: log, retry or alert.",
+    "**Delay** of 0–10 minutes for back-off; **duplicate signatures** prevent double queuing.",
+    "`Database.AllowsCallouts` for callouts; use Named Credentials.",
+    "**Cursor + chained queueable** handles large volumes without batch slots."
+  ],
+  "limitsAndGotchas": "- Only **one** child job can be enqueued from a running queueable; fan-out needs a different design (batch, or a coordinator).\n- Chains without a stop condition run forever. Always have an exit condition, and a maximum depth.\n- Variables marked `transient` are not serialised between enqueue and execution.\n- In tests, only the first job in a chain runs at `Test.stopTest()`; chained jobs are not executed.\n- Cursors have daily org-wide quotas (instances and rows) and expire; don't create a new cursor in every chain step [verify current quotas].",
+  "interviewAngle": "Show the **Finalizer retry pattern**: it's the clearest proof you've run async integrations in production. Mention duplicate signatures for idempotency, and when you'd still choose Batch Apex.",
+  "tags": [
+    "apex",
+    "async-apex",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you make a queueable integration idempotent?",
+      "answer": "Use an external ID or correlation ID so a retried call doesn't create duplicates in the target, check state before acting (already submitted?), and use `AsyncOptions` duplicate signatures so the same logical job isn't queued twice."
+    },
+    {
+      "followUp": "When would you still choose Batch Apex over Queueable + Cursor?",
+      "answer": "When the team and tooling already standardise on batch, when you need `Database.Stateful` with a `finish` step and the familiar Apex Jobs monitoring, or for scheduled maintenance jobs where five-slot concurrency is not a constraint. For high-concurrency or chained processing, cursors are attractive."
+    }
+  ]
+}

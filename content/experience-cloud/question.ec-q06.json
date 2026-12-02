@@ -1,0 +1,36 @@
+{
+  "slug": "ec-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "How do sharing sets work, and when would you use share groups?",
+  "summary": "Sharing sets grant high-volume users access by account or contact match; share groups share records owned by high-volume users with internal users.",
+  "modelAnswer": "- **Sharing sets:** for users without roles (Customer Community). They grant access to records whose account or contact lookup (directly or through a supported path) matches the user's account or contact. Example: Cases where `AccountId` = the user's contact's `AccountId`.\n- **Share groups:** records **owned by** high-volume users aren't automatically visible to internal users through roles; a share group shares them with specified internal users or groups.\n- Both avoid the role hierarchy, which is why they **scale** to millions of users.",
+  "keyPointsToHit": [
+    "Matching by account or contact",
+    "High-volume users",
+    "Share groups for owned records",
+    "Scale benefit"
+  ],
+  "redFlagAnswers": [
+    "Confusing sharing sets with sharing rules",
+    "Using roles for millions of users"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which objects can sharing sets cover?",
+      "answer": "Objects with a lookup to Account or Contact (directly or through supported relationships); check the current list for your use case [verify]."
+    },
+    {
+      "followUp": "Do sharing sets work for guest users?",
+      "answer": "No; guests use guest sharing rules."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "sharing"
+  ],
+  "implementation": null,
+  "concept": "external-sharing"
+}

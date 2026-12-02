@@ -1,0 +1,35 @@
+{
+  "slug": "rm-q18",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "Involuntary churn from failed card payments is high. What do you do?",
+  "summary": "Retry rules by decline reason and timing, payment method updates, reminders, collections prioritisation, monitoring.",
+  "modelAnswer": "- **Retry rules** by decline reason (insufficient funds vs expired card), timed to likely pay days.\n- **Card updater** services and **reminders** to update payment methods.\n- **Grace periods** before suspension.\n- **Collections** prioritised by risk score.\n- **Measure** recovery rate and churn.",
+  "keyPointsToHit": [
+    "Smart retries",
+    "Payment method updates",
+    "Grace periods",
+    "Risk-based collections",
+    "Metrics"
+  ],
+  "redFlagAnswers": [
+    "Cancelling after one failure"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where are retry rules configured?",
+      "answer": "In billing payment retry configuration tied to the gateway [verify]."
+    },
+    {
+      "followUp": "How do you avoid annoying customers?",
+      "answer": "Limit reminders and personalise channels."
+    }
+  ],
+  "tags": [
+    "revenue"
+  ],
+  "implementation": "media-subscriptions",
+  "concept": "payments-collections-revrec"
+}

@@ -1,0 +1,37 @@
+{
+  "slug": "ps-q05",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 5,
+  "question": "Eligibility logic: Business Rules Engine, Flow or Apex?",
+  "summary": "BRE for policy rules that change and must be explained; Flow to act on results; Apex only for logic the BRE can't express.",
+  "modelAnswer": "| Option | Good for | Weak for |\n|---|---|---|\n| **Business Rules Engine** (decision matrices, expression sets) | Policy tables and calculations, **effective-dated versions**, **Decision Explainer**, ownership by analysts | Workflow and side effects |\n| **Flow** | Acting on results: creating records, notifications, tasks | Large rule tables, explanation |\n| **Apex** | Edge cases, heavy computation | Analyst ownership, transparency, release speed |\n\n**Recommendation:** decisions in the **BRE**, called from OmniStudio or Flow; actions in **Flow** or Integration Procedures; **Apex** only where needed, wrapped as an invocable action. Every rule version gets a **policy-owned test pack**.",
+  "keyPointsToHit": [
+    "Effective dating",
+    "Explainability",
+    "Analyst ownership",
+    "Separation of deciding and acting",
+    "Test packs"
+  ],
+  "redFlagAnswers": [
+    "Hard-coding income limits in Apex",
+    "Putting workflow in expression sets"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test rules before a policy change?",
+      "answer": "Run the new version against a regression pack of known cases and expected outputs, plus real anonymised applications, before its start date."
+    },
+    {
+      "followUp": "Who should own decision matrices?",
+      "answer": "Policy analysts with a change approval process; developers own the integration and deployment pipeline."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "business-rules"
+  ],
+  "implementation": null,
+  "concept": "business-rules-engine"
+}

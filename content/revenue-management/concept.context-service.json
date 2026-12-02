@@ -1,0 +1,35 @@
+{
+  "slug": "context-service",
+  "title": "The context service: context definitions and mappings",
+  "summary": "Why pricing, configuration and billing work on a context rather than directly on records, standard and custom context definitions, nodes, attributes and mappings to objects, extending context for custom fields, and performance considerations.",
+  "theme": "Foundations",
+  "order": 3,
+  "simpleExplanation": "**Context** is a structured, in-memory view of a transaction (for example a quote with its lines, attributes and account) that engines read and write.\n\n**Why it exists**\n- Engines (pricing, configurator, billing) can work on **any source**: a saved quote, a cart, an API payload, without each engine querying records its own way.\n- **Performance**: data is loaded once and shared.\n- **Consistency**: every channel prices the same way.\n\n**Pieces**\n| Piece | Meaning |\n|---|---|\n| **Context definition** | The shape: nodes (for example SalesTransaction, SalesTransactionItem), attributes and relationships |\n| **Mapping** | How nodes and attributes map to objects and fields (quote, order, cart) |\n| **Tags** | Names engines use to find attributes |\n\n**Extending**\n- Standard context definitions ship with Revenue Management; **extend** (clone/extend) them to add custom fields used in pricing or rules, then map those fields [verify exact extension mechanism in your release].\n- Keep contexts **lean**: every extra attribute is loaded for every transaction.",
+  "analogy": "The context is a **shared tray** the kitchen staff use: the waiter puts the order on the tray once, the chef, the pastry cook and the cashier all work from the same tray instead of each walking to the dining room to ask the customer again.",
+  "example": "A company prices by customer industry and contract term. It extends the sales transaction context with the account's industry and a custom term field, maps them for quotes and orders, and references them in a pricing procedure's decision table.",
+  "diagramMermaid": "flowchart LR\n  Q[Quote, order or cart] --> MAP[Context mapping]\n  MAP --> CTX[Context instance]\n  CTX --> PRICE[Pricing engine]\n  CTX --> CONF[Configurator]\n  CTX --> BILL[Billing]\n  PRICE --> CTX\n  CTX --> SAVE[Persist results]",
+  "keyPoints": [
+    "Engines work on a **context**, not directly on records.",
+    "**Context definitions** define the shape; **mappings** link to objects.",
+    "**Extend** standard definitions for custom fields.",
+    "Keep context **lean** for performance.",
+    "Context lets **any channel** use the same engines."
+  ],
+  "limitsAndGotchas": "- Forgetting to map a custom field means pricing can't see it; symptoms look like pricing bugs.\n- Large contexts slow down big quotes.\n- Changes to context definitions affect every engine using them; test across pricing, configuration and billing.",
+  "interviewAngle": "Explain **why context exists** and give an example of **extending it** for a custom pricing attribute.",
+  "tags": [
+    "revenue",
+    "architecture",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "A new custom field isn't affecting price. What do you check?",
+      "answer": "That the context definition includes the attribute, it's mapped for the object in use, and the pricing procedure references the right tag."
+    },
+    {
+      "followUp": "Why not query records inside pricing logic?",
+      "answer": "It duplicates queries, slows large transactions and breaks consistency across channels."
+    }
+  ]
+}

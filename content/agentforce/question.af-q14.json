@@ -1,0 +1,37 @@
+{
+  "slug": "af-q14",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "Estimate the monthly Agentforce cost for 100,000 order-status conversations.",
+  "summary": "Conversations × actions × credits per action × price per credit, plus Data 360 and voice; compare with per-conversation pricing; apply levers.",
+  "modelAnswer": "**Assume** three standard actions per conversation (verify, get order, get tracking).\n- 3 × 20 credits = **60 credits per conversation**.\n- 100,000 × 60 = **6,000,000 credits**.\n- At US$500 per 100,000 credits ≈ **US$30,000 a month** (using public list prices at the time of writing [verify]).\n\n**Compare** with per-conversation pricing (listed at US$2 ≈ US$200,000) [verify]; Flex Credits is cheaper here.\n\n**Add** Data 360 consumption for graphs and retrieval, and voice multipliers if on phone.\n\n**Levers:** combine order and tracking into one action (40 credits), precomputed graph, deterministic steps.",
+  "keyPointsToHit": [
+    "Formula",
+    "Assumptions stated",
+    "Compare buying models",
+    "Add Data 360 and voice",
+    "Levers"
+  ],
+  "redFlagAnswers": [
+    "Guessing without a formula",
+    "Forgetting Data 360"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would voice change the estimate?",
+      "answer": "Voice actions use higher multipliers, and speech services add cost."
+    },
+    {
+      "followUp": "How do you monitor actuals?",
+      "answer": "Digital Wallet with alerts by usage type."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "governance"
+  ],
+  "implementation": "retail-service-agent",
+  "concept": "agent-pricing-consumption"
+}

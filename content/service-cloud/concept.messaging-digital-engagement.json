@@ -1,0 +1,34 @@
+{
+  "slug": "messaging-digital-engagement",
+  "title": "Messaging and digital engagement",
+  "summary": "Enhanced Chat (formerly Messaging for In-App and Web) plus enhanced third-party channels, persistent conversations, routing, and the retirement of legacy Chat.",
+  "theme": "Intake channels",
+  "order": 8,
+  "simpleExplanation": "Salesforce's messaging platform carries web and in-app chat alongside third-party messaging apps on **one conversation model**, routed by Omni-Channel.\n\n- **Enhanced Chat**, formerly *Messaging for In-App and Web*, is the web and mobile-app channel. Conversations are **asynchronous and persistent**: a customer can leave and pick up later on another device. It supports rich components, file attachments and pre-chat.\n- **Enhanced third-party channels** include WhatsApp, SMS, Facebook Messenger and Apple Messages for Business, among others [verify current list].\n- **Legacy Chat (Live Agent) was retired on 14 February 2026.** New builds use enhanced messaging, which generally needs the **Digital Engagement** add-on.\n\n**Data model:** `MessagingChannel` (the channel), `MessagingEndUser` (the customer's identity on that channel) and `MessagingSession` (one session of the conversation, linkable to a Case).",
+  "analogy": "Old live chat was a **phone call by text**: hang up and the conversation is gone.\n\nEnhanced messaging is a **WhatsApp thread with a shop**. The history stays, you can reply tomorrow from a different phone, and the shop can hand you from the bot to the right person without starting again.",
+  "example": "**A D2C retailer on WhatsApp and in-app.**\n\n1. A customer messages \"Where's my order?\" on WhatsApp. A `MessagingSession` starts, and the inbound Omni-Channel Flow runs.\n2. An Agentforce service agent answers using the order-status action, which calls the OMS API. 70% of these conversations end there.\n3. The customer asks for a refund outside policy. The agent escalates through Omni-Channel to a human with the *Returns* skill, and the transcript and context come with it.\n4. The human resolves it. Two days later the customer replies in the same thread with a follow-up and lands back on the same case.\n5. A delivery-delay notice sent outside WhatsApp's customer-service window uses an **approved message template**.",
+  "diagramMermaid": "flowchart LR\n  WA[WhatsApp] --> MC[Messaging channels]\n  SMS[SMS] --> MC\n  WEB[Enhanced Chat<br/>web and in-app] --> MC\n  MC --> MS[MessagingSession<br/>linked to MessagingEndUser]\n  MS --> OF[Omni-Channel Flow]\n  OF --> AI[AI agent or bot]\n  OF --> H[Human agent by skill]\n  AI -->|escalate with context| H\n  H --> CASE[Case]",
+  "keyPoints": [
+    "Enhanced Chat (formerly Messaging for In-App and Web) replaced legacy Chat, which was retired on 14 Feb 2026.",
+    "Persistent, asynchronous conversations on one model: `MessagingChannel`, `MessagingEndUser`, `MessagingSession`.",
+    "Third-party channels such as WhatsApp, SMS, Messenger and Apple Messages for Business go through the same routing and agent experience.",
+    "Routing goes through Omni-Channel (Flow), with bot or AI-agent handoff that preserves context.",
+    "WhatsApp business-initiated messages outside the 24-hour customer-service window need pre-approved templates (Meta policy). Plan consent and opt-in."
+  ],
+  "limitsAndGotchas": "- **Licensing**: enhanced channels generally need Digital Engagement, and per-message or per-conversation costs apply on some channels [verify current packaging].\n- **Identity**: `MessagingEndUser` is per channel identity (a phone number or app user). Linking it to a Contact or Person Account is your design job, including verification before you discuss account data.\n- **Async changes capacity**: a persistent conversation can sit idle for hours. Use status-based capacity, inactivity timeouts and clear session-end rules.\n- Migration from legacy Chat isn't a lift-and-shift. Pre-chat, deployments, bots and reporting all change.",
+  "interviewAngle": "> \"Legacy Chat is retired, so messaging today means enhanced channels: Enhanced Chat on web and app, plus WhatsApp and SMS, all on one conversation model routed by Omni-Channel. The design questions I lead with are identity verification, async capacity (sessions that idle), bot or agent handoff with context, and channel rules like WhatsApp's template and opt-in requirements.\"",
+  "tags": [
+    "messaging",
+    "intake"
+  ],
+  "followUps": [
+    {
+      "followUp": "How does async messaging change capacity planning?",
+      "answer": "A session can be open for hours with little activity. Tab-based capacity would block an agent the whole time. Use status-based capacity with paused or waiting states, inactivity timeouts that end or park sessions, and staff on *conversations per agent* rather than chats per hour. Forecast on messages and sessions, not just contacts."
+    },
+    {
+      "followUp": "How do you verify the customer before discussing their account in WhatsApp?",
+      "answer": "Match the `MessagingEndUser` (phone number) to a Contact, then step up verification for sensitive actions: a one-time code, a secure link into an authenticated Experience Cloud page, or a verification flow run by the bot or AI agent. Record the verification on the session, and gate sensitive actions on it."
+    }
+  ]
+}

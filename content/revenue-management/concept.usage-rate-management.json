@@ -1,0 +1,34 @@
+{
+  "slug": "usage-rate-management",
+  "title": "Usage and rate management: consumption products",
+  "summary": "Selling usage-based products, usage resources and units, entitlements and commitments (drawdown, overage), rate cards and rate plans, the rating waterfall, ingesting usage from external systems, and billing usage.",
+  "theme": "Catalog, configure, price",
+  "order": 7,
+  "simpleExplanation": "**Usage-based products** charge for consumption (API calls, gigabytes, minutes, credits).\n\n| Concept | Meaning |\n|---|---|\n| **Usage resource** | What is consumed (API calls) and its unit |\n| **Usage entitlements and commitments** | Included amounts, prepaid credits, minimum commitments |\n| **Drawdown** | Consumption reduces a prepaid balance |\n| **Overage** | Consumption beyond entitlement, charged at a rate |\n| **Rate card / rate plan** | Prices per unit, tiers, time-of-use |\n| **Rating waterfall** | How a usage charge was calculated |\n\n**Flow**\n1. Sell a product with usage terms on the quote; it becomes an **asset** with entitlements.\n2. Usage records arrive from product systems (often aggregated before loading).\n3. **Rating** applies rate plans and entitlements.\n4. Rated usage flows to **billing**.\n5. Alerts when consumption approaches limits (agents can monitor consumption).\n\n**Design**: aggregate raw events outside Salesforce; load summaries at the granularity billing needs.",
+  "analogy": "Usage pricing is a **mobile phone plan**: a monthly bundle of minutes (entitlement), extra minutes charged per minute (overage), and a bill that shows exactly how each charge was calculated (rating waterfall).",
+  "example": "An API platform sells 10 million calls a month included in the subscription, then tiered overage rates. Its metering system aggregates calls per customer per day and loads summaries; rating applies entitlements and overage tiers; the invoice shows included and overage usage separately.",
+  "diagramMermaid": "flowchart LR\n  QT[Quote with usage terms] --> AST[Asset with entitlements]\n  METER[(Metering system)] -->|daily summaries| USG[Usage records]\n  USG --> RATE[Rating with rate plans]\n  AST --> RATE\n  RATE --> BILL[Billing]\n  RATE --> ALERT[Consumption alerts]",
+  "keyPoints": [
+    "Model **usage resources, entitlements, commitments and rates**.",
+    "**Rating** applies rates and drawdowns; the **rating waterfall** explains charges.",
+    "**Aggregate** raw usage before loading.",
+    "Usage flows from **assets** to **billing**.",
+    "Alert on **consumption** thresholds."
+  ],
+  "limitsAndGotchas": "- Raw event volumes can be enormous; never load raw events into Salesforce.\n- Late or corrected usage needs a re-rating process.\n- Usage features evolve quickly; check current object names and capabilities [verify].",
+  "interviewAngle": "Explain **entitlement vs overage**, the **data flow from meter to invoice**, and how you'd handle **volume** and **corrections**.",
+  "tags": [
+    "revenue",
+    "ldv"
+  ],
+  "followUps": [
+    {
+      "followUp": "Usage arrives three days late for some customers. What happens?",
+      "answer": "Design a cut-off and re-rating or adjustment process so late usage is billed in the next cycle with clear invoice lines."
+    },
+    {
+      "followUp": "Where do you aggregate usage?",
+      "answer": "In the metering or data platform, loading daily or hourly summaries per customer and resource."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "slug": "sc-q25",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 25,
+  "question": "CTA board: three business units want different service processes. Single org or multi-org?",
+  "summary": "Org-strategy criteria: shared customers, process divergence, regulation, scale, release independence, integration cost; a governed single org as the default.",
+  "modelAnswer": "**Criteria, not preference:**\n| Factor | Points to single org | Points to multi-org |\n|---|---|---|\n| Shared customers and 360° view | Strong overlap | Little or none |\n| Process divergence | Variations of one model (record types, processes) | Fundamentally different data models |\n| Regulation and data residency | Same rules and region | Legal separation or different regions |\n| Scale and limits | Within org limits with good design | Hitting limits or contention |\n| Release cadence | Can share a release train | Must release independently |\n| Cost | One set of licences, integrations and DevOps | Duplicated config plus cross-org integration |\n\n**Default answer:** a **single org with strong governance**:\n- Record types and support processes per BU.\n- BU-specific queues, skills and entitlements.\n- Sharing per BU.\n- Separate permission set groups.\n- A shared core data model (Account, Contact, Case).\n- A design authority and naming conventions to prevent sprawl.\n\n**Go multi-org when** regulation demands separation, customers don't overlap, or the processes and data models truly diverge. Then plan Salesforce-to-Salesforce integration (Salesforce Connect cross-org, events or middleware) and a customer master.\n\n**Address the board's likely follow-up:** how you'd stop one BU's change breaking another. Use a shared CI pipeline, regression suites per BU, and a release calendar.",
+  "keyPointsToHit": [
+    "Criteria table",
+    "Shared customer view",
+    "Regulation and residency",
+    "Process divergence vs data-model divergence",
+    "Release independence",
+    "Governance for a single org",
+    "Integration cost for multi-org"
+  ],
+  "redFlagAnswers": [
+    "'Multi-org because the BUs don't get along'",
+    "Single org with no governance plan",
+    "Ignoring the shared-customer question"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you prevent one BU's change breaking another in a single org?",
+      "answer": "A design authority, a namespace or naming convention per BU, shared components owned centrally, CI with regression tests per BU, a common release train with environment strategy, and automation patterns (one trigger framework per object) that let BUs add logic safely."
+    },
+    {
+      "followUp": "If you go multi-org, how do agents see the shared customer?",
+      "answer": "A customer master (MDM or a hub org) with identifiers in each org. Salesforce Connect cross-org adapter or APIs for read access, and events for key changes. Accept the latency and governance overhead as the cost of separation."
+    }
+  ],
+  "tags": [
+    "governance",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": null
+}

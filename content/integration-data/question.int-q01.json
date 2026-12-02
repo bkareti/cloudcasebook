@@ -1,0 +1,38 @@
+{
+  "slug": "int-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Give me an example of each integration pattern from a project, and why you chose it.",
+  "summary": "One concrete scenario per pattern, with the mechanism and the error handling, delivered as a quick tour.",
+  "modelAnswer": "Prepare one line per pattern, ideally from **one project**, so it sounds lived rather than recited. For example, a retail bank:\n\n1. **Request-reply:** advisers click *Run KYC*; Apex calls the KYC provider through a Named Credential with a 3-second timeout, and falls back to the last cached result if it's slow.\n2. **Fire-and-forget:** on approval, a platform event is published after commit; MuleSoft opens the account in core banking and calls back with the account number. Idempotency key = application ID.\n3. **Batch data sync:** nightly Bulk API 2.0 upsert of balances and products by external ID, with a reconciliation report.\n4. **Remote call-in:** the mobile app creates service requests through a custom Apex REST endpoint, authenticated with an External Client App (JWT bearer for the backend).\n5. **UI update on data change:** a failed direct debit in core banking publishes an event; the adviser's console shows a banner through `empApi`.\n6. **Data virtualization:** transaction history appears on the customer page through an external object over OData, because copying billions of rows would be pointless.\n\n**Then say why:** the user needed an answer now (1), the business result could come later (2), volume (3), the other system owns the moment of creation (4), people need to see change immediately (5), and the data is huge, external and read-only (6).",
+  "keyPointsToHit": [
+    "A scenario per pattern",
+    "Mechanism named for each",
+    "Error handling and idempotency",
+    "Why that pattern (timing, volume, ownership)",
+    "Delivered as a story from one project"
+  ],
+  "redFlagAnswers": [
+    "Listing pattern names without examples",
+    "Using request-reply for everything",
+    "No mention of failures"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which of those was hardest to get right, and why?",
+      "answer": "Usually fire-and-forget: getting acknowledgements, retries, idempotency and status back to the user right, and monitoring messages stuck in between."
+    },
+    {
+      "followUp": "Where did middleware help most?",
+      "answer": "In fire-and-forget and batch sync: transformation, retries, routing to several back ends and central monitoring. For the simple KYC lookup, a direct Named Credential callout was enough."
+    }
+  ],
+  "tags": [
+    "integration",
+    "storytelling"
+  ],
+  "implementation": null,
+  "concept": "integration-patterns"
+}

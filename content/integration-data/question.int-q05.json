@@ -1,0 +1,37 @@
+{
+  "slug": "int-q05",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Platform Events or Change Data Capture: what's the difference and when do you use each?",
+  "summary": "Business events you define vs automatic record-change events; consumers, payload, retention and replay.",
+  "modelAnswer": "| Platform Events | Change Data Capture |\n|---|---|\n| **You define** the event and its fields (`Order_Ready__e`) | **Salesforce publishes** changes for selected objects |\n| Published deliberately (Apex, Flow, API) at a meaningful moment | Every create, update, delete and undelete |\n| Carries **business meaning** | Carries **changed fields** and header info |\n| Good for process hand-offs (\"order is ready\") | Good for **replication** and keeping systems in sync |\n\nBoth are consumed by Apex triggers, flows (platform events), LWC (`empApi`) and external subscribers through the **Pub/Sub API**, with **replay IDs** for catching up within the retention window. Both are delivered at least once, so consumers must be idempotent.",
+  "keyPointsToHit": [
+    "Defined business events vs automatic change events",
+    "Publishing moments",
+    "Consumers and Pub/Sub API",
+    "Replay and retention",
+    "Idempotent consumers"
+  ],
+  "redFlagAnswers": [
+    "'CDC is just a platform event with a different name'",
+    "Using CDC to signal business milestones",
+    "Ignoring delivery allocations"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you add custom fields to a CDC event?",
+      "answer": "No. CDC events reflect the object's fields and changes. Use enrichment (where available) or a custom platform event if consumers need extra context [verify current enrichment options]."
+    },
+    {
+      "followUp": "What's the risk of enabling CDC on a busy object?",
+      "answer": "High event volume consuming delivery allocations, and consumers receiving many irrelevant changes. Select only the objects needed and filter on the consumer side, or use a custom event."
+    }
+  ],
+  "tags": [
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "event-driven-integration"
+}

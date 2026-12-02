@@ -1,0 +1,34 @@
+{
+  "slug": "object-field-security",
+  "title": "Object and field security: profiles, permission sets and permission set groups",
+  "summary": "Object CRUD, field-level security and system permissions; why permissions move from profiles to permission sets and groups; muting; and persona-based access design.",
+  "theme": "Access model",
+  "order": 2,
+  "simpleExplanation": "**What a user can do with data** (before sharing decides *which* records):\n- **Object permissions:** Read, Create, Edit, Delete, View All, Modify All.\n- **Field-level security (FLS):** read or edit per field.\n- **System and app permissions:** for example *Export Reports*, *API Enabled*, *Manage Users*, access to apps, tabs, Apex classes and flows.\n\n**Where permissions live**\n- **Profiles:** every user has exactly one. Salesforce's direction is to keep profiles for **login settings and defaults** (login hours and IPs, default record types and apps) and move permissions out [verify current roadmap].\n- **Permission sets:** additive bundles of permissions, assignable to many users.\n- **Permission set groups:** combine permission sets into a **persona** (\"Service Agent – Tier 2\"); **muting permission sets** remove specific permissions inside a group.\n- Assignments can have **expiry dates** for temporary access.\n\n**Persona-based design:** a minimal base profile per licence type, permission sets per capability, groups per persona, assignment automated from HR or IdP attributes.",
+  "analogy": "A profile is your **employment contract**: one per person, covering the basics such as working hours and location. Permission sets are **training certificates**: each one unlocks a specific machine. A permission set group is a **job role package** (\"forklift driver\") that bundles the certificates you need, and a muting set is the clause saying \"except the crane\".",
+  "example": "Service organisation with 3,000 users:\n- Profiles: *Standard Internal Base* and *API Integration Base* (login settings only).\n- Permission sets: *Case Work*, *Knowledge Author*, *Omni Supervisor*, *Refunds Up To 500*, *Report Export*.\n- Groups: **Service Agent T1** (Case Work), **Service Agent T2** (Case Work + Knowledge Author + Refunds Up To 500), **Team Lead** (T2 + Omni Supervisor + Report Export).\n- Muting: Team Leads in outsourced centres get the Team Lead group with *Report Export* muted.\n- Assignment by Flow from the user's `Department` and `Title`, synchronised from the IdP.",
+  "diagramMermaid": "flowchart LR\n  P[Profile: login settings and defaults] --> U[User]\n  G[Permission set group: persona] --> U\n  PS1[Permission set: Case Work] --> G\n  PS2[Permission set: Knowledge Author] --> G\n  PS3[Permission set: Refunds] --> G\n  MU[Muting permission set] --> G\n  U --> S{Sharing decides which records}",
+  "keyPoints": [
+    "Object CRUD + **FLS** + **system permissions** decide what users can do.",
+    "**Profiles** for login settings and defaults; **permissions in permission sets**.",
+    "**Permission set groups** model personas; **muting** removes specific permissions.",
+    "**Expiring assignments** for temporary access.",
+    "Automate assignment from **HR or IdP attributes**.",
+    "Sharing still decides **which records**."
+  ],
+  "limitsAndGotchas": "- **View All / Modify All Data** override sharing; reserve them for very few admins.\n- FLS isn't enforced automatically in Apex system mode; code must use **user mode** or `stripInaccessible`.\n- Large permission set group recalculations take time after changes.\n- Too many tiny permission sets become unmanageable; group capabilities sensibly.",
+  "interviewAngle": "Explain the **profiles → permission sets** direction and design a **persona model** with groups and muting. Mention automated assignment and periodic access reviews.",
+  "tags": [
+    "security"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you give someone temporary elevated access?",
+      "answer": "Assign a permission set (or group) with an expiration date, ideally through an approval flow, and log it. The access disappears automatically."
+    },
+    {
+      "followUp": "Why are profiles being minimised?",
+      "answer": "Each user can have only one profile, so profiles multiply to cover every combination. Permission sets and groups are additive and reusable, which makes persona design and maintenance far simpler."
+    }
+  ]
+}

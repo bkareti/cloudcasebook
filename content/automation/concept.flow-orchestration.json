@@ -1,0 +1,34 @@
+{
+  "slug": "flow-orchestration",
+  "title": "Flow Orchestration",
+  "summary": "Coordinating long-running, multi-user processes with stages, interactive and background steps, work items, and how orchestration relates to approvals and case management.",
+  "theme": "Approvals and orchestration",
+  "order": 6,
+  "simpleExplanation": "**Flow Orchestration** coordinates a process that spans **several people, teams, systems and days**:\n- **Stages** run in sequence (for example *Review*, *Fulfilment*, *Closure*).\n- Each stage contains **steps**, which can run **in sequence or in parallel**:\n  - **Interactive steps** assign a **work item** to a user, group or queue; the assignee completes a screen flow.\n  - **Background steps** run autolaunched flows (updates, callouts through invocable actions).\n- **Entry and exit conditions** control when stages and steps start and complete.\n- Orchestrations are started by a record change or by invocation, and tracked in **orchestration runs** with work items visible on record pages.\n\n**Use it for** onboarding, complex order fulfilment, loan origination and similar multi-party processes. Flow approval processes are a specialised kind of orchestration.\n\nOrchestration runs may be metered and licensed beyond a free allowance [verify current pricing].",
+  "analogy": "An orchestration is a **film production schedule**. Stages are pre-production, shooting and post-production; within each stage, some crews work in parallel (interactive steps for people, background steps for equipment), and the next stage starts only when the current one's exit conditions are met.",
+  "example": "Employee onboarding:\n\n| Stage | Steps |\n|---|---|\n| **Preparation** | In parallel: IT creates accounts (interactive, *IT Ops* queue); Facilities assigns a desk (interactive); background step creates the user in the HR system |\n| **First week** | Manager completes the welcome checklist (interactive); background step enrols the person in training |\n| **Closure** | HR confirms completion (interactive); background step archives documents |\n\nEach interactive step's work item appears on the onboarding record and in the assignee's work guide.",
+  "diagramMermaid": "flowchart LR\n  subgraph S1[Stage 1: Preparation]\n    A1[Interactive: IT accounts]\n    A2[Interactive: desk]\n    A3[Background: HR system]\n  end\n  subgraph S2[Stage 2: First week]\n    B1[Interactive: manager checklist]\n    B2[Background: training enrolment]\n  end\n  subgraph S3[Stage 3: Closure]\n    C1[Interactive: HR confirms]\n  end\n  S1 --> S2 --> S3",
+  "keyPoints": [
+    "**Stages** in sequence; **steps** in sequence or parallel.",
+    "**Interactive steps** create **work items** completed through screen flows.",
+    "**Background steps** run autolaunched flows and integrations.",
+    "Entry and exit **conditions** drive progress; runs are tracked.",
+    "Flow approval processes are built on orchestration.",
+    "Check **licensing and metering** for orchestration runs."
+  ],
+  "limitsAndGotchas": "- Orchestrations are long-running; changes to the definition affect new runs, so version carefully.\n- Work items assigned to queues need monitoring and escalation like any queue.\n- Complex error handling across background steps needs fault paths and an operations view of stuck runs.\n- For pure case-based customer service, Service Cloud routing and case lifecycle may fit better than orchestration.",
+  "interviewAngle": "When an interviewer describes a **multi-team, multi-day process**, propose orchestration with stages, parallel interactive steps and background integration steps, and mention monitoring of stuck work items.",
+  "tags": [
+    "automation"
+  ],
+  "followUps": [
+    {
+      "followUp": "Orchestration or a custom object with a status picklist and flows?",
+      "answer": "Orchestration gives stages, parallel work items, assignment and tracking out of the box. A status-driven custom object can be simpler for linear processes with one owner, and avoids orchestration licensing."
+    },
+    {
+      "followUp": "How do users see their orchestration work?",
+      "answer": "Work items appear in the work guide component on record pages and can be assigned to users, groups or queues; users complete them through screen flows."
+    }
+  ]
+}

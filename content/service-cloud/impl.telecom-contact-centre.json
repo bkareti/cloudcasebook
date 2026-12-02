@@ -1,0 +1,258 @@
+{
+  "slug": "telecom-contact-centre",
+  "title": "Telecom contact-centre modernisation",
+  "summary": "A mobile and broadband operator replaces a legacy CRM and a standalone CTI with Service Cloud, Amazon Connect-based Voice, skills-based Omni-Channel and an archive strategy built for a very high case volume.",
+  "industry": "Telecommunications",
+  "scale": "Illustrative design parameters: ~2,500 agents (in-house plus 2 outsourced BPO sites), several million cases a year, voice-heavy with growing messaging.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Agents juggle a 15-year-old on-premise CRM, a separate CTI softphone, a billing green screen and a wiki. Customers repeat themselves on every transfer, network outages trigger call spikes that nobody sees coming, and years of closed-case history are slowing the CRM down.\n\nThe operator wants **one agent desktop across voice, messaging and email**, routing by **language, product and customer tier**, and a **data-volume strategy** that will still hold in five years.",
+  "businessContext": "- **Drivers:** churn sensitivity in a saturated market, cost-to-serve pressure, an on-premise ACD contract that is up for renewal, and BPO contracts being re-tendered.\n- **Constraints:** MuleSoft is already the enterprise integration platform, AWS is the strategic cloud, customer data must stay in-region, and BPO vendors must be strictly segregated from each other.\n- **Stakeholders:** Head of Customer Operations (sponsor), workforce management, Network Operations, Billing IT, Information Security, Legal (retention).\n- **Out of scope for phase 1:** field engineer dispatch and the retail stores.",
+  "solution": "**Salesforce Service Cloud is the engagement layer. Billing, network and fault systems stay the systems of record.**\n\n- **Agent workspace:** a Lightning Service Console with case feed, macros and Knowledge in the sidebar, plus a billing summary component fed by MuleSoft.\n- **Channels:**\n  - Voice on Amazon Connect: *Partner Contact Center with Amazon Connect*, formerly Service Cloud Voice with Amazon Connect. Real-time transcription in the console.\n  - Enhanced Chat in the app and WhatsApp.\n  - On-Demand Email-to-Case.\n  - An Experience Cloud help centre.\n- **Routing:** Enhanced Omni-Channel with an Omni-Channel Flow. **Skills-based** routing (language, product, tier) for real-time channels, **queue-based** for back-office email, and voice routed in Salesforce via unified routing. Skill timeouts and fallback queues stop work from starving.\n- **SLAs:** entitlement processes for the SMB tiers, with first-response and resolution milestones.\n- **Outage awareness:** OSS events arrive as Platform Events and drive a console banner, case tagging and proactive messaging.\n- **Knowledge:** Lightning Knowledge with data categories by product, plus article recommendations on cases.",
+  "landscapeDiagramMermaid": "flowchart LR\n  subgraph CH[Customer channels]\n    PH[Phone]\n    WA[WhatsApp and in-app]\n    EM[Email]\n    WEB[Help centre]\n  end\n  subgraph AWS[AWS]\n    AC[Amazon Connect<br/>IVR and telephony]\n  end\n  subgraph SF[Salesforce]\n    SC[Service Cloud<br/>Console, Omni-Channel, Knowledge]\n    MSG[Messaging]\n    EXP[Experience Cloud]\n    PE[[Platform Events]]\n  end\n  subgraph MS[MuleSoft Anypoint]\n    XAPI[Experience APIs]\n    PAPI[Process APIs]\n    SAPI[System APIs]\n  end\n  BSS[(BSS billing)]\n  OSS[(OSS network monitoring)]\n  FM[(Fault management)]\n  LAKE[(Enterprise data lake<br/>case archive)]\n  IDP[Corporate IdP]\n  PH --> AC --> SC\n  WA --> MSG --> SC\n  EM --> SC\n  WEB --> EXP --> SC\n  SC <--> XAPI\n  XAPI --> PAPI --> SAPI\n  SAPI <--> BSS\n  SAPI <--> FM\n  OSS --> SAPI\n  PAPI --> PE --> SC\n  SC -. Bulk API extract .-> LAKE\n  LAKE -. OData via Salesforce Connect .-> SC\n  IDP --> SC",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ ASSET : \"owns line, SIM, broadband\"\n  ACCOUNT ||--o{ CASE : raises\n  ASSET ||--o{ CASE : \"is subject of\"\n  ACCOUNT ||--o{ ENTITLEMENT : \"is entitled to\"\n  ENTITLEMENT ||--o{ CASE : governs\n  CASE ||--o{ VOICE_CALL : \"related calls\"\n  CASE ||--o{ MESSAGING_SESSION : \"related sessions\"\n  MESSAGING_END_USER ||--o{ MESSAGING_SESSION : participates\n  CASE ||--o{ EMAIL_MESSAGE : threads\n  NETWORK_OUTAGE ||..o{ CASE : \"referenced by Outage_Ref (text, no lookup)\"\n  ACCOUNT ||..o{ ARCHIVED_CASE_X : \"read-only via Salesforce Connect\"\n  ACCOUNT {\n    string Name\n    boolean IsPersonAccount\n    string Customer_Tier\n  }\n  CASE {\n    string CaseNumber\n    string Status\n    string Origin\n    string Language\n    string Outage_Ref\n    string Fault_Ticket_Id\n  }\n  ASSET {\n    string Line_Id\n    string Product\n    string Status\n  }\n  NETWORK_OUTAGE {\n    string Outage_Ref\n    string Region\n    datetime Started\n    string State\n  }\n  ARCHIVED_CASE_X {\n    string ExternalId\n    string CaseNumber\n    date ClosedDate\n  }",
+  "securityAndSharing": "- **Case, Account and Contact OWDs are Private.** \"Grant Access Using Hierarchies\" can't be switched off for standard objects, so **the role hierarchy has separate branches** for in-house, BPO-A and BPO-B, and no vendor role sits above another vendor's.\n- **Queues and skills are vendor-specific**, so Omni-Channel never offers vendor-A work to vendor-B agents.\n- **No sharing rule targets a BPO role.** Escalations to in-house teams *transfer ownership*; they don't share.\n- **Restriction Rules don't support Case** (they cover custom objects, external objects, contracts, events, tasks, quotes and time sheets), so isolation relies on the sharing model itself. A custom `Agent_Note__c` object does use a restriction rule.\n- **Shield:**\n  - Event Monitoring with Transaction Security policies blocks report exports for BPO permission sets.\n  - Platform Encryption protects identity-verification fields; deterministic encryption is used only where exact-match filtering is needed.\n- **Access controls:** SSO through the corporate IdP, MFA for everyone, and login IP ranges on BPO profiles.",
+  "ldvAndPerformance": "- **Person Accounts** for consumers, so there is no \"bucket\" account and no account data skew.\n- **Ownership skew:** closed cases stay owned by the closing agent, and system-created cases are spread across queues rather than one integration user.\n- **Lookup skew avoided:** during a big outage thousands of cases relate to one outage, so cases hold an **indexed text reference** (`Outage_Ref__c`) instead of a lookup (see the STAR story).\n- **Selective list views:** every console list view filters on owner or queue plus status and date. There is no org-wide \"All Open Cases\" view.\n- **Indexes:** custom indexes on external reference fields; query plans reviewed for the top SOQL statements.\n- **Archive:** closed cases older than 24 months, with their EmailMessages and files, go to the data lake and can be read back through Salesforce Connect.\n- **Migration:** only 24 months of history is migrated, using Bulk API 2.0 loads ordered by parent, a bypass for non-essential automation, and deferred sharing calculations (enabled by Support).",
+  "governanceAndDevOps": "- A **design authority** meets weekly, and an architecture decision record (ADR) log keeps decisions traceable.\n- **Source-driven delivery:** Salesforce CLI, Git and a CI pipeline deploying through dev → SIT (partial copy) → UAT (full copy) → production.\n- **Amazon Connect contact flows and Lambdas live in the same Git repository**, deployed with infrastructure-as-code on the same release train.\n- Regression runs on **sandbox preview** before every Salesforce seasonal release.\n- Performance tests run in the full-copy sandbox, following Salesforce's performance-testing request process.",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters to this design |\n|---|---|\n| Average handle time (AHT) | Single desktop, screen pop, billing in context |\n| First contact resolution (FCR) | Skills-based routing, Knowledge |\n| Transfer rate | Correct skill matching on the first offer |\n| % of calls identified before answer | Caller-ID data dip |\n| Digital share of contacts | Messaging and help-centre adoption |\n| SLA attainment (SMB tiers) | Entitlements and milestones |\n| Data storage growth | Archive policy working as intended |",
+  "lessonsLearned": "- Build the skills matrix **with operations**, not IT, and version it like code.\n- Load-test routing with realistic presence and decline patterns **before** UAT.\n- Agree the retention policy with Legal in month one, because it drives the data model.\n- Platform Event consumers must be **idempotent**, since replays happen.",
+  "tags": [
+    "voice",
+    "omni-channel",
+    "ldv",
+    "integration",
+    "sharing"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account (Person Account)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Customer_Tier__c",
+        "PersonEmail",
+        "PersonMobilePhone"
+      ],
+      "relationships": "Parent of Asset, Case and Entitlement",
+      "purpose": "Consumer customer. Person Accounts avoid bucket-account skew."
+    },
+    {
+      "objectName": "Asset",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Line_Id__c (External ID)",
+        "Product2Id",
+        "Status"
+      ],
+      "relationships": "Account → Asset; Asset → Case",
+      "purpose": "A subscribed line, SIM or broadband service, and the subject of most cases."
+    },
+    {
+      "objectName": "Case",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Origin",
+        "Language__c",
+        "Outage_Ref__c (indexed text)",
+        "Fault_Ticket_Id__c"
+      ],
+      "relationships": "Account, Asset, Entitlement; children VoiceCall, MessagingSession, EmailMessage",
+      "purpose": "The unit of work routed by Omni-Channel."
+    },
+    {
+      "objectName": "VoiceCall",
+      "kind": "STANDARD",
+      "keyFields": [
+        "CallType",
+        "CallDurationInSeconds",
+        "RelatedRecordId"
+      ],
+      "relationships": "Related to Case",
+      "purpose": "Created for each call by the Voice integration, with the transcript."
+    },
+    {
+      "objectName": "MessagingSession",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "CaseId",
+        "MessagingEndUserId"
+      ],
+      "relationships": "MessagingEndUser → MessagingSession → Case",
+      "purpose": "A WhatsApp or in-app conversation session."
+    },
+    {
+      "objectName": "Network_Outage__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Outage_Ref__c (External ID, unique)",
+        "Region__c",
+        "State__c"
+      ],
+      "relationships": "None by lookup; matched by Outage_Ref__c",
+      "purpose": "Upserted from the outage Platform Event; drives the banner and proactive messaging."
+    },
+    {
+      "objectName": "Network_Outage__e",
+      "kind": "PLATFORM_EVENT",
+      "keyFields": [
+        "Outage_Ref__c",
+        "Region__c",
+        "State__c"
+      ],
+      "relationships": "Published by MuleSoft",
+      "purpose": "High-volume event used for ingestion and the UI update."
+    },
+    {
+      "objectName": "Archived_Case__x",
+      "kind": "EXTERNAL_OBJECT",
+      "keyFields": [
+        "ExternalId",
+        "CaseNumber__c",
+        "ClosedDate__c"
+      ],
+      "relationships": "Indirect lookup to Account (via an External ID on Account)",
+      "purpose": "Read-only view of archived cases from the data lake (OData)."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Caller identification (Voice data dip)",
+      "sourceSystem": "Amazon Connect",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "The IVR needs customer context **before** it routes the call (tier, open case, language). The external system has to call into Salesforce synchronously, which makes this **Remote Call-In**. Bulk replication into Connect would be stale and duplicate PII.",
+      "direction": "INBOUND",
+      "protocolOrApi": "REST API called from the Salesforce-provided Lambda in the Amazon Connect contact flow [verify function name]",
+      "middleware": "None (AWS Lambda)",
+      "frequencyVolume": "Every inbound call; peaks during outages",
+      "errorHandlingRetry": "A short timeout in the contact flow. On failure the IVR falls back to default routing and the agent searches manually.",
+      "securityAuth": "OAuth JWT bearer for a dedicated integration user with a minimal permission set"
+    },
+    {
+      "name": "Billing summary in the console",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "BSS billing",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "The agent needs **current** balance and invoice data while the customer is on the line, and it comes from an orchestrated, computed response. That makes it synchronous **Request and Reply**. Data Virtualization suits row-level reads that need little orchestration, which this isn't.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "LWC → Apex → Named Credential (External Credential, OAuth 2.0 client credentials) → MuleSoft Experience API",
+      "middleware": "MuleSoft (Experience → Process → System API)",
+      "frequencyVolume": "On case open for billing cases; Platform Cache (session) for 5 minutes",
+      "errorHandlingRetry": "A 10-second callout timeout and a circuit breaker in MuleSoft. The UI shows 'Billing unavailable' and the last-known statement date.",
+      "securityAuth": "Named Credential, mutual TLS to MuleSoft, card details masked at the API layer"
+    },
+    {
+      "name": "Network outage feed",
+      "sourceSystem": "OSS network monitoring",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "OSS pushes state changes into Salesforce (**Remote Call-In**). Using an **event** decouples OSS from Salesforce limits and lets one message drive several consumers. The console banner subscribes through `lightning/empApi`, which is the *UI Update Based on Data Changes* pattern on the same event.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Pub/Sub API publishes Network_Outage__e; a platform event-triggered Flow upserts Network_Outage__c",
+      "middleware": "MuleSoft (System API on OSS alarms, correlation in the Process API)",
+      "frequencyVolume": "Bursty: quiet for days, then hundreds of updates an hour during incidents",
+      "errorHandlingRetry": "MuleSoft retries with Outage_Ref__c as the idempotency key. Subscribers replay from the last replay ID within the event retention window.",
+      "securityAuth": "Integration user limited to publishing that event; mTLS between MuleSoft and OSS"
+    },
+    {
+      "name": "Fault ticket creation",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Fault management",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "The agent doesn't need to wait for the fault system, so the case can be saved and the conversation can continue. **Fire and Forget** keeps the save transaction fast and isolates Salesforce from fault-system outages. The callback is a separate Remote Call-In.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Flow publishes Fault_Ticket_Request__e; MuleSoft subscribes via Pub/Sub API and calls back REST to set Fault_Ticket_Id__c",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Tens to hundreds an hour",
+      "errorHandlingRetry": "MuleSoft dead-letter queue with alerting. The case shows 'Ticket pending' until the callback arrives, and a nightly reconciliation catches gaps.",
+      "securityAuth": "Callback through a dedicated integration user and permission set; no inbound credentials stored in Salesforce"
+    },
+    {
+      "name": "Closed-case archive extract",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Enterprise data lake",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Large volume, no real-time need, and a set-based reconcile-then-delete flow is exactly the **Batch Data Synchronization** use case. CDC streaming would add cost and complexity without improving anything.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Bulk API 2.0 query (Case, EmailMessage, file metadata); verified counts; then Bulk API 2.0 hard delete",
+      "middleware": "Data lake ingestion pipeline (scheduled)",
+      "frequencyVolume": "Nightly, off-peak, in date-range batches",
+      "errorHandlingRetry": "Delete runs only after row-count and checksum reconciliation. Failed batches are retried, and nothing is deleted without a verified copy.",
+      "securityAuth": "Dedicated integration user; Bulk API Hard Delete granted only to it; archive encrypted at rest; Legal-approved retention"
+    },
+    {
+      "name": "Archived case read-back",
+      "sourceSystem": "Enterprise data lake",
+      "targetSystem": "Salesforce (console)",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Agents only occasionally need **old** history, and it must not consume storage again. **Data Virtualization** shows it in context without copying it back.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Salesforce Connect OData 4.0 adapter → Archived_Case__x external object",
+      "middleware": "OData service in front of the lake",
+      "frequencyVolume": "On demand, when an agent opens the related list",
+      "errorHandlingRetry": "Read-only. If the OData service is down, the related list shows an error and nothing else is affected.",
+      "securityAuth": "Named principal identity on the external data source (a read-only service account). Agents hold no lake credentials, and access is gated by object and field permissions in Salesforce"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Telephony platform",
+      "context": "The on-premise ACD contract was up for renewal, AWS was strategic, and agents had to alt-tab to a separate softphone.",
+      "decision": "How should voice be integrated with the Service Console?",
+      "optionsConsidered": [
+        "Open CTI with the incumbent on-premise ACD",
+        "Partner Contact Center with an existing CCaaS vendor",
+        "Partner Contact Center with Amazon Connect"
+      ],
+      "chosenOption": "Partner Contact Center with Amazon Connect",
+      "rationale": "It gives native VoiceCall records, real-time transcription in the console, and voice work in the same Omni-Channel capacity model as digital channels. It also aligns with the AWS strategy and avoids renewing the on-premise ACD. A Salesforce-managed AWS account keeps the operational burden low.",
+      "tradeoffs": "- The IVR has to be rebuilt as Amazon Connect contact flows.\n- Two platforms to govern (Salesforce and AWS) and a consumption-based telephony cost model.\n- The team needs AWS skills, and there is more dependency on one ecosystem.\n- Product names changed during the programme. Documentation still says \"Service Cloud Voice\"."
+    },
+    {
+      "title": "Routing model",
+      "context": "5 languages × 6 product lines × 3 tiers would mean dozens of queues if done with queues alone.",
+      "decision": "How should work be routed across voice, messaging and email?",
+      "optionsConsidered": [
+        "Queue-based everywhere",
+        "Skills-based everywhere",
+        "Omni-Channel Flow: skills-based for real-time channels, queue-based for back-office email"
+      ],
+      "chosenOption": "Omni-Channel Flow: skills-based for real-time channels, queue-based for back-office email",
+      "rationale": "Skills match on the attributes of the work without a queue explosion. Back-office teams are homogeneous, so queues stay simple there. A single Flow keeps classification, routing and fallback in one place. Voice uses Enhanced Omni-Channel unified routing, so all channels share one capacity model.",
+      "tradeoffs": "- The skills matrix needs owners and change control.\n- Mis-tagged skills cause starvation, so timeouts and fallback queues are mandatory.\n- Harder for supervisors to reason about than queue ownership, which means training on Omni Supervisor."
+    },
+    {
+      "title": "Archive strategy",
+      "context": "Case and EmailMessage volume grows fast. Legal requires multi-year retention for some cases, while agents rarely need history older than 2 years.",
+      "decision": "Where should closed cases older than 24 months live?",
+      "optionsConsidered": [
+        "Keep everything and buy more storage",
+        "Salesforce Archive",
+        "Custom Big Objects",
+        "Off-platform data lake plus Salesforce Connect"
+      ],
+      "chosenOption": "Off-platform data lake plus Salesforce Connect",
+      "rationale": "The enterprise lake already had retention and legal-hold tooling and the analytics team's access. Salesforce Connect gives agents in-context reads without consuming data storage.",
+      "tradeoffs": "- Salesforce Connect licensing, plus an OData service to run.\n- External objects have reporting and search limitations compared with native records.\n- Restoring a case into Salesforce is a manual, exceptional process.\n- Salesforce Archive would have been simpler to operate (policies, in-context view, restore) but adds a licence. Revisit at contract renewal."
+    },
+    {
+      "title": "Consumer data model",
+      "context": "Most customers are individuals, with a growing SMB base.",
+      "decision": "How should consumers be modelled?",
+      "optionsConsidered": [
+        "Person Accounts",
+        "Business Account + Contact with a shared 'bucket' account",
+        "Individual Account per Contact (custom pattern)"
+      ],
+      "chosenOption": "Person Accounts",
+      "rationale": "It's native B2C support, avoids bucket-account data skew, and works with Messaging and Voice identity matching. SMB customers use Business Accounts with Contacts in the same org.",
+      "tradeoffs": "- Enabling Person Accounts can't be undone.\n- Some packages and features need checking for Person Account compatibility.\n- Reports and automation must handle both account types."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Use it as a structure, then put in the facts from your own projects.\n\n\"I led the Service Cloud architecture for a mobile and broadband operator that was replacing a legacy CRM and a standalone CTI. The goal was one agent desktop across voice, WhatsApp and email for about 2,500 in-house and outsourced agents, plus a data-volume strategy that would still hold in five years.\n\n**The landscape:** Amazon Connect-based Voice for telephony, enhanced messaging for WhatsApp and in-app, Enhanced Omni-Channel as the single router, and MuleSoft's API-led layer in front of billing, network monitoring and fault management.\n\n**Three decisions shaped it.** First, native Voice on Amazon Connect rather than Open CTI. The voice contract was up for renewal, AWS was the strategic cloud, and native call records with real-time transcription removed a whole integration. Second, skills-based routing through an Omni-Channel Flow on language, product and tier, instead of a queue explosion, with skill timeouts so nothing starves. Third, an archive policy agreed with Legal up front: closed cases older than 24 months move to the data lake and stay visible, read-only, through Salesforce Connect.\n\n**The hardest moment** was a major outage in pilot that hit us with lock contention. Happy to go into that. **If I did it again,** I'd load-test routing with realistic presence patterns much earlier.\"",
+    "starStory": "#### Situation\nDuring pilot, a regional fibre outage caused a surge of contacts, and every new case was linked by lookup to a single *Network Outage* record.\n\n#### Task\nStop the record-lock errors that were failing case creation from Messaging and Voice, without losing the outage-to-case reporting that Operations relied on.\n\n#### Action\n- Traced the failing transactions and confirmed **lookup skew**: thousands of child inserts against one parent within minutes.\n- Replaced the lookup with an **indexed text reference** (`Outage_Ref__c`), so case inserts no longer lock the outage record.\n- Moved the \"affected customers\" count to a scheduled aggregate, and fed the console banner from the Platform Event rather than the record.\n- Added an \"outage storm\" scenario to the performance regression pack.\n\n#### Result\nCase creation stayed stable through the next outage simulation, and reporting moved to the aggregate with no loss of insight. The fix became a design-authority guideline: *no lookups to hot parent records from high-volume objects*.",
+    "whatIdDoDifferently": "- Run a routing and capacity load test (presence patterns, decline rates) **before** UAT, not after it.\n- Agree the archive and retention policy with Legal in the first month.\n- Put the Amazon Connect contact flows on the same release train and in the same Git repository as Salesforce metadata from day one.\n- Start with fewer skills. Every extra skill multiplies the routing matrix the business has to govern."
+  }
+}

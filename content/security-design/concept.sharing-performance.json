@@ -1,0 +1,35 @@
+{
+  "slug": "sharing-performance",
+  "title": "Sharing at scale: skew, recalculation and group design",
+  "summary": "Why large orgs struggle with sharing: ownership and account data skew, deep role hierarchies, group membership calculations, sharing recalculation, and techniques such as deferral and parallel recalculation.",
+  "theme": "Secure development",
+  "order": 7,
+  "simpleExplanation": "Every grant of access is stored as **share rows** and **group memberships**. Changes to owners, roles, groups, rules or parent records cause **recalculation**, which in large orgs can be slow and cause **lock contention**.\n\n**Common causes**\n- **Ownership skew:** one user owns a very large number of records of one object (often an integration user or a \"dummy\" owner).\n- **Account data skew:** one account with tens of thousands of child records (contacts, cases, opportunities).\n- **Deep or wide role hierarchies** and many nested public groups.\n- **Frequent ownership changes** (realignment, mass transfers) and many sharing rules.\n\n**Techniques**\n- Spread ownership across several users; if a \"system\" owner is needed, place that user **outside the role hierarchy** or at a leaf role with no subordinates [verify current guidance].\n- Avoid catch-all accounts; split them (for example by region or year).\n- Keep the role hierarchy **flat and meaningful**; prefer territories or teams for coverage.\n- **Defer sharing calculations** during big changes, then recalculate; schedule realignments out of hours.\n- Use **parallel sharing rule recalculation** (where available) and plan for **group membership locks** during user and role changes.",
+  "analogy": "Sharing at scale is like **updating every keycard in a skyscraper** when someone changes department. With a few people, it's instant. If one person (skewed owner) holds the keys to 2 million rooms, or the building has 15 levels of managers each inheriting keys, every change means re-cutting thousands of cards.",
+  "example": "A distributor's integration user owned 6 million orders; each owner change triggered long recalculations and lock errors. Fix:\n- Orders owned by a small pool of regional integration users placed outside the role hierarchy; visibility through criteria-based sharing to regional groups.\n- A \"Walk-in Customers\" account with 400,000 contacts split into one account per region and year.\n- Annual territory realignment run with sharing deferral in a weekend window; recalculation monitored to completion.",
+  "diagramMermaid": "flowchart TD\n  CH[Change: owner, role, group, rule] --> RC[Sharing recalculation]\n  RC --> SR[Share rows and group memberships]\n  SK1[Ownership skew] --> RC\n  SK2[Account data skew] --> RC\n  DH[Deep role hierarchy] --> RC\n  RC --> LK[Locks and long jobs]\n  FIX[Spread ownership, split accounts, flatter hierarchy, deferral] -.-> RC",
+  "keyPoints": [
+    "Access is stored as **share rows and group memberships**; changes trigger **recalculation**.",
+    "**Ownership skew** and **account data skew** are the classic culprits.",
+    "Keep role hierarchies **flat**; use teams or territories for coverage.",
+    "**Defer sharing calculations** and schedule big changes.",
+    "Place system owners **outside the hierarchy**; split catch-all accounts.",
+    "Test large changes in a **full sandbox** with timings."
+  ],
+  "limitsAndGotchas": "- Deferral is enabled through Support for some orgs and needs a recalculation step afterwards [verify].\n- Group membership changes (users changing roles) lock group tables; mass user updates are best done off-hours.\n- Implicit sharing means child skew also affects the parent account's sharing.\n- Too many sharing rules per object slow recalculation; consolidate with criteria and groups.",
+  "interviewAngle": "LDV and security meet here. If an interviewer mentions millions of records, many owners or realignments, bring up **skew, recalculation, deferral and hierarchy design** before they ask.",
+  "tags": [
+    "sharing",
+    "ldv"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why does placing the integration user outside the role hierarchy help?",
+      "answer": "Records owned by a user in the hierarchy must be shared upward to every manager role above them. A user with no role (or a leaf role) avoids those calculations; access is then granted deliberately through sharing rules."
+    },
+    {
+      "followUp": "How do you plan a mass ownership transfer of 2 million records?",
+      "answer": "Run it in batches out of hours, consider sharing deferral, sort by parent to reduce locks, pause non-essential automation, monitor recalculation, and rehearse in a full sandbox first."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "slug": "sales-scale-governance",
+  "title": "Scale, data quality and governance for sales orgs",
+  "summary": "Where sales orgs hit volume (activities, leads, history), skew from catch-all accounts and integration owners, sharing recalculation during realignment, data quality for forecasting and AI, retirements, and release governance.",
+  "theme": "Integrate and scale",
+  "order": 18,
+  "simpleExplanation": "Sales orgs grow quietly until something breaks at quarter end. The usual pressure points:\n\n**Volume**\n- **Activities** (tasks, events, emails) are often the largest tables, especially with automatic capture.\n- **Leads** accumulate: old unconverted leads, converted leads, imported lists.\n- **History** objects (opportunity field history, opportunity history) grow with every stage change.\n\n**Skew**\n- **Account data skew:** a catch-all account with a huge number of contacts or opportunities.\n- **Ownership skew:** an integration or admin user owning a huge number of records.\n- **Lookup skew:** many records pointing at one parent (for example every lead linked to one campaign).\n\n**Sharing recalculation**\n- Territory realignment, role changes and big ownership moves trigger recalculation. Plan them, and use deferred sharing calculation for big changes [verify availability].\n\n**Data quality**\n- Duplicates, missing contact roles, stale close dates and inconsistent stages damage forecasts and **make AI agents wrong faster**. Duplicate management, validation rules, enrichment and hygiene reports are governance, not nice-to-haves.\n\n**Governance**\n- **Release management:** three releases a year, plus retirements (for example Salesforce for Outlook in January 2027, Salesforce to Salesforce in Spring '27, Lightning Sync in January 2028 [verify]).\n- **Source control** for metadata, including forecast settings, territory metadata and agent configuration [verify which agent metadata is deployable].\n- **Archiving and retention** for activities, leads and history.",
+  "analogy": "A **busy port**.\n\n- Containers (activities) pile up unless old ones are shipped out (archiving).\n- One overloaded berth where everything docks (skew) jams the port.\n- Re-assigning all berths at once (territory realignment) has to happen at night with a plan.\n- Wrong labels on containers (bad data) send cargo to the wrong ship, and automated cranes (agents) move wrong cargo faster.",
+  "example": "**A health check before rolling out pipeline agents.**\n\n1. **Volume:** 180 million activity records, growing 4 million a month. Agree to archive activities older than three years except those on open opportunities.\n2. **Skew:** 400,000 contacts on an *Unknown* account. Replace it with leads for unknown individuals, and bucket accounts by region.\n3. **Ownership:** the marketing integration user owns 2 million leads. Assign to queues by region instead.\n4. **Data quality:** 18% of open opportunities have close dates in the past and 40% have no contact role. A four-week hygiene sprint plus validation rules and Pipeline Inspection flags.\n5. **Governance:** agent configuration and Flows go through the same pipeline as other metadata, with a test set run before each deployment.",
+  "diagramMermaid": "flowchart TD\n  HC[Sales org health check] --> V[Volume<br/>activities, leads, history]\n  HC --> S[Skew<br/>account, ownership, lookup]\n  HC --> SH[Sharing recalculation<br/>realignment, role changes]\n  HC --> DQ[Data quality<br/>duplicates, contact roles, dates]\n  HC --> G[Governance<br/>releases, retirements, source control]\n  V --> A1[Archive and retention policy]\n  S --> A2[Redistribute ownership,<br/>remove catch-all accounts]\n  SH --> A3[Schedule, defer, communicate]\n  DQ --> A4[Rules, enrichment, hygiene sprints]\n  G --> A5[Pipeline, tests, retirement plan]",
+  "keyPoints": [
+    "**Activities, leads and history** are the volume hot spots in sales orgs.",
+    "Avoid **account, ownership and lookup skew**: no catch-all accounts, integration users own little.",
+    "**Plan sharing recalculation** for realignments and role changes; defer where possible.",
+    "**Data quality is AI readiness**: duplicates, contact roles and dates first.",
+    "Track **retirements** and plan migrations; keep all config, including agent config, in source control where supported.",
+    "**Archive** with a retention policy agreed with Legal and Sales Ops."
+  ],
+  "limitsAndGotchas": "- The **~10,000 records** guidance for skew (children per parent, records per owner) is a guideline, not a hard limit, but problems appear around it.\n- **Mass deletes** of leads or activities need Bulk API hard-delete planning and reconciliation, and can lock parents.\n- **Deferred sharing calculation** and similar tools may need to be enabled by Salesforce Support [verify].\n- Some configuration (for example certain forecasting and AI settings) isn't fully deployable as metadata. Keep documented manual steps in the release runbook [verify].\n- **Retirements** are fixed dates: missing them breaks user workflows on the day.",
+  "interviewAngle": "> \"In sales orgs, scale problems come from activities, leads and history, and from skew: catch-all accounts and integration users owning everything. I check those first, plan sharing recalculation around realignments, and treat data quality as the prerequisite for forecasting and AI. Governance covers releases and retirements, source control for all configuration including agents, and an archive policy agreed with the business.\"",
+  "tags": [
+    "ldv",
+    "governance",
+    "agentforce"
+  ],
+  "followUps": [
+    {
+      "followUp": "Quarter-end reports and list views are timing out. Where do you look?",
+      "answer": "Non-selective filters on large objects (opportunities, activities), reports scanning all history instead of the current period, sharing complexity (many sharing rules, large role hierarchy), and skew causing lock contention during quarter-end updates. Check query plans for list views and reports, add selective filters (owner, date range, indexed fields), consider skinny tables or custom indexes via Support, and move heavy historical analysis to CRM Analytics or snapshots."
+    },
+    {
+      "followUp": "How do you prepare a sales org's data for AI agents?",
+      "answer": "Fix the basics the agents rely on: de-duplicate accounts, contacts and leads; require contact roles on opportunities from a set stage; clean close dates and stages; capture activity as standard records; govern Knowledge and pricing content used for grounding. Then measure hygiene (duplicate rate, opportunities with stale dates, missing contact roles) and make it part of the agent go-live criteria."
+    }
+  ]
+}

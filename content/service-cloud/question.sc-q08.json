@@ -1,0 +1,38 @@
+{
+  "slug": "sc-q08",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "How do data categories control Knowledge visibility, and how is that different from record sharing?",
+  "summary": "Category visibility combined with channels and object access, vs record-level sharing; the 5-group, 3-active limits.",
+  "modelAnswer": "- **Data categories** classify articles in hierarchical **category groups**. The limits are 5 groups with 3 active at a time, 100 categories per group, 5 levels deep, and up to 8 categories from one group per article.\n- **Category group visibility** is granted to users through roles, profiles or permission sets. It's a **filter**: a user sees an article only if they can see at least one of its categories (in each categorised group).\n- **Channels** (internal, customer, partner, public) decide *where* an article can appear.\n- **Object access** (permissions, Knowledge sharing) must also allow it.\n\n**Difference from sharing:** sharing (OWD, rules, teams) grants record access. Category visibility narrows which Knowledge records appear based on classification, so all three layers must line up.\n\n**Design:** use active groups for the dimensions that drive visibility (product, region) and model other attributes as record types or fields.",
+  "keyPointsToHit": [
+    "Category groups and hierarchy limits",
+    "Visibility via roles, profiles and permission sets",
+    "Channels",
+    "Object access",
+    "All three must align",
+    "Use groups only for visibility-driving dimensions"
+  ],
+  "redFlagAnswers": [
+    "'Data categories are the same as sharing rules'",
+    "Using all category groups for non-visibility attributes",
+    "Forgetting channels when debugging 'can't see article'"
+  ],
+  "followUps": [
+    {
+      "followUp": "An agent can't see an article. How do you debug?",
+      "answer": "Check that the article is published (not draft or archived), that it's published to the internal channel, that the agent's category visibility covers at least one of the article's categories, and that they have object permissions and any Knowledge sharing access. Then check search indexing for recently published articles."
+    },
+    {
+      "followUp": "You need more than three dimensions. What do you do?",
+      "answer": "Keep the visibility-driving dimensions as active category groups. Use record types and custom fields with search filters for the rest. Don't burn category groups on attributes that don't control visibility."
+    }
+  ],
+  "tags": [
+    "knowledge"
+  ],
+  "implementation": null,
+  "concept": "lightning-knowledge"
+}

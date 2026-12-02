@@ -1,0 +1,168 @@
+{
+  "slug": "telco-churn-prediction",
+  "title": "Churn prediction and retention for a telecom operator",
+  "summary": "A telco uses federated usage data, unified profiles and a churn model hosted in its data science platform to drive retention segments, console alerts and agent offers, while cutting a runaway consumption estimate through design changes.",
+  "industry": "Telecommunications",
+  "scale": "Illustrative design parameters: 6 million subscribers, daily usage summaries, monthly billing, 1,200 care reps.",
+  "isComposite": true,
+  "order": 4,
+  "problemStatement": "Churn was noticed after customers left; retention offers were generic; care reps didn't know who was at risk.",
+  "businessContext": "A mobile and broadband operator with Service Cloud, Marketing Cloud, a data lakehouse used by data scientists, and billing and network systems.",
+  "solution": "- **Federate** daily usage summaries and billing history from the lakehouse (file federation).\n- **Ingest** CRM cases and contact data; **identity resolution** on account number and contact points.\n- **Churn model** trained in the lakehouse and connected with **bring your own model**; scores written to unified profiles nightly.\n- **Segments** for retention campaigns by risk band and value; **console component** and **agent context** show risk and suggested offers.\n- **Consumption redesign** after the first estimate.",
+  "landscapeDiagramMermaid": "flowchart LR\n  LH[(Lakehouse)] -->|file federation| D360[Data 360]\n  CRM[Service Cloud] -->|CRM connector| D360\n  D360 -->|data sharing| LH\n  LH --> MODEL[Churn model]\n  MODEL -->|BYOM| D360\n  D360 --> SEG[Retention segments]\n  D360 --> CON[Console and agent]",
+  "dataModelDiagramMermaid": "erDiagram\n  UNIFIED_INDIVIDUAL ||--o{ INDIVIDUAL : links\n  INDIVIDUAL ||--o{ SUBSCRIPTION : holds\n  SUBSCRIPTION ||--o{ USAGE_SUMMARY : \"daily usage\"\n  INDIVIDUAL ||--o{ BILLING_STATEMENT : receives\n  UNIFIED_INDIVIDUAL ||--o| CHURN_SCORE : scored",
+  "securityAndSharing": "Care reps see risk band and offer suggestion, not raw model features; marketing sees segments; data scientists access features via data sharing in the lakehouse under its governance.",
+  "ldvAndPerformance": "- Usage and billing federated instead of ingested.\n- Churn scores computed nightly in the lakehouse; Data 360 stores only the score and top factors.\n- Segments refreshed daily; real-time graph only for the console and agent.",
+  "governanceAndDevOps": "Model changes reviewed by the data science lead and the retention owner; score distribution monitored for drift; Data 360 configuration promoted with DevOps data kits.",
+  "outcomesMetrics": "Measured: churn rate in treated vs control groups, retention offer acceptance, care-initiated saves, model precision on high-risk band, and credits per month against plan.",
+  "lessonsLearned": "A control group was essential to prove impact. The first consumption estimate was based on hourly full refreshes; challenging the freshness requirement saved most of the cost.",
+  "tags": [
+    "data-360",
+    "ai",
+    "zero-copy",
+    "segmentation"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Usage summary (federated)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "SubscriptionId",
+        "Date",
+        "DataUsage",
+        "DroppedCalls"
+      ],
+      "relationships": "Related to subscription.",
+      "purpose": "Daily usage from the lakehouse."
+    },
+    {
+      "objectName": "Billing statement (federated)",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "StatementDate",
+        "Amount",
+        "LatePayment"
+      ],
+      "relationships": "Related to individual.",
+      "purpose": "Billing history."
+    },
+    {
+      "objectName": "Churn score",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Score",
+        "RiskBand",
+        "TopFactors"
+      ],
+      "relationships": "Per unified individual.",
+      "purpose": "Model output from BYOM."
+    },
+    {
+      "objectName": "UnifiedIndividual",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "Value tier"
+      ],
+      "relationships": "Links CRM and billing identities.",
+      "purpose": "Unified subscriber."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Usage and billing",
+      "sourceSystem": "Lakehouse",
+      "targetSystem": "Data 360",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Large history already governed in the lakehouse.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Zero copy file federation",
+      "middleware": null,
+      "frequencyVolume": "Daily partitions.",
+      "errorHandlingRetry": "Federation errors alert the data team.",
+      "securityAuth": "Zero copy connection with a dedicated service account and key-pair or OAuth authentication; network via private connectivity where available [verify]."
+    },
+    {
+      "name": "Unified profiles to data science",
+      "sourceSystem": "Data 360",
+      "targetSystem": "Lakehouse",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Model training needs unified identities and CRM features.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Zero copy data sharing",
+      "middleware": null,
+      "frequencyVolume": "Continuous.",
+      "errorHandlingRetry": "Access governed in the lakehouse.",
+      "securityAuth": "Zero copy connection with a dedicated service account and key-pair or OAuth authentication; network via private connectivity where available [verify]."
+    },
+    {
+      "name": "Churn scoring",
+      "sourceSystem": "Lakehouse model endpoint",
+      "targetSystem": "Data 360",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Scores must use the data science team's model.",
+      "direction": "INBOUND",
+      "protocolOrApi": "AI Models bring your own model",
+      "middleware": null,
+      "frequencyVolume": "Nightly batch scoring.",
+      "errorHandlingRetry": "Failed scoring keeps previous scores and alerts.",
+      "securityAuth": "Model endpoint credentials stored in Data 360 connection [verify]."
+    },
+    {
+      "name": "Retention activation",
+      "sourceSystem": "Data 360",
+      "targetSystem": "Marketing Cloud",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Daily retention journeys.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Native activation",
+      "middleware": null,
+      "frequencyVolume": "Daily.",
+      "errorHandlingRetry": "Activation monitoring.",
+      "securityAuth": "Platform-managed."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Model location",
+      "context": "Data science team works in the lakehouse.",
+      "decision": "Bring your own model rather than building in AI Models.",
+      "optionsConsidered": [
+        "Build in AI Models",
+        "Bring your own model"
+      ],
+      "chosenOption": "Bring your own model",
+      "rationale": "Keeps the team's tools and MLOps; Data 360 consumes the scores.",
+      "tradeoffs": "Two platforms to coordinate."
+    },
+    {
+      "title": "Freshness of usage data",
+      "context": "Initial requirement was hourly.",
+      "decision": "Daily federation for history; real-time only for console context.",
+      "optionsConsidered": [
+        "Hourly full refresh",
+        "Daily federation"
+      ],
+      "chosenOption": "Daily federation",
+      "rationale": "Churn signals change slowly; daily is enough and far cheaper.",
+      "tradeoffs": "Intra-day spikes aren't reflected in scores."
+    },
+    {
+      "title": "Proving impact",
+      "context": "Leadership wanted evidence.",
+      "decision": "Hold out a random control group from retention offers.",
+      "optionsConsidered": [
+        "Treat everyone at risk",
+        "Control group"
+      ],
+      "chosenOption": "Control group",
+      "rationale": "Measures true uplift.",
+      "tradeoffs": "Some at-risk customers don't get offers during the test."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A telco predicted churn with a lakehouse-hosted model connected through bring your own model, federated usage and billing data, unified subscribers, and drove retention segments, console alerts and agent offers, after redesigning for consumption.",
+    "starStory": "Situation: the first consumption estimate exceeded the annual budget. Task: keep value at a sustainable cost. Action: challenged hourly freshness, moved to daily file federation and stored only scores and top factors. Result: the estimate fell to a fraction and the business case held.",
+    "whatIdDoDifferently": "Model consumption before committing freshness requirements, and agree the control-group design with marketing up front."
+  }
+}

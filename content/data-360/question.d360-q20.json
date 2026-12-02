@@ -1,0 +1,37 @@
+{
+  "slug": "d360-q20",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 20,
+  "question": "Your identity run produced far fewer unified profiles than expected. How do you investigate?",
+  "summary": "Check for over-matching rules, shared contact points, normalisation issues and source data quality, using samples and counts by rule.",
+  "modelAnswer": "- Compare source record counts to unified counts by **rule contribution**.\n- Look for **shared contact points** (company switchboard, family email, placeholder values like `noemail@`).\n- Check **normalisation** (all phones stripped to the same value?).\n- **Sample** merged profiles with many source links.\n- Fix rules (compound criteria, exclusions), clean placeholder values, rerun in a sandbox first.",
+  "keyPointsToHit": [
+    "Counts by rule",
+    "Shared and placeholder values",
+    "Normalisation bugs",
+    "Sampling large clusters",
+    "Sandbox rerun"
+  ],
+  "redFlagAnswers": [
+    "Lowering all match criteria",
+    "Fixing in production without testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's a quick check for placeholder values?",
+      "answer": "Count contact point values shared by more than N individuals."
+    },
+    {
+      "followUp": "Does rerunning cost?",
+      "answer": "Yes; identity resolution processing consumes credits."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "identity-resolution"
+  ],
+  "implementation": null,
+  "concept": "identity-resolution"
+}

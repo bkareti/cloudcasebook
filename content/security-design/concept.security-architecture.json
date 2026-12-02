@@ -1,0 +1,36 @@
+{
+  "slug": "security-architecture",
+  "title": "Security architecture and governance",
+  "summary": "Putting it together: threat-based design, least privilege, a security baseline, privileged access, sandbox and DevOps security, third-party packages, and regular access reviews.",
+  "theme": "Secure development",
+  "order": 8,
+  "simpleExplanation": "A security architecture is more than settings. It's a **repeatable way of deciding and proving** that the org is secure.\n\n1. **Classify data** and identify regulations (privacy, financial, health) and contractual obligations.\n2. **Threat model** the main risks: account takeover, insider exfiltration, guest exposure, compromised integrations, insecure code.\n3. **Least privilege everywhere:** personas with permission set groups, restrictive OWDs, dedicated integration users.\n4. **Strong identity:** SSO with MFA, high-assurance for admin and sensitive actions.\n5. **Protect data:** encryption where required, masking in sandboxes, controlled exports.\n6. **Monitor and respond:** event logs to SIEM, Transaction Security, incident runbooks.\n7. **Secure delivery:** code scanning in CI, change control, separation of duties for production deployments, sandbox access controls.\n8. **Third parties:** review managed packages, connected and external client apps, and their permissions.\n9. **Govern:** quarterly access reviews, a security baseline (Health Check), and a design authority for changes affecting security.",
+  "analogy": "Security architecture is **running an airport**, not installing one lock. You need identity checks, restricted zones, cameras, rules for contractors, inspections of every new shop that opens, and drills for when something goes wrong.",
+  "example": "Security architecture summary for a regulated insurer's Salesforce programme:\n- Data classification in field metadata; encryption for national IDs and medical notes.\n- Entra ID SSO with phishing-resistant MFA; high assurance for Setup and exports.\n- Persona-based permission set groups; integration users per system on JWT bearer.\n- Event Monitoring to the SIEM; Transaction Security for exports; quarterly access reviews.\n- CI pipeline with Code Analyzer gates; production deployments only by the release team.\n- Package and app review before installation.",
+  "diagramMermaid": "flowchart LR\n  CL[Classify data and regulations] --> TM[Threat model]\n  TM --> LP[Least privilege: personas, OWD, integration users]\n  TM --> ID[Identity: SSO, MFA, high assurance]\n  TM --> DP[Data protection: encryption, masking, exports]\n  TM --> MR[Monitor and respond]\n  TM --> SD[Secure delivery: CI scans, change control]\n  LP & ID & DP & MR & SD --> GOV[Governance: reviews, baseline, design authority]",
+  "keyPoints": [
+    "Start from **data classification** and a **threat model**.",
+    "**Least privilege** for users, integrations and code.",
+    "**Identity, data protection, monitoring** as separate controls.",
+    "**Secure delivery**: scans, change control, separation of duties.",
+    "Review **third-party packages and apps**.",
+    "**Govern** with access reviews, baselines and a design authority."
+  ],
+  "limitsAndGotchas": "- Security features cost money (Shield, Event Monitoring, Data Mask); justify them with the threat model and regulation.\n- Over-restrictive designs drive workarounds (shared accounts, exports to spreadsheets); balance with usability.\n- Sandboxes often have weaker controls but real data; treat them as production for sensitive data unless masked.",
+  "interviewAngle": "For \"how would you secure this org?\" questions, present this **lifecycle**, then dive into the two or three controls that matter most for the scenario's threats. Board candidates should tie each control to a risk.",
+  "tags": [
+    "security",
+    "governance",
+    "architecture"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's your first week in a new org's security review?",
+      "answer": "Health Check and Security Center baseline, list of admins and users with powerful permissions, integration users and their apps, guest site configuration, Event Monitoring availability, and data classification status."
+    },
+    {
+      "followUp": "How do you balance security with usability?",
+      "answer": "Design personas with users, give step-up controls only for sensitive actions, automate access requests with expiry, and measure workarounds such as exports."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "apex-q06",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 6,
+  "question": "An integration queueable fails intermittently when ERP times out, and failures go unnoticed. How do you make it robust?",
+  "summary": "Finalizer-based retry with back-off, idempotency, logging and alerting, circuit breaking, and replay.",
+  "modelAnswer": "1. **Attach a Finalizer** in `execute()`. It runs even after uncatchable failures, inspects `ParentJobResult`, and decides what to do.\n2. **Retry with back-off:** re-enqueue with `System.enqueueJob(job, delayMinutes)` and an attempt counter; stop after N attempts.\n3. **Idempotency:** send an idempotency key or external ID so ERP ignores duplicates; check status before resubmitting.\n4. **Avoid duplicate jobs:** set an `AsyncOptions` duplicate signature per logical unit (for example per order).\n5. **Log and alert:** write failures to an integration log object (or publish a platform event that a logging subscriber stores), and alert support when the final attempt fails.\n6. **Circuit breaker:** if ERP is down, stop enqueuing new jobs for a period (a custom metadata or custom setting flag), and queue work for later replay.\n7. **Replay:** a small batch or admin action re-submits logged failures once ERP is back.\n8. **Timeouts and Named Credentials:** set explicit callout timeouts, and keep endpoints and auth in Named Credentials and External Credentials.",
+  "keyPointsToHit": [
+    "Finalizer inspects the result",
+    "Retry with delay and a maximum",
+    "Idempotency keys",
+    "Duplicate signatures",
+    "Logging and alerting",
+    "Circuit breaker and replay"
+  ],
+  "redFlagAnswers": [
+    "Infinite retries",
+    "Retrying non-idempotent calls",
+    "Silent catch blocks",
+    "Hardcoded endpoints"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not just catch the exception in execute()?",
+      "answer": "Some failures, such as limit exceptions or timeouts that exhaust CPU, can't be caught. A Finalizer runs after the job ends regardless, so it's the reliable place for recovery logic."
+    },
+    {
+      "followUp": "Would platform events help here?",
+      "answer": "Yes, for decoupling: the trigger publishes an 'order ready' event and a subscriber handles submission with its own retries (`EventBus.RetryableException`). Logging via events also survives rollbacks if published immediately."
+    }
+  ],
+  "tags": [
+    "apex",
+    "async-apex",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "queueable-apex"
+}

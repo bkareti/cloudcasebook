@@ -1,0 +1,37 @@
+{
+  "slug": "ps-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 2,
+  "question": "What is Public Sector Solutions and how is it different from building on Service Cloud?",
+  "summary": "An industry product: government data model, OmniStudio, Business Rules Engine, apps and agents on top of Service Cloud.",
+  "modelAnswer": "**Public Sector Solutions** adds to the platform and Service Cloud:\n- A **government data model**: applications, authorisation types, licences, visits and violations, programs and benefits, grants, investigations.\n- **OmniStudio** for guided intake and data orchestration, and the **Discovery Framework** for questionnaires.\n- The **Business Rules Engine** for eligibility, fees and scores.\n- **Prebuilt apps and templates** and **Agentforce for Public Sector** topics and actions.\n\n**Versus plain Service Cloud:** you'd build all of this with custom objects and code, maintain it yourself, and miss future features and agent actions that expect the standard model. Service Cloud alone is fine for a contact centre without applications or programs.",
+  "keyPointsToHit": [
+    "Industry data model",
+    "OmniStudio and Discovery Framework",
+    "Business Rules Engine",
+    "Prebuilt apps and agents",
+    "When Service Cloud alone is enough"
+  ],
+  "redFlagAnswers": [
+    "'It's just Service Cloud with a different name'",
+    "Recommending custom objects for everything"
+  ],
+  "followUps": [
+    {
+      "followUp": "Name three licensing objects.",
+      "answer": "RegulatoryAuthorizationType, BusinessLicenseApplication and BusinessLicense (also Visit and RegulatoryCodeViolation for inspections)."
+    },
+    {
+      "followUp": "What's the downside of the industry model?",
+      "answer": "Many unused fields and objects to understand, release-driven changes to standard objects, and features that need enabling and permission sets."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "public-sector-fundamentals"
+}

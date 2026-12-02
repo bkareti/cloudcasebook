@@ -1,0 +1,39 @@
+{
+  "slug": "sc-q15",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "Design a self-service portal for millions of consumers, covering licensing, sharing and deflection.",
+  "summary": "Login-based Customer Community, sharing sets, guest security, deflection funnel, LWR performance.",
+  "modelAnswer": "- **Users and licences:** millions of consumers who log in rarely → **Customer Community, login-based**. Plus only if roles, sharing rules or native reports are genuinely required.\n- **Identity:** self-registration with verification, or social and identity-provider login. Person Accounts for consumers.\n- **Access model:**\n  - **Sharing sets** give each user their own Account- or Contact-related records (cases, orders, claims).\n  - **Share groups** expose high-volume-user-owned records to internal teams.\n  - Minimal **guest** access: public knowledge only, no sensitive objects, Apex reviewed for guest exposure.\n- **Deflection funnel:** search-first *Contact Support* page with suggested articles, then an AI agent or messaging, then the case form. Track deflection events.\n- **Performance:** LWR template, caching of public content, lean pages, no heavy Apex on load. Load-test login and search.\n- **Operations:** cases from the portal go into queues and Omni-Channel. Knowledge governance keeps deflection content current.",
+  "keyPointsToHit": [
+    "Licence by login frequency and access needs",
+    "Sharing sets and share groups",
+    "Guest-user lockdown",
+    "Search → AI → case funnel",
+    "LWR and performance",
+    "Deflection measurement"
+  ],
+  "redFlagAnswers": [
+    "Customer Community Plus for millions of consumers 'for reports'",
+    "Opening objects to guest users",
+    "Case form first, search second"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you secure the guest user?",
+      "answer": "Grant the guest profile only the objects and fields needed (usually Knowledge). Review Apex classes and flows available to guests, use guest sharing rules only for intentionally public records, keep secure-guest defaults (records created by guests go to a default owner), and include the site in security scans."
+    },
+    {
+      "followUp": "Login-based or member-based licences?",
+      "answer": "Login-based suits large populations who visit infrequently: you pay for logins. Member-based suits smaller populations who log in often. Model expected logins per user per month before choosing."
+    }
+  ],
+  "tags": [
+    "portal",
+    "security"
+  ],
+  "implementation": "insurance-claims",
+  "concept": "self-service-experience-cloud"
+}

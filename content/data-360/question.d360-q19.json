@@ -1,0 +1,35 @@
+{
+  "slug": "d360-q19",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 19,
+  "question": "What is Data 360 and why would a Salesforce customer need it?",
+  "summary": "The data platform behind Salesforce: connect any data, unify identities, compute insights and act in apps and AI.",
+  "modelAnswer": "**Data 360** (formerly Data Cloud) connects data from any source (ingested or via zero copy), harmonises it into one model, resolves identities into unified profiles, calculates insights and makes them actionable in marketing, service, sales, automation, analytics and **AI agents**.\n\n**Why:** customer data lives in many systems; agents and personalisation need context beyond CRM; engagement volumes don't belong in CRM objects; teams need one governed view.",
+  "keyPointsToHit": [
+    "Connect, harmonise, unify, analyse, act",
+    "Context for AI",
+    "Volume beyond CRM",
+    "One governed view"
+  ],
+  "redFlagAnswers": [
+    "'It's a data warehouse'",
+    "'It replaces CRM'"
+  ],
+  "followUps": [
+    {
+      "followUp": "When wouldn't you recommend it?",
+      "answer": "A single clean org with no external data or real-time needs and no AI grounding requirement."
+    },
+    {
+      "followUp": "What changed with the rename?",
+      "answer": "The name; Data Cloud contracts and capabilities carry over."
+    }
+  ],
+  "tags": [
+    "data-360"
+  ],
+  "implementation": null,
+  "concept": "data-360-fundamentals"
+}

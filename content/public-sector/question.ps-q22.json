@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q22",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 22,
+  "question": "How do you integrate online payments for permit fees safely?",
+  "summary": "Hosted payment page, signed callbacks, idempotency, reconciliation, receipts to finance, no card data in Salesforce.",
+  "modelAnswer": "- **Fees** calculated and stored as fee records before payment.\n- Redirect to a **hosted payment page** (or embedded hosted fields); Salesforce never stores card data.\n- **Signed callback** marks the fee paid, **idempotent** by payment reference.\n- **Daily reconciliation** with the provider catches missed callbacks.\n- **Receipts** to finance as events; refunds as a controlled process with approval.",
+  "keyPointsToHit": [
+    "Hosted payment",
+    "Signed, idempotent callbacks",
+    "Reconciliation",
+    "Finance receipts",
+    "Refund control"
+  ],
+  "redFlagAnswers": [
+    "Storing card numbers",
+    "Trusting the browser redirect as proof of payment"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if the callback never arrives?",
+      "answer": "Reconciliation detects the payment and updates the fee; the applicant sees 'payment processing' meanwhile."
+    },
+    {
+      "followUp": "Who approves refunds?",
+      "answer": "Finance or supervisors via an approval process, with the refund executed by the provider and recorded."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "integration",
+    "permitting"
+  ],
+  "implementation": "city-permitting-portal",
+  "concept": null
+}

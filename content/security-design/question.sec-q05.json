@@ -1,0 +1,37 @@
+{
+  "slug": "sec-q05",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Auditors ask: who changed this customer's bank details, who exported the customer list last month, and who changed the sharing settings? How do you answer?",
+  "summary": "Field history or Field Audit Trail; Event Monitoring report export events; Setup Audit Trail; and retention.",
+  "modelAnswer": "- **Bank details changes:** **field history** on those fields (or **Field Audit Trail** if retention beyond 18–24 months or more than 20 fields is needed). Shows old and new values, who and when.\n- **Customer list export:** **Event Monitoring** report export (and API) events, or Real-Time Event Monitoring if enabled, showing the user, report and row counts.\n- **Sharing settings change:** **Setup Audit Trail**, which records configuration changes by admins.\n\n**If any source isn't enabled or has expired**, the answer is \"we can't prove it\", which is a finding. Design monitoring **before** the audit: decide what must be provable and the retention each needs.",
+  "keyPointsToHit": [
+    "Right tool per question",
+    "Field history vs Field Audit Trail",
+    "Event Monitoring for exports",
+    "Setup Audit Trail for config",
+    "Retention planning"
+  ],
+  "redFlagAnswers": [
+    "'Login history shows it'",
+    "No mention of retention limits"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you prevent the export rather than just detect it?",
+      "answer": "Restrict Export Reports, and use a Transaction Security policy to block or require approval for large exports of sensitive reports."
+    },
+    {
+      "followUp": "Where would you keep logs for seven years?",
+      "answer": "Export event log files and audit trails to a SIEM or archive with the required retention, since in-platform retention is shorter."
+    }
+  ],
+  "tags": [
+    "security",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "monitoring-audit"
+}

@@ -1,0 +1,35 @@
+{
+  "slug": "agentforce-public-sector",
+  "title": "Agentforce for Public Sector: agents for constituents and staff",
+  "summary": "Prebuilt public sector agent topics and actions (complaints, benefits, licensing, compliance, recruitment), constituent-facing and employee-facing agents, grounding in the industry data model, guardrails, explainability and human hand-off.",
+  "theme": "Trust, channels and AI",
+  "order": 14,
+  "simpleExplanation": "**What it is:** Agentforce with **public sector topics and actions**, launched in August 2025, grounded in the PSS data model. Examples Salesforce describes:\n- **Complaint management:** intake, finding similar complaints, resolution and case conversion.\n- **Compliance:** checking for regulatory code violations, drafting follow-up emails for inspectors.\n- **Benefits:** helping constituents apply for benefits and answer program questions.\n- **Licensing:** guiding applicants and processing routine renewals.\n- **Recruitment:** screening applicants, recommending job postings.\nWinter '27 added a **Taxpayer Advocate** agent and agents for applicants and grantees [verify scope and availability].\n\n**Design rules for government agents**\n- **Ground** answers in approved Knowledge and the constituent's own records only.\n- **Decide nothing that law requires a person to decide** (eligibility denials, enforcement); agents prepare, people decide.\n- **Hand off** to a human with full context; tell constituents they're talking to an AI.\n- **Explain** outcomes using stored rule results (Decision Explainer), not model guesses.\n- **Log** conversations and actions for audit; test with adversarial and multilingual prompts.\n- Check **where models run** and the trust controls available in your hosting environment.",
+  "analogy": "An agent is a **well-briefed front-desk volunteer**: friendly, available all night, reads only from the official leaflets and your file, fills in forms with you, and fetches a qualified officer for anything that needs a decision.",
+  "example": "A city's 311 site agent answers \"When is my building inspection?\", reschedules within allowed windows, files a pothole complaint with photo and location, and groups it with similar reports. When a resident disputes a fine, it creates a case with the conversation attached and routes it to an officer.",
+  "diagramMermaid": "flowchart LR\n  C[Constituent on site or SMS] --> AG[Public sector agent]\n  STF[Staff in console] --> AG\n  AG --> KN[Approved Knowledge]\n  AG --> REC[Constituent records]\n  AG --> ACT[Actions: file complaint, check status, prefill application]\n  AG -->|needs a decision| HUM[Human officer with context]",
+  "keyPoints": [
+    "**Prebuilt topics and actions** for complaints, benefits, licensing, compliance and recruitment.",
+    "**Grounded** in Knowledge and the PSS data model.",
+    "Agents **prepare**, people **decide** where law requires.",
+    "**Disclose AI**, hand off with context, **log** for audit.",
+    "Verify **environment availability** and model hosting."
+  ],
+  "limitsAndGotchas": "- Agent usage has its own consumption pricing; model volumes [verify current pricing model].\n- Public sector language includes legal terms and many languages; test thoroughly.\n- Agents acting for guests must not reveal personal data; authenticated channels for anything personal.\n- Public AI disclosure and procurement rules may apply in your jurisdiction.",
+  "interviewAngle": "Show **trust and accountability**: what the agent may do, what it may not, how it hands off, and how you prove what it did. Then quantify value (containment, time saved per caseworker).",
+  "tags": [
+    "public-sector",
+    "agentforce",
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "Could an agent approve a licence renewal automatically?",
+      "answer": "For low-risk renewals where policy allows automatic approval and all checks are rules-based, an agent or automation can complete it, with rules recorded; for anything needing judgement, the agent prepares and a person approves."
+    },
+    {
+      "followUp": "How do you test a benefits agent before launch?",
+      "answer": "Scripted conversations covering eligibility questions, edge cases, attempts to get other people's data, harmful requests and other languages; measure grounding accuracy and hand-off quality; pilot with staff first."
+    }
+  ]
+}

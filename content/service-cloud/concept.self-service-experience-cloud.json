@@ -1,0 +1,34 @@
+{
+  "slug": "self-service-experience-cloud",
+  "title": "Self-service via Experience Cloud",
+  "summary": "Help-centre portals: templates, licence choice (Customer Community vs Plus), sharing sets, guest-user security, case deflection and embedded messaging or AI.",
+  "theme": "Self-service and AI",
+  "order": 11,
+  "simpleExplanation": "**Experience Cloud** sites give customers a branded help centre: search knowledge, ask an AI agent, log and track cases, and update their details.\n\n- **Templates**: help-centre and customer-service templates, or *Build Your Own (LWR)* for performance and custom design.\n- **Licences**:\n  - **Customer Community** is the high-volume licence. It has **no roles**, and access comes from **sharing sets** (records whose Account or Contact matches the user's) and share groups.\n  - **Customer Community Plus** adds **roles, sharing rules and reports/dashboards**, at a higher cost and with a lower practical scale.\n  - Both come as **login-based** or **member-based** licences.\n- **Guest users** (unauthenticated) see public knowledge and forms. Secure-guest settings apply: guest-created records are assigned to a default owner, and guest access comes only from guest sharing rules.\n- **Deflection** comes from search-first contact-support flows, suggested articles, and embedded messaging or an AI agent before the case form.",
+  "analogy": "A **bank's self-service lobby**. Anyone can read the brochures (public knowledge, the guest user). With your card (login) you see only your own accounts (sharing sets), and a concierge (AI agent) answers questions before you queue for a teller (the case form).",
+  "example": "**An insurer's policyholder portal, 2 million registered users.**\n\n- Licence: **Customer Community, login-based**. Most users log in a few times a year.\n- Access: a sharing set gives each user their own Policy, Claim and Case records via `Contact.AccountId` (Person Accounts).\n- Guest: public FAQs and the claims-process guide. No guest case creation; a \"sign in to report a claim\" flow is used instead.\n- Deflection: the *Report a problem* page searches knowledge and offers the AI agent before showing the case form, and tracks deflection events.\n- Internal staff see portal-created cases through the sharing model. **Share groups** expose high-volume users' records to the internal service team.",
+  "diagramMermaid": "flowchart TD\n  G[Guest user] -->|public knowledge only| SITE[Experience Cloud help centre]\n  L[Logged-in customer<br/>Customer Community licence] --> SITE\n  SITE --> S{Search or ask AI agent}\n  S -->|answered| DEF[Deflected<br/>tracked]\n  S -->|not answered| FORM[Contact support form]\n  FORM --> CASE[Case owned by queue]\n  SS[Sharing set<br/>Account or Contact match] -.grants access.-> CASE\n  CASE --> AG[Internal agent via Omni-Channel]",
+  "keyPoints": [
+    "Customer Community (high volume): sharing sets and share groups, no roles. Customer Community Plus: roles, sharing rules, reports.",
+    "Login-based vs member-based licences: choose by login frequency per user.",
+    "Guest users get public content and controlled forms only. Secure-guest defaults assign guest records to an owner and limit access to guest sharing rules.",
+    "Deflection means search-first support flows, suggested articles, and AI agent or messaging before the case form. Measure it.",
+    "LWR templates give better performance for custom-designed sites."
+  ],
+  "limitsAndGotchas": "- **Sharing sets match on Account or Contact lookups.** A data model without those lookups (for example, custom objects keyed differently) needs share groups, Apex sharing or a different licence.\n- **Plus licences carry role-hierarchy and sharing-recalculation cost** at scale. Don't choose Plus just for reports, because internal users can report instead.\n- **Guest-user exposure** is a common security finding. Lock down Apex classes, object permissions and Flows run in system context.\n- Licence counts and costs drive architecture, so validate login patterns before committing to member-based licences.",
+  "interviewAngle": "> \"I start with who the users are and how often they log in. That sets login- vs member-based licensing. Then what they need to see: if their own records via Account or Contact is enough, Customer Community with sharing sets scales to millions; if they need roles, hierarchy-based sharing or native reports, Plus. Guest access stays minimal, and the support journey is search-first with an AI agent before the case form, with deflection measured.\"",
+  "tags": [
+    "portal",
+    "sharing"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not give every portal user Customer Community Plus?",
+      "answer": "Cost and scale. Plus users take part in the role hierarchy and sharing calculations, which adds recalculation load and licence cost at high volume. Most consumer portals only need 'see my own records', which sharing sets handle without roles. Reserve Plus for B2B partner-like scenarios that need hierarchy, sharing rules or native reports."
+    },
+    {
+      "followUp": "How do internal agents see cases created by high-volume portal users?",
+      "answer": "Cases are typically created into queues, and agents get them through queue membership or Omni-Channel. For other records owned by high-volume users, **share groups** expose them to internal users or groups, because high-volume users have no role to share upward from."
+    }
+  ]
+}

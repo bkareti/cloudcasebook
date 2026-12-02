@@ -1,0 +1,36 @@
+{
+  "slug": "d360-q13",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "A bulk backfill triggered thousands of data actions and customer emails. How do you prevent it next time?",
+  "summary": "Filter actions on event recency, pause actions during backfills, idempotent and throttled handlers, circuit breakers.",
+  "modelAnswer": "- Add conditions to **data actions** (event time within the last N minutes; a backfill flag).\n- **Pause or scope** actions during planned loads.\n- **Idempotent** handlers keyed by profile and event window.\n- **Throttle** per customer and globally; add a **circuit breaker** for volume spikes.\n- Runbook for backfills reviewed with marketing and service.",
+  "keyPointsToHit": [
+    "Recency filters",
+    "Backfill procedures",
+    "Idempotency",
+    "Throttling and circuit breakers"
+  ],
+  "redFlagAnswers": [
+    "Blaming the source system only",
+    "No runbook"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where do you implement throttling?",
+      "answer": "In the handler (flow or middleware) with per-customer counters, and in the journey platform's frequency caps."
+    },
+    {
+      "followUp": "How do you detect a spike early?",
+      "answer": "Monitor action volumes with alert thresholds."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "automation"
+  ],
+  "implementation": null,
+  "concept": "data-actions-flows"
+}

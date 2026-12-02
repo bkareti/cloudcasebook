@@ -1,0 +1,191 @@
+{
+  "slug": "city-permitting-portal",
+  "title": "Building permits and business licences for a growing city",
+  "summary": "A city moves building permits, plan review, inspections and business licences from paper and an ageing permitting system to Public Sector Solutions with a resident and contractor portal, GIS validation and online payments.",
+  "industry": "Local government",
+  "scale": "Illustrative design parameters: about 25,000 permit and licence applications a year, 60 internal staff, 30 inspectors, 15,000 contractor and business portal users.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Applicants queued at the counter or emailed PDFs; plan review moved between departments on paper; inspectors booked by phone; nobody could say where an application was or why it was late against statutory time limits.",
+  "businessContext": "A fast-growing city with building, planning, fire and business licensing departments, an enterprise GIS with parcel and zoning data, a finance system for receipts, and an ageing permitting database due for retirement.",
+  "solution": "- **Licensing and permitting data model:** authorisation types for each permit family, business and individual applications, places linked to GIS parcels, fees by rules.\n- **LWR portal** for residents, contractors and businesses with OmniScript intake, prescreening (\"What permits do I need?\") and status tracking.\n- **Plan review** with action plans: zoning, building and fire reviews in parallel; requests for information pause the statutory clock.\n- **Payments** through a hosted payment page; receipts posted to finance.\n- **Inspections** booked online, scheduled and routed with Field Service; inspectors complete checklists offline on tablets.\n- **Licences and permits** issued as generated certificates on the portal; renewals automated.",
+  "landscapeDiagramMermaid": "flowchart LR\n  APPL[Residents, contractors, businesses] --> PORT[LWR portal]\n  PORT --> PSS[Public Sector Solutions]\n  STAFF[Reviewers and permit techs] --> PSS\n  INSP[Inspectors on tablets] --> FSL[Field Service mobile]\n  FSL --> PSS\n  PSS -->|request-reply| GIS[(GIS parcels and zoning)]\n  PORT --> PAY[Hosted payment page]\n  PAY -->|callback| PSS\n  PSS -->|events| FIN[(Finance system)]\n  LEG[(Legacy permitting DB)] -->|one-time and delta migration| PSS",
+  "dataModelDiagramMermaid": "erDiagram\n  REGULATORY_AUTHORIZATION_TYPE ||--o{ BUSINESS_LICENSE_APPLICATION : \"applied for\"\n  BUSINESS_LICENSE_APPLICATION ||--o{ AUTH_APPLICATION_PLACE : covers\n  AUTH_APPLICATION_PLACE }o--|| PARCEL : \"located on\"\n  BUSINESS_LICENSE_APPLICATION ||--o{ REGULATORY_TRXN_FEE : charges\n  BUSINESS_LICENSE_APPLICATION ||--o{ VISIT : \"inspected by\"\n  VISIT ||--o{ REGULATORY_CODE_VIOLATION : finds\n  BUSINESS_LICENSE_APPLICATION ||--o| BUSINESS_LICENSE : issues",
+  "securityAndSharing": "- External OWD **Private** for applications, fees, visits and licences; sharing sets give contractors and business users their own account's records.\n- Business accounts can have several portal users (owner, office manager, contractor) with role-based permissions in the portal.\n- Internal departments see applications needing their review through queues and action plan assignment; finance-only fields restricted.\n- Guest users reach prescreening, fee estimators and public permit search (limited fields) only.",
+  "ldvAndPerformance": "- Moderate volumes; the largest growth is in fee items, visits and files. Plan sets stored in a document repository with links when above the agreed file size.\n- Public permit search served from a filtered, indexed object with limited fields, cached at the CDN through LWR.\n- Renewal runs batched by month of expiry to spread notification load.",
+  "governanceAndDevOps": "Permit types, fees and checklists are configuration owned by a permitting configuration board; OmniStudio components versioned in source control; two-weekly releases with accessibility testing; legacy decommissioning after 18 months of coexistence.",
+  "outcomesMetrics": "Measured: share of applications submitted online, average and 90th-percentile time to decision per permit type, statutory deadline breaches, inspections completed on the requested date, counter visits, and applicant satisfaction.",
+  "lessonsLearned": "Permit-type rationalisation (merging near-duplicate types) saved more effort than any technical choice. Involve inspectors early in offline testing with real tablets and poor signal.",
+  "tags": [
+    "public-sector",
+    "permitting",
+    "inspections",
+    "portal"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "RegulatoryAuthorizationType",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "RegulatoryAuthorityId",
+        "Fee schedule reference",
+        "Statutory_Days__c"
+      ],
+      "relationships": "Parent of applications and licences.",
+      "purpose": "Each permit or licence type the city issues."
+    },
+    {
+      "objectName": "BusinessLicenseApplication",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Valuation__c",
+        "Clock_Paused_Days__c",
+        "Decision_Reason__c"
+      ],
+      "relationships": "Lookups to account, authorisation type; children: places, fees, visits.",
+      "purpose": "Business and building permit applications."
+    },
+    {
+      "objectName": "AuthApplicationPlace",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Parcel_Id__c",
+        "Zoning__c"
+      ],
+      "relationships": "Lookup to application and place.",
+      "purpose": "The parcel or address covered, validated against GIS."
+    },
+    {
+      "objectName": "RegulatoryTrxnFee",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Amount",
+        "Status",
+        "Payment_Reference__c"
+      ],
+      "relationships": "Lookup to application; child fee items.",
+      "purpose": "Fees owed and paid."
+    },
+    {
+      "objectName": "Visit",
+      "kind": "STANDARD",
+      "keyFields": [
+        "PlannedVisitStartTime",
+        "InspectionType",
+        "Result__c"
+      ],
+      "relationships": "Lookup to application; action plan and assessment tasks.",
+      "purpose": "Inspections."
+    },
+    {
+      "objectName": "BusinessLicense",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "PeriodStart",
+        "PeriodEnd"
+      ],
+      "relationships": "Lookup to account and application.",
+      "purpose": "Issued permits and licences."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Parcel and zoning validation",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "GIS",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Applicants must pick a real parcel and see zoning constraints while applying.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST map service via system API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands of lookups a day.",
+      "errorHandlingRetry": "3-second timeout; fallback lets staff validate manually and flags the application.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Online payment",
+      "sourceSystem": "Salesforce (portal)",
+      "targetSystem": "Payment provider",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Card data must stay with the provider; Salesforce needs confirmation to proceed.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Hosted payment page with signed callback",
+      "middleware": null,
+      "frequencyVolume": "Peaks at month end.",
+      "errorHandlingRetry": "Callback idempotent by payment reference; daily reconciliation catches missed callbacks.",
+      "securityAuth": "Signed callback verified with a shared secret; no card data stored."
+    },
+    {
+      "name": "Receipts to finance",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Finance system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Finance needs receipts for revenue accounting, not in real time.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event consumed by integration layer",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 30,000 receipts a year.",
+      "errorHandlingRetry": "Retries with dead-letter queue; daily reconciliation report.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the integration layer."
+    },
+    {
+      "name": "Legacy permit migration and coexistence",
+      "sourceSystem": "Legacy permitting DB",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Active permits and history must be visible while permit families move in phases.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 upsert by external ID",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Initial 400,000 records, then nightly deltas during coexistence.",
+      "errorHandlingRetry": "Row-level error files reprocessed; record counts reconciled per run.",
+      "securityAuth": "Integration layer calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Industry model or custom objects",
+      "context": "Existing data model in the legacy system was heavily customised.",
+      "decision": "Map to Public Sector Solutions standard objects, extending with fields.",
+      "optionsConsidered": [
+        "Standard PSS objects",
+        "Recreate legacy model as custom objects"
+      ],
+      "chosenOption": "Standard PSS objects",
+      "rationale": "Gets templates, agent actions and future features; avoids rebuilding the legacy design.",
+      "tradeoffs": "Mapping effort and some legacy concepts expressed differently."
+    },
+    {
+      "title": "Plan set storage",
+      "context": "Drawings can be hundreds of megabytes each.",
+      "decision": "Store large plan sets in the city's document repository, linked from the application.",
+      "optionsConsidered": [
+        "Salesforce Files",
+        "External document repository with links"
+      ],
+      "chosenOption": "External document repository with links",
+      "rationale": "Keeps storage costs down and supports the city's records retention.",
+      "tradeoffs": "Reviewers need access to two systems; mitigated with embedded viewer links."
+    },
+    {
+      "title": "Inspection scheduling",
+      "context": "30 inspectors, same-day and next-day requests, route efficiency matters.",
+      "decision": "Use Field Service scheduling with inspection visits.",
+      "optionsConsidered": [
+        "Manual calendar booking",
+        "Field Service scheduling"
+      ],
+      "chosenOption": "Field Service scheduling",
+      "rationale": "Capacity, skills (electrical, plumbing) and travel optimisation with offline mobile.",
+      "tradeoffs": "Extra licences and configuration; inspectors trained on a new app."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A growing city moved building permits and business licences online. We used the Public Sector Solutions licensing model, an LWR portal with OmniScripts, parallel plan reviews with statutory clocks, GIS validation, hosted payments and Field Service inspections. The key decisions were sticking to standard objects, storing plan sets externally and scheduling inspections with Field Service.",
+    "starStory": "Situation: 180 near-duplicate permit types in the legacy system. Task: avoid 180 forms. Action: worked with departments to rationalise to 45 types grouped into five intake patterns driven by configuration. Result: far fewer forms to build and test, and simpler choices for applicants.",
+    "whatIdDoDifferently": "Start permit-type rationalisation in discovery, and pilot offline inspections in the field before the build is complete."
+  }
+}

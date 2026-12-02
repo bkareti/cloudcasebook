@@ -1,0 +1,37 @@
+{
+  "slug": "ec-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 2,
+  "question": "Compare the Experience Cloud licences and explain how you'd choose.",
+  "summary": "Customer Community (no roles, sharing sets), Plus (roles, reports), Partner (PRM objects), External Apps; login vs member.",
+  "modelAnswer": "| Licence | Fit | Key point |\n|---|---|---|\n| **Customer Community** | High-volume customers | **No roles**; access via **sharing sets** |\n| **Customer Community Plus** | Customers needing roles, sharing rules, reports | More capability and cost |\n| **Partner Community** | Resellers and dealers | Leads, opportunities, PRM features, roles |\n| **External Apps** | Custom external apps (suppliers, franchisees) | Broad custom object access |\n| **External Identity** | Identity-only needs | Login without much data |\n\n**Pricing model:** login-based for occasional users, member-based for frequent ones; model logins per persona.\n\n**Choose per persona:** data needed, sharing needed, reports needed, login frequency. Mix licences in one site where personas differ.",
+  "keyPointsToHit": [
+    "Licence capabilities",
+    "Roles vs sharing sets",
+    "Partner objects",
+    "Login vs member",
+    "Per-persona choice"
+  ],
+  "redFlagAnswers": [
+    "One licence for everyone",
+    "Choosing Plus 'to be safe' without need"
+  ],
+  "followUps": [
+    {
+      "followUp": "Customer Community users need to see their company's cases. Do they need Plus?",
+      "answer": "No: a sharing set by account gives that visibility. Plus is needed for roles, sharing rules or reports."
+    },
+    {
+      "followUp": "When is External Apps right?",
+      "answer": "For custom applications for external users needing broad custom object access, such as supplier or franchise portals."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "licensing"
+  ],
+  "implementation": null,
+  "concept": "experience-cloud-licences"
+}

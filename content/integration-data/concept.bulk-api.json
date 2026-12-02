@@ -1,0 +1,35 @@
+{
+  "slug": "bulk-api",
+  "title": "Bulk API 2.0",
+  "summary": "Asynchronous loading and querying of large data volumes: ingest and query jobs, CSV payloads, upserts with external IDs, locking, limits, and how it compares with Bulk API 1.0.",
+  "theme": "Data at scale",
+  "order": 4,
+  "simpleExplanation": "**Bulk API 2.0** processes large data sets asynchronously. You create a **job**, upload CSV data, close the job, and Salesforce splits the data into internal batches and processes them in parallel.\n\n**Ingest jobs** (insert, update, upsert, delete, hard delete):\n1. `POST /jobs/ingest` with object, operation, (for upsert) `externalIdFieldName`.\n2. `PUT /jobs/ingest/{id}/batches` with CSV data.\n3. `PATCH /jobs/ingest/{id}` with `state: UploadComplete`.\n4. Poll the job, then download **successfulResults**, **failedResults** and **unprocessedrecords**.\n\n**Query jobs:** `POST /jobs/query` with a SOQL query; download results in pages (with a locator) when the job completes. `queryAll` includes deleted and archived records.\n\n**Compared with Bulk API 1.0:** 2.0 manages batching for you, has simpler limits and supports query result paging. 1.0 lets you control batches and **serial vs parallel** mode, and is still used by some tools.\n\n**Design tips**\n- **Upsert with external IDs** so reruns are safe and parents can be referenced by external ID (`Account.ERP_Id__c` in a contact CSV).\n- **Sort data by parent** (for example contacts by AccountId) to reduce **record lock** contention; if locks persist, reduce parallelism.\n- **Turn off or bypass** non-essential automation during big loads, and defer sharing calculations where supported.\n- Load in **dependency order**: users and accounts before contacts and opportunities.",
+  "analogy": "Bulk API is a **container ship**: slow to load and unload, but it moves an enormous amount at once. REST API calls are **courier vans**, fast for a few parcels and absurd for a million.",
+  "example": "Upserting contacts by an external ID, referencing the parent account by its external ID:\n\n```http\nPOST /services/data/v66.0/jobs/ingest\nContent-Type: application/json\n\n{ \"object\": \"Contact\", \"operation\": \"upsert\", \"externalIdFieldName\": \"Legacy_Id__c\",\n  \"contentType\": \"CSV\", \"lineEnding\": \"LF\" }\n```\n\n```http\nPUT /services/data/v66.0/jobs/ingest/750XXXXXXXXXXXX/batches\nContent-Type: text/csv\n\nLegacy_Id__c,FirstName,LastName,Email,Account.ERP_Id__c\nCT-0001,Amara,Okafor,amara.okafor@example.com,C-48213\nCT-0002,Jonas,Lindqvist,jonas.lindqvist@example.com,C-48213\n```\n\n```http\nPATCH /services/data/v66.0/jobs/ingest/750XXXXXXXXXXXX\nContent-Type: application/json\n\n{ \"state\": \"UploadComplete\" }\n```\n\nThen poll `GET /jobs/ingest/750XXXXXXXXXXXX` until `JobComplete` and download `failedResults/` for errors.",
+  "diagramMermaid": "sequenceDiagram\n  participant C as Client or ETL\n  participant B as Bulk API 2.0\n  participant SF as Salesforce processing\n  C->>B: create ingest job\n  C->>B: upload CSV\n  C->>B: UploadComplete\n  B->>SF: split into internal batches (parallel)\n  C->>B: poll job state\n  B-->>C: JobComplete\n  C->>B: get successful, failed, unprocessed results",
+  "keyPoints": [
+    "**Jobs** (ingest or query), **CSV**, asynchronous processing, results files per outcome.",
+    "**Upsert with external IDs**, parents referenced by external ID.",
+    "**Sort by parent** and manage parallelism to avoid **record locks**.",
+    "Bypass non-essential automation and plan **load order**.",
+    "2.0 manages batching; 1.0 offers serial mode and manual batches.",
+    "Daily limits on records and batches apply [verify current values]."
+  ],
+  "limitsAndGotchas": "- **Record lock errors** (`UNABLE_TO_LOCK_ROW`) come from parallel batches touching the same parent; sort or serialise.\n- Triggers and flows **run** for Bulk API loads, in chunks of 200, and can make loads slow or fail.\n- **Hard delete** bypasses the recycle bin and needs a specific permission. Use with care.\n- Query jobs over huge tables need **selective filters**; PK chunking (Bulk 1.0) or the 2.0 automatic handling helps for full extracts [verify].\n- Sharing recalculation after large ownership changes can take hours; schedule it.",
+  "interviewAngle": "\"Load 20 million records\" questions test whether you mention **external IDs, load order, locking, automation bypass, sharing deferral, sandbox rehearsal and reconciliation**. Bulk API itself is the easy part.",
+  "tags": [
+    "integration",
+    "ldv"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you reconcile after a large load?",
+      "answer": "Compare record counts and key totals per object between source and Salesforce, check the failed-results files, spot-check samples, and rerun failures by external ID after fixing the data."
+    },
+    {
+      "followUp": "Why sort contacts by AccountId before loading?",
+      "answer": "Parallel batches that insert children of the same account compete for a lock on that account. Grouping children of the same parent into the same batch reduces lock contention."
+    }
+  ]
+}

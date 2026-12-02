@@ -1,0 +1,35 @@
+{
+  "slug": "public-sector-integration-modernisation",
+  "title": "Integration and legacy modernisation in government",
+  "summary": "Typical government integrations (identity, GIS, payments, finance, legacy eligibility and payment systems, registries, document management), coexistence and phased migration from legacy case and permitting systems, and data migration.",
+  "theme": "Trust, channels and AI",
+  "order": 15,
+  "simpleExplanation": "**Common integrations**\n| System | Pattern | Notes |\n|---|---|---|\n| Identity provider | SSO (SAML or OIDC) | Verified attributes for matching |\n| **GIS** (parcels, zoning, addresses) | Request-reply and batch | Validate addresses, parcel lookups, maps; PSS has a **Polygon** object for areas |\n| **Payments** | Hosted payment page and callbacks | Avoid handling card data in Salesforce |\n| **Finance / ERP** | Fire-and-forget events and batch reconciliation | Fees, disbursements, grant payments |\n| **Legacy eligibility and payment systems** (often mainframe) | Request-reply via APIs, or batch files | Often stay the system of record during transition |\n| **Business and professional registries** | Request-reply | Validate registration numbers, licences in other jurisdictions |\n| **Document management / records** | Links or archive transfer | Retention obligations |\n\nUse an integration layer (for example **MuleSoft**) with reusable APIs for each system of record.\n\n**Modernisation approach**\n- **Strangler pattern:** move one service or permit family at a time; keep legacy for the rest.\n- **Coexistence:** decide which system owns each record during transition and sync in one direction where possible.\n- **Data migration:** active records first (open applications, active licences, current enrolments), history as read-only or archived.\n- **Decommissioning:** plan it with records management; budgets often depend on it.",
+  "analogy": "Modernising a government system is like **renovating a hospital that never closes**: one ward at a time, with temporary corridors between old and new wings, and patients (constituents) never noticing which wing they're in.",
+  "example": "A state moves professional licensing from a 20-year-old system. Nursing and pharmacy licences move first; others stay in legacy for a year. A nightly sync keeps a read-only copy of legacy licences in Salesforce so the public verification page covers all professions, and the legacy system is retired after the last profession moves.",
+  "diagramMermaid": "flowchart LR\n  SF[Public Sector Solutions] --> MW[Integration layer]\n  MW --> IDP[Identity provider]\n  MW --> GIS[(GIS parcels and addresses)]\n  MW --> PAY[Payment provider]\n  MW --> ERP[(Finance)]\n  MW --> LEG[(Legacy eligibility and payments)]\n  MW --> REGY[(External registries)]\n  MW --> DMS[(Records management)]",
+  "keyPoints": [
+    "Integrate with **identity, GIS, payments, finance, legacy systems, registries and records**.",
+    "Use an **integration layer** with reusable system APIs.",
+    "Modernise with a **strangler pattern** and clear **coexistence ownership**.",
+    "**Migrate active records first**, history as needed.",
+    "Plan **decommissioning** with records management."
+  ],
+  "limitsAndGotchas": "- Mainframe interfaces may be batch-only; design user experiences around that (status \"pending confirmation\").\n- Payment card data should never touch Salesforce; use hosted payment pages.\n- GIS data changes (new parcels) need regular refresh; stale parcels cause wrong permits.\n- Migration of decades of history can dwarf the build; agree retention and archive strategy early.",
+  "interviewAngle": "Name the systems and **patterns**, then explain **coexistence**: which system owns what during transition, how users aren't confused, and how you'll decommission.",
+  "tags": [
+    "public-sector",
+    "integration",
+    "architecture"
+  ],
+  "followUps": [
+    {
+      "followUp": "The payment system only accepts a nightly file. How does a constituent know their benefit is being paid?",
+      "answer": "Show disbursement status as scheduled or sent; the nightly confirmation file updates status to paid or failed; failures create tasks and notify the constituent."
+    },
+    {
+      "followUp": "How do you avoid two sources of truth during a phased migration?",
+      "answer": "Assign ownership per permit family or program, make the non-owning system read-only for those records, and sync one way with reconciliation reports."
+    }
+  ]
+}

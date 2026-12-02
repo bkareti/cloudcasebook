@@ -1,0 +1,34 @@
+{
+  "slug": "subagents-instructions",
+  "title": "Designing subagents and instructions (context engineering)",
+  "summary": "Scoping subagents so the right one is selected, writing scope descriptions and instructions, using variables, avoiding overlap, guardrails and refusal behaviour, and why context engineering replaces prompt engineering.",
+  "theme": "Designing agents",
+  "order": 4,
+  "simpleExplanation": "**Subagents** (formerly topics)\n- Each covers one **job to be done** with a clear **scope description** used for selection.\n- Avoid **overlap**: two subagents that both sound like \"account questions\" confuse selection.\n- Keep the **number of actions per subagent small** and relevant [verify current limits].\n\n**Instructions**\n- Specific, testable statements: \"If the order is more than 30 days old, explain the return policy and offer a human.\"\n- Say **what not to do** and **when to hand over**.\n- Put **fixed rules in Agent Script**, not in long prose.\n\n**Variables**\n- Hold state (verified customer ID, chosen order) and control which actions or subagents are available.\n\n**Context engineering**\nDesigning the **whole context**: which subagent, which instructions, which actions, which data and which variables the model sees at each step, instead of crafting one perfect prompt.\n\n**Guardrails**\n- An off-topic subagent or instructions for out-of-scope requests.\n- Refuse unsafe or unsupported requests politely.\n- Escalation paths with conversation summaries.",
+  "analogy": "Subagents are **departments with clear signs** at a reception desk. If two signs say \"Customer matters\", visitors queue in the wrong place. Instructions are each department's **procedures manual**.",
+  "example": "A retailer split \"orders\" into two subagents after testing showed confusion: \"order status and delivery\" and \"returns and refunds\". Each has three to five actions. Instructions in the returns subagent say it must not promise refunds outside policy and must hand off for damaged high-value items.",
+  "diagramMermaid": "flowchart TB\n  IN[User request] --> SEL{Subagent selection}\n  SEL --> S1[Order status: track, delivery change]\n  SEL --> S2[Returns: policy, label, refund]\n  SEL --> S3[Out of scope: polite refusal or hand-off]\n  S2 --> VAR[Variables: verified ID, order]",
+  "keyPoints": [
+    "One subagent per **job to be done**, with a **clear scope description**.",
+    "**No overlap** between subagents.",
+    "Instructions are **specific and testable**; fixed rules go in **Agent Script**.",
+    "**Variables** carry state and gate actions.",
+    "Design **refusal and hand-off** explicitly."
+  ],
+  "limitsAndGotchas": "- Long, vague instructions reduce reliability and increase tokens.\n- Selection errors are the most common failure; test with varied phrasings.\n- Instructions don't override missing permissions or bad data.",
+  "interviewAngle": "Show how you'd **split subagents**, write **one good instruction**, and **test selection**. Use the term context engineering.",
+  "tags": [
+    "agentforce",
+    "agent-design"
+  ],
+  "followUps": [
+    {
+      "followUp": "Testing shows the wrong subagent is selected 15% of the time. What do you do?",
+      "answer": "Review misrouted utterances, sharpen scope descriptions, remove overlap, split or merge subagents, add examples, and retest."
+    },
+    {
+      "followUp": "Where do you put a rule like 'never discuss competitor pricing'?",
+      "answer": "In agent-level instructions and guardrails, and test it with adversarial prompts."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "agent-observability",
+  "title": "Observability and continuous optimisation",
+  "summary": "Session traces and reasoning visibility, quality and context-based scoring with editable and custom LLM-as-judge metrics, citations, analytics and health monitoring, Agent Optimizer, voice observability, and KPIs that measure real outcomes.",
+  "theme": "Run it well",
+  "order": 14,
+  "simpleExplanation": "**Agentforce Observability** (included for Agentforce customers [verify terms])\n- **Session traces**: each step, subagent selection, action calls, errors, multi-agent hops.\n- **Citations** shown inline with the retrieved chunk highlighted.\n- **Scores**: quality and context-based session scores; editable prompts; **custom LLM-as-judge** metrics (tone, policy, product interest).\n- **Analytics and health monitoring**: trends, failures, latency.\n- **Voice observability**: audio quality issues without listening to every call.\n\n**Agent Optimizer** (Dreamforce 2026; GA October 2026 [verify]): an agent that reads production sessions, finds recurring failure patterns, ranks them by impact, and helps you build, test and stage fixes.\n\n**KPIs that matter**\n| KPI | Why |\n|---|---|\n| **Resolution rate** (verified) | Did the job get done? |\n| **Escalation rate and reasons** | Where the agent struggles |\n| **Repeat contact** | Hidden failures |\n| **Customer satisfaction** | Experience |\n| **Cost per resolution** | Economics |\n| **Latency** | Especially voice |\n\nDeflection alone is misleading: a \"thank you\" may count as deflected even if unresolved.",
+  "analogy": "Observability is the **flight data recorder plus a coach**: it shows exactly what happened on every flight and points out the manoeuvres that keep going wrong.",
+  "example": "A service team saw a rising escalation rate. Traces showed the returns subagent failing when order numbers included spaces. The fix (normalising input in the action) was tested and deployed; escalations dropped, and a custom judge metric now tracks whether customers had to repeat their order number.",
+  "diagramMermaid": "flowchart LR\n  PROD[Production sessions] --> TR[Traces and citations]\n  TR --> SC[Scores and custom judges]\n  SC --> OPT[Agent Optimizer: failure patterns]\n  OPT --> FIX[Change, test, stage]\n  FIX --> PROD",
+  "keyPoints": [
+    "**Traces** show selection, actions, errors and hops.",
+    "**Scores** and **custom LLM-as-judge** metrics measure quality.",
+    "**Agent Optimizer** finds and ranks failure patterns.",
+    "Measure **resolution, repeat contact, satisfaction, cost, latency**.",
+    "Close the loop: **observe → fix → test → deploy**."
+  ],
+  "limitsAndGotchas": "- Observability data may contain personal data; apply retention and access controls.\n- Judge metrics need calibration against human reviews.\n- Without a test suite, fixes from observability can regress other behaviour.",
+  "interviewAngle": "Explain **what you monitor and why deflection isn't enough**, then a **real improvement loop**.",
+  "tags": [
+    "agentforce",
+    "observability"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you calibrate an LLM-as-judge metric?",
+      "answer": "Compare its scores with human reviews on a sample, adjust the judging prompt and thresholds, and recheck periodically."
+    },
+    {
+      "followUp": "Who owns agent performance?",
+      "answer": "A named product owner with a regular review of metrics, failures and backlog, supported by admins and developers."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "slug": "experience-cloud-licences",
+  "title": "Licences: Customer Community, Plus, Partner, External Apps and more",
+  "summary": "The external licence families, what each unlocks (roles, sharing rules, reports, objects), login-based vs member-based pricing, and how to choose per persona.",
+  "theme": "Foundations",
+  "order": 2,
+  "simpleExplanation": "| Licence | Typical users | Key capabilities |\n|---|---|---|\n| **Customer Community** | High-volume B2C or B2B customers | Cases, knowledge, own records; **no roles** → access through **sharing sets** |\n| **Customer Community Plus** | Customers who need richer access | **Roles and sharing rules**, reports and dashboards, more storage |\n| **Partner Community** | Resellers, dealers, distributors | Roles and sharing, **leads, opportunities, campaigns**, PRM features |\n| **External Apps** | Custom apps for external users (suppliers, franchisees, dealers) | Broad custom object access, more API and storage |\n| **External Identity** | Identity-only customers | Login and identity for apps, little data access |\n| **Channel Account** | Large partner programmes | Licensed per partner account with a user allowance [verify terms] |\n\n**Login-based vs member-based**\n- **Member-based:** a named user can log in as often as they like.\n- **Login-based:** each day a user logs in consumes a login from a monthly pool.\n- Rule of thumb: occasional users (a few logins a month) → login-based; frequent users → member-based. Model expected logins before buying.\n\n**Choose per persona**, not per site: one site can mix licences (for example Customer Community for most customers, Customer Community Plus for business customers' administrators).",
+  "analogy": "Licences are **gym memberships**. A pay-per-visit pass (login-based) suits someone who comes twice a month; a monthly membership (member-based) suits regulars. Different tiers open different areas: basic floor (Customer Community), classes and personal plans (Plus), staff areas for partner trainers (Partner).",
+  "example": "A distributor portal:\n- 50,000 retail customers checking orders twice a month → **Customer Community, login-based**.\n- 2,000 business-customer admins who manage their colleagues' access and see team reports → **Customer Community Plus, member-based**.\n- 300 reseller sales reps registering deals daily → **Partner Community, member-based**.",
+  "diagramMermaid": "flowchart TD\n  P{Persona} -->|Customer, own records only| CC[Customer Community]\n  P -->|Customer, needs roles or reports| CCP[Customer Community Plus]\n  P -->|Partner selling with you| PC[Partner Community]\n  P -->|Custom app, broad custom objects| EA[External Apps]\n  CC & CCP & PC & EA --> F{Logins per month?}\n  F -->|few| LB[Login-based]\n  F -->|many| MB[Member-based]",
+  "keyPoints": [
+    "Choose licences **per persona**: data needed, sharing needed, login frequency.",
+    "**Customer Community** has **no roles**; access via **sharing sets**.",
+    "**Plus and Partner** add **roles, sharing rules, reports**; Partner adds **leads and opportunities**.",
+    "**External Apps** for custom external applications; **External Identity** for identity-only.",
+    "**Login vs member** pricing depends on login frequency.",
+    "Licence changes later can force sharing redesign; decide early."
+  ],
+  "limitsAndGotchas": "- Object access differs by licence (for example opportunities are not available to Customer Community users) [verify per object].\n- Upgrading users from Customer Community to Plus changes sharing mechanics (sharing sets vs roles).\n- Roles per partner or customer account are limited (historically up to three by default) [verify].\n- Prices and packaging vary by contract and change; never quote list prices in a design.",
+  "interviewAngle": "Licensing questions test commercial judgement. Show you'd **model personas and logins**, explain the **sharing consequences** of each licence, and avoid over-licensing.",
+  "tags": [
+    "experience-cloud",
+    "licensing"
+  ],
+  "followUps": [
+    {
+      "followUp": "A customer's admin must see all cases from their company and run reports. Which licence?",
+      "answer": "Customer Community Plus (roles, reports), or Customer Community with a sharing set by account if only visibility is needed and reports aren't required."
+    },
+    {
+      "followUp": "How do you decide login-based vs member-based?",
+      "answer": "Estimate logins per user per month by persona from analytics or similar sites, compare total cost of each model, and revisit after go-live with real usage data."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "hybrid-reasoning-agent-script",
+  "title": "Hybrid reasoning, Agent Script and the Agentforce Builder",
+  "summary": "Why pure LLM reasoning isn't enough for enterprise processes, how Agent Script mixes deterministic logic with LLM steps, Canvas and Script views in the new Agentforce Builder, the reasoning engine, and when to use deterministic vs generative control.",
+  "theme": "Foundations",
+  "order": 3,
+  "simpleExplanation": "**The problem:** LLMs are flexible but probabilistic. Enterprise processes need some steps to happen **every time, in order** (verify identity before refunds, check eligibility before offers).\n\n**Hybrid reasoning** combines:\n- **Deterministic** logic: conditions, sequences, required steps, variable checks, written in **Agent Script**.\n- **LLM reasoning**: understanding intent, choosing among options, writing responses, handling ambiguity.\n\n**Agentforce Builder** (generally available since February 2026)\n- **Canvas view**: visual editing.\n- **Script view**: edit the Agent Script directly.\n- Agent Script organises **subagents, instructions and actions** as modular components; Salesforce open-sourced Agent Script authoring at TDX 2026.\n- The older Setup-based builder is now called **legacy**.\n\n**When to make it deterministic**\n| Make deterministic | Leave to the LLM |\n|---|---|\n| Identity verification before account actions | Understanding how the customer phrased it |\n| Eligibility and policy checks | Summarising and explaining |\n| Required order of steps | Choosing which question to ask next |\n| Compliance wording | Tone and empathy |",
+  "analogy": "Hybrid reasoning is a **pilot with a checklist**: the pilot uses judgement in flight, but the pre-take-off checklist is followed in order every single time.",
+  "example": "A refund subagent's Agent Script requires: verified identity variable is true → order is within the return window (action) → amount below the auto-approve threshold. Only then may the LLM confirm the refund and explain next steps; otherwise the script routes to a human with a summary.",
+  "diagramMermaid": "flowchart LR\n  MSG[Customer request] --> LLM1[LLM: understand intent]\n  LLM1 --> V{Identity verified?}\n  V -->|no| VER[Run verification action]\n  VER --> V\n  V -->|yes| E{Within policy?}\n  E -->|yes| ACT[Refund action]\n  E -->|no| HUM[Hand off with summary]\n  ACT --> LLM2[LLM: explain outcome]",
+  "keyPoints": [
+    "**Hybrid reasoning** = deterministic control + LLM flexibility.",
+    "**Agent Script** defines subagents, instructions, actions and logic as code.",
+    "**Canvas and Script views** in the new **Agentforce Builder**.",
+    "Make **verification, eligibility and required steps** deterministic.",
+    "Keep **language understanding and explanation** with the LLM."
+  ],
+  "limitsAndGotchas": "- Over-scripting turns the agent into a rigid bot; keep deterministic logic for steps that truly must be fixed.\n- Legacy-builder agents need migration planning to the new builder [verify migration tooling].\n- Agent Script syntax and capabilities evolve; follow current docs [verify].",
+  "interviewAngle": "Explain **why** hybrid reasoning exists and give **specific examples** of what you'd make deterministic. Mention Canvas and Script views and source control of Agent Script.",
+  "tags": [
+    "agentforce",
+    "agent-design"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not just write stronger instructions like 'always verify identity first'?",
+      "answer": "Instructions are interpreted probabilistically and can be skipped or manipulated; deterministic script steps are enforced every time."
+    },
+    {
+      "followUp": "How does Agent Script help DevOps?",
+      "answer": "It's text, so it can be versioned, reviewed, diffed and deployed like code."
+    }
+  ]
+}

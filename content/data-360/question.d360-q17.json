@@ -1,0 +1,35 @@
+{
+  "slug": "d360-q17",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 17,
+  "question": "A source only sends full daily files of 50 million rows. How do you ingest efficiently?",
+  "summary": "Get deltas, use upsert or incremental modes, pre-compute deltas, ingest only needed fields, schedule off-peak.",
+  "modelAnswer": "- Ask for **change data** or a last-modified column.\n- If impossible, land files in storage and **compute deltas** before ingestion (middleware or warehouse).\n- Use **upsert or incremental** modes where supported.\n- Ingest **only fields** used by use cases.\n- Consider **federating** the table if it lives in a supported warehouse.",
+  "keyPointsToHit": [
+    "Deltas",
+    "Incremental modes",
+    "Field minimisation",
+    "Federation option"
+  ],
+  "redFlagAnswers": [
+    "Full refresh daily without question"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the cost difference?",
+      "answer": "Processing 50 million rows daily vs only changed rows (often a small fraction), directly reflected in credits."
+    },
+    {
+      "followUp": "What about deletes?",
+      "answer": "Need a delete indicator or periodic reconciliation."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "ingestion-connectors"
+}

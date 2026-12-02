@@ -1,0 +1,36 @@
+{
+  "slug": "unstructured-data-rag",
+  "title": "Unstructured data, search indexes and retrieval for AI",
+  "summary": "Bringing documents, transcripts and web content into Data 360 as UDLOs and UDMOs, chunking and embeddings, vector and hybrid search indexes, retrievers, the Agentforce Data Library shortcut, testing with Intelligent Context, and keeping retrieval permission-aware.",
+  "theme": "Act and ground AI",
+  "order": 11,
+  "simpleExplanation": "**Pipeline (offline preparation)**\n1. Ingest content: files (PDF, HTML, docs), knowledge articles, transcripts, web pages, files in cloud storage (some audio and video stay in place and are transcribed).\n2. Map to **UDMOs** (or standard DMOs for long text fields).\n3. **Chunk** content and create **vector embeddings**.\n4. Build a **search index**: **vector** (semantic) or **hybrid** (semantic plus keyword).\n\n**Run time (online)**\n5. A **retriever** queries the index with the user's question (plus filters).\n6. Retrieved chunks are added to the **prompt** for the model (RAG).\n\n**Shortcuts and tools**\n- **Agentforce Data Library (ADL)** sets up streams, mapping, index, retriever, prompt template and agent action with defaults.\n- **Intelligent Context** lets you test parsing and chunking interactively before building a full index.\n- **Custom retrievers** add filters (product, language, region) and return extra fields.\n\n**Quality levers**: content hygiene, chunk size and boundaries, hybrid search for codes and part numbers, filters, and evaluation sets.",
+  "analogy": "RAG is an **open-book exam**: instead of answering from memory, the model first looks up the right pages (retrieval) and then writes the answer using them. Indexing is putting tabs and an index in the book so the right pages are found fast.",
+  "example": "A manufacturer indexes 8,000 product manuals and service bulletins with hybrid search so part numbers match exactly. A custom retriever filters by product line and language; the service agent cites the bulletin it used. Intelligent Context tests showed tables in old PDFs needed a different parsing setting.",
+  "diagramMermaid": "flowchart LR\n  DOCS[Documents, articles, transcripts] --> UDMO[UDLO and UDMO]\n  UDMO --> CH[Chunking and embeddings]\n  CH --> IDX[Vector or hybrid index]\n  Q[User question] --> RET[Retriever with filters]\n  IDX --> RET\n  RET --> PR[Prompt with retrieved chunks]\n  PR --> LLM[Model answer with citations]",
+  "keyPoints": [
+    "**UDLO/UDMO → chunk → embed → index → retrieve → prompt**.",
+    "**Hybrid search** helps with codes, names and exact terms.",
+    "**ADL** for a fast start; **custom retrievers** for control.",
+    "Test parsing with **Intelligent Context**; evaluate with question sets.",
+    "Keep content **current, deduplicated and governed**."
+  ],
+  "limitsAndGotchas": "- Unstructured processing is billed per volume processed; reindexing large corpora costs credits.\n- Retrieval must respect who may see which content; design filters and data spaces accordingly [verify permission-aware retrieval options].\n- Poor source documents produce poor answers; clean before indexing.\n- Embedding model choice constrains chunk size.",
+  "interviewAngle": "Explain **both halves** (offline preparation and run time), then quality levers and **access control** for retrieved content.",
+  "tags": [
+    "data-360",
+    "rag",
+    "agentforce",
+    "knowledge"
+  ],
+  "followUps": [
+    {
+      "followUp": "Answers are vague and miss part numbers. What do you change?",
+      "answer": "Switch to hybrid search, tune chunking so tables and part lists stay together, add product filters to the retriever, and evaluate against a test set."
+    },
+    {
+      "followUp": "How do you stop internal-only documents reaching a customer agent?",
+      "answer": "Separate indexes or retriever filters by audience, data space separation, and tests that try to retrieve restricted content."
+    }
+  ]
+}

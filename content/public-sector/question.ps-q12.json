@@ -1,0 +1,39 @@
+{
+  "slug": "ps-q12",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 12,
+  "question": "Investigations must be hidden from most staff, but licensing runs in the same org. How do you design access?",
+  "summary": "Restricted ownership, case teams, protected fields, conflict checks, Shield monitoring, recertification, portal isolation.",
+  "modelAnswer": "- **OWD Private** on case and investigation objects; investigations owned by a **restricted queue**.\n- **Case teams** per investigation; no broad sharing rules; supervisors added explicitly.\n- **Complainant identity** in separate restricted fields or records with FLS.\n- **Conflict checks** exclude staff linked to the subject before team assignment.\n- **Restriction rules** to filter related records where needed.\n- **Event Monitoring and Field Audit Trail** for access and changes; alerts on unusual access.\n- **Quarterly recertification** of investigation access.\n- **Portal:** complainants see status only.\n- Prove it with **test personas** before build.",
+  "keyPointsToHit": [
+    "Private OWD and restricted queue",
+    "Case teams",
+    "Protected complainant fields",
+    "Conflict checks",
+    "Monitoring and recertification",
+    "Test personas"
+  ],
+  "redFlagAnswers": [
+    "Separate org by default without analysis",
+    "Role hierarchy granting broad access"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you choose a separate org?",
+      "answer": "If legal requires physical separation, or the access model can't be proven to the security authority."
+    },
+    {
+      "followUp": "How do reports avoid leaking investigation data?",
+      "answer": "Report folders restricted, reports run in user context, and investigation objects excluded from broad report types."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "security",
+    "compliance"
+  ],
+  "implementation": "licensing-board-investigations",
+  "concept": "investigative-case-management"
+}

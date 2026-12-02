@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q05",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 5,
+  "question": "How do you decide what an Agentforce sales agent may do on its own, and how do you govern it?",
+  "summary": "Jobs, autonomy levels, agent user vs employee context, grounding, the Trust Layer, testing, monitoring, cost and a field-level write policy.",
+  "modelAnswer": "**Start from the job, not the product.** For each candidate job (nurture leads, research accounts, update opportunities, coach reps), decide four things.\n\n**1. Autonomy level**\n- **Assist:** drafts and suggestions the seller accepts (meeting briefs, follow-up emails).\n- **Suggest:** proposed record changes with source context, which a human approves (next step, close date).\n- **Act:** the agent writes or sends on its own, within limits (nurture emails to long-tail leads, low-risk field updates).\n\nMove a job up a level only when its accuracy is proven on real data.\n\n**2. Identity and permissions:** employee-facing agents act **as the user**. Autonomous agents run as an **agent user**, which gets least-privilege permission sets. Actions (Flows, Apex, APIs) define what the agent can actually change, so review them like code.\n\n**3. Grounding and content:** approved product content, pricing policy, competitor guidance and CRM data. If the answer to \"may the agent quote a price?\" isn't written down, the answer is no.\n\n**4. Trust and compliance:** the **Einstein Trust Layer** (data masking, zero retention by the model provider, toxicity checks, audit). Consent and unsubscribe rules for outbound email. Data residency where it matters.\n\n**Governance loop:** test sets before each change (Agentforce Testing Center) [verify current name], monitoring of outcomes and escalations, a **field-level write policy** agreed with Sales Ops, and a named business owner per agent. **Cost** matters too: consumption pricing (for example Flex Credits per action) makes chatty designs expensive [verify current pricing].",
+  "keyPointsToHit": [
+    "Decide per job: assist, suggest or act",
+    "Agent user vs employee context, least privilege",
+    "Actions are the real power: review them",
+    "Grounding plus explicit policy (pricing, competitors)",
+    "Trust Layer, consent law, audit",
+    "Test, monitor, own; consumption cost"
+  ],
+  "redFlagAnswers": [
+    "'Turn it on and let it run'",
+    "Giving the agent user broad admin-like permissions",
+    "No policy for pricing or competitor questions",
+    "No measurement of agent outcomes vs humans"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which job would you automate first, and why?",
+      "answer": "Usually long-tail lead nurturing or meeting prep. The volume is high, the risk is low, outcomes are measurable (meetings booked, time saved), and there's a clear hand-off to a human. Opportunity field updates come later, in suggest mode first."
+    },
+    {
+      "followUp": "How do you report on what agents changed?",
+      "answer": "Agent writes come from an agent user (or carry source context), so field history and reports can filter on them. Add dashboards for agent-made changes, acceptance rates of suggestions and escalations. Review them in the same forum as pipeline reviews."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "ai",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "agentforce-for-sales-architects"
+}

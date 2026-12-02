@@ -1,0 +1,196 @@
+{
+  "slug": "d2c-retail-omnichannel",
+  "title": "D2C retail omnichannel service",
+  "summary": "Messaging (web, in-app, WhatsApp), an OMS/ERP integration for orders and returns, and an Agentforce service agent deflecting 'where is my order' and returns, built for seasonal peaks.",
+  "industry": "Retail / D2C",
+  "scale": "Illustrative design parameters: a direct-to-consumer brand selling online in several countries. Contact volume multiplies in peak season. Order-status questions are the largest single contact reason.",
+  "isComposite": true,
+  "order": 4,
+  "problemStatement": "Order-status questions (\"where is my order?\") dominate contacts, and returns are the second-biggest reason. Customers message on WhatsApp, chat on the website and email, and each channel is handled in a different tool.\n\nAgents look up orders in the OMS by hand. During peak season the brand hires temporary staff who take weeks to become productive.",
+  "businessContext": "- **Drivers:** cost per contact, peak-season resilience, NPS, and faster onboarding of seasonal staff.\n- **Constraints:**\n  - The order management system (OMS) and ERP are the systems of record for orders, shipments, returns and refunds.\n  - Commerce runs on a separate platform.\n  - Customer data must respect consent per channel and country.\n- **Stakeholders:** Head of Customer Care (sponsor), eCommerce, Logistics, Finance (refunds), Data & Privacy, BPO partner.",
+  "solution": "**Service Cloud plus enhanced messaging plus an Agentforce service agent, over a cached order API.**\n\n- **Channels:** Enhanced Chat on web and in the app, WhatsApp, and email. All conversations route through Omni-Channel.\n- **Agentforce service agent** for *order status*, *return initiation* and *policy questions*:\n  - Actions call the order Experience API (via Flow and Apex).\n  - Answers are grounded on returns-policy articles.\n  - Escalation goes to humans with full context.\n  - Customers are verified (order number + email, or an authenticated app session) before order details are shared.\n- **Human agents** get a console with an order timeline component (live from the OMS API), macros for common resolutions, and skills-based routing (language, *Returns*, *VIP*).\n- **Proactive service:** carrier delay webhooks trigger outbound WhatsApp template messages, which head off \"where is my order?\" contacts.\n- **Data 360** unifies the customer profile across commerce, OMS and loyalty, so the agent and the AI agent see lifetime value and recent orders.\n- **Peak readiness:** a BPO surge team on the same org with a dedicated permission set group, simplified console pages and skills restricted to tier-1 intents.",
+  "landscapeDiagramMermaid": "flowchart LR\n  subgraph Channels\n    WEB[Enhanced Chat web and app]\n    WA[WhatsApp]\n    EM[Email]\n  end\n  subgraph SF[Salesforce]\n    AF[Agentforce service agent]\n    OMNI[Omni-Channel]\n    CON[Service Console<br/>order timeline]\n    KN[Knowledge]\n    D360[Data 360<br/>unified profile]\n  end\n  subgraph MS[MuleSoft]\n    XAPI[Order Experience API<br/>with cache]\n    PAPI[Returns Process API]\n  end\n  OMS[(OMS and ERP)]\n  CAR[Carrier tracking]\n  COM[(Commerce platform)]\n  LOY[(Loyalty)]\n  WEB --> AF\n  WA --> AF\n  EM --> OMNI\n  AF -->|escalate with context| OMNI\n  OMNI --> CON\n  AF --> XAPI\n  CON --> XAPI\n  AF --> PAPI\n  XAPI <--> OMS\n  PAPI --> OMS\n  CAR -->|webhooks| MS\n  MS -->|delay events| SF\n  COM --> D360\n  OMS --> D360\n  LOY --> D360\n  KN --> AF",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ CASE : raises\n  ACCOUNT ||--o{ MESSAGING_END_USER : \"identified as\"\n  MESSAGING_END_USER ||--o{ MESSAGING_SESSION : has\n  MESSAGING_SESSION }o--o| CASE : \"linked to\"\n  CASE ||--o{ RETURN_REQUEST : \"may create\"\n  ACCOUNT ||..o{ ORDER_VIEW : \"live via Order API\"\n  ACCOUNT {\n    string Name\n    boolean IsPersonAccount\n    string Loyalty_Tier\n  }\n  CASE {\n    string CaseNumber\n    string Reason\n    string Order_Number\n    string Channel\n  }\n  MESSAGING_SESSION {\n    string Status\n    boolean Customer_Verified\n    string Intent\n  }\n  RETURN_REQUEST {\n    string Order_Number\n    string Status\n    decimal Refund_Amount\n    string Oms_Return_Id\n  }\n  ORDER_VIEW {\n    string Order_Number\n    string Status\n    string Tracking_Url\n  }",
+  "securityAndSharing": "- **Case OWD Private**; in-house and BPO teams in separate role branches. BPO agents can only see cases routed to their queues and skills.\n- **Customer verification** before order details are disclosed by either the AI agent or a human. Verification is stored on the messaging session.\n- **AI agent user**: least-privilege permission set. Actions validate inputs server-side (an order must belong to the verified customer), and refund actions have value limits beyond which a human is required.\n- **Consent:** WhatsApp opt-in captured and stored per channel. Outbound templates are sent only to opted-in customers.\n- **Trust Layer:** data masking and audit for generative interactions.",
+  "ldvAndPerformance": "- **Orders are not replicated** into Salesforce wholesale. The order timeline reads the OMS API through a cache (MuleSoft and Platform Cache), so there's no storage growth and no stale copies.\n- **Peak traffic:** the Experience API caches order status for a short TTL and rate-limits per customer. Order-status reads by the AI agent and the console share the cache.\n- **Messaging volume:** sessions are high-volume and short-lived. A retention policy archives transcripts after the agreed period.\n- **Data 360** handles large historical order and engagement data off the core CRM tables.",
+  "governanceAndDevOps": "- **AI agent lifecycle:**\n  - Topics, instructions and actions are versioned in source control.\n  - A test suite of utterances (including adversarial ones) runs before every change.\n  - Weekly transcript review of failed intents.\n- **Peak freeze:** no changes in the four weeks before peak except fixes. Load tests on the order API and routing run beforehand.\n- **Seasonal onboarding pack:** permission set group, simplified Lightning pages and a training sandbox with seeded data.",
+  "outcomesMetrics": "KPIs the design is measured against. **This is a composite, so no figures are claimed.**\n\n| KPI | Why it matters |\n|---|---|\n| True deflection rate for order status and returns | Resolved without a human and no repeat contact within 7 days |\n| Escalation quality (context passed, no repeat questions) | Customer effort |\n| Contacts per order in peak | Proactive delay messages should cut this |\n| AHT for human-handled contacts | Order timeline in context |\n| Time-to-proficiency for seasonal agents | Simplified console and macros |",
+  "lessonsLearned": "- Start the AI agent on **one high-volume, low-risk intent**, prove true deflection, then expand.\n- Proactive delay messages remove more contacts than any bot. Design notifications first.\n- Cache the order API. Peak traffic from AI agent and console reads will otherwise hit the OMS hard.\n- Seasonal staff need a *different*, simpler console. Same org, different pages.",
+  "tags": [
+    "messaging",
+    "ai",
+    "integration",
+    "routing"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account (Person Account)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Loyalty_Tier__c",
+        "Commerce_Customer_Id__c (External ID)"
+      ],
+      "relationships": "Parent of Case; linked to MessagingEndUser",
+      "purpose": "The customer, unified with commerce and loyalty through Data 360."
+    },
+    {
+      "objectName": "MessagingSession",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Customer_Verified__c",
+        "Intent__c",
+        "CaseId"
+      ],
+      "relationships": "MessagingEndUser → MessagingSession → Case",
+      "purpose": "Conversation session, carrying verification state and detected intent."
+    },
+    {
+      "objectName": "Case",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Reason",
+        "Order_Number__c",
+        "Channel__c"
+      ],
+      "relationships": "Account; MessagingSession; Return_Request__c",
+      "purpose": "Created for escalations and non-deflected contacts."
+    },
+    {
+      "objectName": "Return_Request__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Order_Number__c",
+        "Status__c",
+        "Refund_Amount__c",
+        "Oms_Return_Id__c"
+      ],
+      "relationships": "Lookup to Case and Account",
+      "purpose": "Tracks a return created by an AI or human agent until the OMS confirms it."
+    },
+    {
+      "objectName": "Shipment_Delay__e",
+      "kind": "PLATFORM_EVENT",
+      "keyFields": [
+        "Order_Number__c",
+        "New_Eta__c",
+        "Reason__c"
+      ],
+      "relationships": "Published by MuleSoft from carrier webhooks",
+      "purpose": "Triggers proactive delay messaging."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Order status and timeline",
+      "sourceSystem": "Salesforce (AI agent and console)",
+      "targetSystem": "OMS",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Customers ask *now*, and status changes constantly, so it's synchronous **Request and Reply**. A cache in the Experience API absorbs peak load. Replicating orders would add storage and staleness for no gain.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Flow/Apex action → Named Credential → MuleSoft Order Experience API (REST) with cache",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Very high, especially in peak; cached for a short TTL",
+      "errorHandlingRetry": "Timeout with a graceful message. The AI agent offers a human or a callback, and the console shows the last cached status with its timestamp.",
+      "securityAuth": "OAuth 2.0 client credentials; the API enforces that an order belongs to the verified customer"
+    },
+    {
+      "name": "Return and refund creation",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "OMS / ERP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Return creation involves the OMS, warehouse and payments, and needn't block the conversation. **Fire and Forget** with a confirmation callback gives the customer an immediate 'return started' while the back end completes.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Return_Request__c insert → Platform Event → MuleSoft Returns Process API → OMS; confirmation callback updates Oms_Return_Id__c",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "High after peak (returns season)",
+      "errorHandlingRetry": "Idempotency on the Return_Request__c ID. A rejection callback sets status and creates a human task. Nightly reconciliation with the OMS.",
+      "securityAuth": "Value limits enforced in the Process API as well as in Salesforce; integration user publish-only"
+    },
+    {
+      "name": "Carrier tracking webhooks",
+      "sourceSystem": "Carriers",
+      "targetSystem": "Salesforce",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "Carriers know about delays first and push them in, so it's **Remote Call-In** through events. Salesforce then contacts the customer proactively, which removes 'where is my order?' contacts before they happen.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Carrier webhooks → MuleSoft → Pub/Sub API publish Shipment_Delay__e → Flow sends WhatsApp template / email",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Bursty; spikes during weather or peak disruption",
+      "errorHandlingRetry": "De-duplication per order and ETA change. Quiet hours and frequency caps per customer.",
+      "securityAuth": "Webhook signatures verified in MuleSoft; only opted-in customers are messaged"
+    },
+    {
+      "name": "Customer profile unification",
+      "sourceSystem": "Commerce, OMS, loyalty",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Unifying large historical datasets from several systems is a **Batch Data Synchronization** job (with streaming for recent events), done in Data 360 rather than copying everything into core CRM objects.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Data 360 data streams (batch connectors and streaming ingestion) with identity resolution",
+      "middleware": "Data 360 connectors",
+      "frequencyVolume": "Batch daily for history; near real time for engagement events",
+      "errorHandlingRetry": "Data stream monitoring and alerts. Identity-resolution rules tuned with Data & Privacy.",
+      "securityAuth": "Consent attributes respected in activation; field-level access to profile data in the console"
+    },
+    {
+      "name": "Product information for agents",
+      "sourceSystem": "PIM",
+      "targetSystem": "Salesforce (console)",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Agents occasionally need size guides and materials. The PIM owns them and changes them often, so **Data Virtualization** avoids copying a large catalogue.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Salesforce Connect OData → Product_Info__x",
+      "middleware": "PIM OData endpoint",
+      "frequencyVolume": "On demand in the console",
+      "errorHandlingRetry": "Read-only. An inline error if unavailable.",
+      "securityAuth": "Named principal, read-only"
+    }
+  ],
+  "decisions": [
+    {
+      "title": "AI agent scope and guardrails",
+      "context": "Leadership wanted the AI agent to handle everything from day one. Refund fraud and brand risk were concerns.",
+      "decision": "What should the AI agent do autonomously?",
+      "optionsConsidered": [
+        "All intents from launch",
+        "Order status, return initiation and policy questions, with value limits and escalation",
+        "No AI agent; scripted bot only"
+      ],
+      "chosenOption": "Order status, return initiation and policy questions, with value limits and escalation",
+      "rationale": "These are the highest-volume, lowest-risk intents with clean API actions. Value limits and verification contain fraud risk. Everything else escalates with context.",
+      "tradeoffs": "- Lower headline automation at launch.\n- Requires weekly transcript reviews and a backlog of intents to add.\n- Consumption costs scale with conversations [verify current pricing model]."
+    },
+    {
+      "title": "Order data: live API vs replication",
+      "context": "Agents and the AI agent need order status and history. The OMS is the system of record and changes constantly.",
+      "decision": "How does Salesforce access orders?",
+      "optionsConsidered": [
+        "Replicate orders into custom objects",
+        "Live Request and Reply via a cached Experience API",
+        "Salesforce Connect external objects only"
+      ],
+      "chosenOption": "Live Request and Reply via a cached Experience API",
+      "rationale": "Always current, no storage growth, and one API serves the AI agent, the console and the app. The cache absorbs peak load. Data 360 holds the historical view for personalisation.",
+      "tradeoffs": "- Dependence on API availability during peak, needing a cache, fallbacks and load tests.\n- Native reporting on orders in Salesforce isn't available (it lives in Data 360 or analytics).\n- External objects alone would have been simpler but can't orchestrate multi-system order timelines."
+    },
+    {
+      "title": "Peak staffing model",
+      "context": "Seasonal volume multiplies, and the brand uses a BPO for surge capacity.",
+      "decision": "How do seasonal BPO agents work?",
+      "optionsConsidered": [
+        "A separate service tool for the BPO",
+        "Same org with a surge permission set group, simplified pages and tier-1 skills",
+        "No surge staff; rely on the AI agent only"
+      ],
+      "chosenOption": "Same org with a surge permission set group, simplified pages and tier-1 skills",
+      "rationale": "One customer view and one routing model. Surge agents only get tier-1 intents through skills, so complex cases stay in-house. Simplified pages shorten onboarding.",
+      "tradeoffs": "- Licence planning for seasonal users [verify licensing options for temporary users].\n- Sharing and data-access reviews for BPO users before every peak.\n- More profile and page variants to maintain."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "> This is a composite scenario. Use your own brand's intents and numbers.\n\n\"For a direct-to-consumer brand, I designed omnichannel service where 'where is my order?' was the top contact reason and peak season multiplied volume.\n\n**The design:** enhanced messaging on web, app and WhatsApp, routed through Omni-Channel, plus an **Agentforce service agent** for order status, returns and policy questions. Its actions call a cached order API on MuleSoft, it's grounded on returns-policy articles, and it escalates to humans with context. Carrier webhooks trigger **proactive delay messages**, and Data 360 unifies the customer profile.\n\n**Key decisions:** a deliberately narrow AI agent scope with verification and refund value limits; **live, cached order APIs** instead of replicating orders; and surge BPO agents on the **same org** with simplified pages and tier-1 skills.\n\n**What I'd emphasise:** proactive notifications removed contacts before any bot had to deflect them, and we measured *true* deflection (no repeat contact within 7 days), not just containment.\"",
+    "starStory": "#### Situation\nIn the first peak after launch, the order API started timing out at lunchtime spikes. The AI agent fell back to 'let me get a human', and queues ballooned.\n\n#### Task\nRestore order-status self-service within the peak window without changing the OMS.\n\n#### Action\n- Analysed the traffic: most calls were repeat status checks for the same orders by the AI agent and console.\n- Added a **short-TTL cache** in the Experience API and Platform Cache in Salesforce for the console component, plus per-customer rate limiting.\n- Gave the AI agent a **graceful degradation** path: share the last known status with its timestamp and offer a notification when it changes, instead of escalating.\n- Added the lunchtime traffic profile to the pre-peak load tests.\n\n#### Result\nTimeouts stopped, AI agent resolution recovered, and escalations fell back to normal levels for the rest of peak. The cache and degradation pattern became standard for any customer-facing read API.",
+    "whatIdDoDifferently": "- Load-test the AI agent's API usage pattern, which differs from human usage, before peak.\n- Launch proactive notifications before the AI agent, because they're cheaper and remove contacts outright.\n- Agree the true-deflection definition with Finance up front, since it drives the business case."
+  }
+}

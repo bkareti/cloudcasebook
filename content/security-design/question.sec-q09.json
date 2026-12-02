@@ -1,0 +1,38 @@
+{
+  "slug": "sec-q09",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "A regulator requires that national ID numbers are encrypted and that developers never see real customer data. What's your approach?",
+  "summary": "Shield Platform Encryption with deterministic scheme for lookups, key management, functional testing, and Data Mask in sandboxes.",
+  "modelAnswer": "- **Encrypt** `National_Id__c` with **Shield Platform Encryption**; use **deterministic** encryption if staff must search or match on it, otherwise probabilistic.\n- **Key management:** tenant secret, **BYOK** or cache-only keys per the regulator's expectations; documented rotation.\n- **Test** impact on duplicate rules, reports, integrations and search before enabling in production.\n- **Access:** FLS so only roles that need the number can see it; monitor access with Event Monitoring where licensed.\n- **Sandboxes:** run **Data Mask** after every full or partial copy refresh to anonymise personal data; restrict who can refresh and access full sandboxes.\n- **Evidence:** encryption policy, key management records, masking run logs.",
+  "keyPointsToHit": [
+    "Shield encryption with the right scheme",
+    "Key management",
+    "Functional testing",
+    "FLS on the field",
+    "Data Mask in sandboxes",
+    "Evidence for the regulator"
+  ],
+  "redFlagAnswers": [
+    "Relying only on FLS",
+    "Masking manually with scripts that miss fields"
+  ],
+  "followUps": [
+    {
+      "followUp": "Does masking affect developer sandboxes?",
+      "answer": "Developer sandboxes don't copy data, but partial and full copies do. Mask those, or seed developer environments with synthetic data."
+    },
+    {
+      "followUp": "What happens to integrations reading the encrypted field?",
+      "answer": "Authorised integration users receive decrypted values over TLS; restrict which integrations can read it with FLS."
+    }
+  ],
+  "tags": [
+    "security",
+    "regulated"
+  ],
+  "implementation": null,
+  "concept": "data-protection-encryption"
+}

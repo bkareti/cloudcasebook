@@ -1,0 +1,34 @@
+{
+  "slug": "transaction-management",
+  "title": "Transaction Management: quotes, approvals, documents and orders",
+  "summary": "Quotes and quote lines on standard objects, groups and ramp deals, the Place Sales Transaction API for any channel, approvals, quote documents, large transaction support, and turning quotes into orders.",
+  "theme": "Transact and fulfil",
+  "order": 8,
+  "simpleExplanation": "**Quotes**\n- Standard `Quote` and `QuoteLineItem` with configuration and pricing results.\n- **Groups** organise lines (by site, phase, year).\n- **Ramp deals**: quantities or prices change by period (year 1, 2, 3).\n\n**APIs**\n- **Place Sales Transaction** business API creates or updates quotes and orders, with pricing and configuration, from any channel (portal, commerce, agent, external system).\n- Platform events (for example on quote save) notify subscribers.\n\n**Approvals**\n- Flow-based approvals route by discount, margin, terms or products; approvers see the price waterfall.\n\n**Documents**\n- Quote and contract documents generated from templates (document generation), sent for e-signature.\n\n**Orders**\n- An accepted quote creates an **order** with order items; orders drive fulfilment (DRO), assets and billing.\n\n**Scale**\n- **Large transaction support** handles quotes with many lines (Winter '27 highlights this) [verify limits]; test performance with realistic volumes.",
+  "analogy": "A quote is a **draft contract on a clipboard**; approvals are **signatures from managers**; the order is the **work ticket** sent to the workshop once the customer signs.",
+  "example": "A three-year enterprise deal ramps from 500 to 1,500 users. The quote uses year groups with ramped quantities, the pricing waterfall shows volume and negotiated discounts, approval routes to the deal desk for the 22% discount, the quote document is signed electronically, and an order is created for fulfilment.",
+  "diagramMermaid": "flowchart LR\n  CH[Seller, partner, store, agent] --> API[Place Sales Transaction API]\n  API --> Q[Quote with groups and ramps]\n  Q --> APR{Approval needed?}\n  APR -->|yes| FLOW[Flow approval with waterfall]\n  FLOW --> DOC[Quote document and e-signature]\n  APR -->|no| DOC\n  DOC --> ORD[Order]",
+  "keyPoints": [
+    "Standard **Quote and QuoteLineItem**, groups and **ramps**.",
+    "**Place Sales Transaction API** for every channel.",
+    "**Flow-based approvals** using pricing results.",
+    "**Documents and e-signature** from templates.",
+    "Quotes become **orders** that drive fulfilment and billing."
+  ],
+  "limitsAndGotchas": "- Very large quotes need performance testing and possibly asynchronous processing.\n- Triggers and flows on quote lines can slow pricing; keep automation lean.\n- Approval rules duplicated across channels drift; centralise.",
+  "interviewAngle": "Trace a **deal from quote to order**, mention **ramps**, **approvals with the waterfall**, and **API-based channels**.",
+  "tags": [
+    "revenue",
+    "automation"
+  ],
+  "followUps": [
+    {
+      "followUp": "How does a partner portal create quotes without duplicating logic?",
+      "answer": "It calls the same business APIs (product discovery, pricing, Place Sales Transaction) used by the seller UI."
+    },
+    {
+      "followUp": "Where would you put a rule like 'discounts over 20% need VP approval'?",
+      "answer": "In a flow-based approval reading the discount from pricing results, configured once for all channels."
+    }
+  ]
+}

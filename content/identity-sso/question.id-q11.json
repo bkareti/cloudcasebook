@@ -1,0 +1,37 @@
+{
+  "slug": "id-q11",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 11,
+  "question": "SAML or OpenID Connect for single sign-on into Salesforce?",
+  "summary": "Both work; choose by IdP capabilities, apps, mobile, customer vs workforce, and team standards.",
+  "modelAnswer": "| SAML 2.0 | OpenID Connect |\n|---|---|\n| XML assertions; mature in enterprise IdPs | JSON/JWT tokens; native to modern web and mobile |\n| Common for **workforce** SSO | Common for **customers**, social login, and apps |\n| Browser-based; doesn't by itself give API tokens | Built on OAuth: identity + API access tokens together |\n| Configured as SAML SSO settings | Configured as an **Auth. Provider** with a registration handler |\n\n**Decide by:** what the IdP supports best and the organisation's standard; whether mobile apps or APIs need tokens from the same login (OIDC); and existing operational know-how. Both support MFA at the IdP and JIT-style provisioning.",
+  "keyPointsToHit": [
+    "Format and protocol differences",
+    "Workforce vs customer typical use",
+    "API tokens with OIDC",
+    "Organisation standards",
+    "Both support MFA at the IdP"
+  ],
+  "redFlagAnswers": [
+    "'SAML is outdated and insecure'",
+    "Choosing without asking the IdP team"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can you use both in one org?",
+      "answer": "Yes. For example SAML for employees and OIDC social sign-on for an Experience Cloud site."
+    },
+    {
+      "followUp": "Which gives better mobile experience?",
+      "answer": "OIDC/OAuth with PKCE fits native apps naturally and gives tokens for API calls directly."
+    }
+  ],
+  "tags": [
+    "identity",
+    "sso"
+  ],
+  "implementation": null,
+  "concept": "openid-connect"
+}

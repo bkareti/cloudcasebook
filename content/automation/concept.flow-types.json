@@ -1,0 +1,33 @@
+{
+  "slug": "flow-types",
+  "title": "Flow types and when to use each",
+  "summary": "Screen flows, record-triggered flows (before-save, after-save, scheduled and asynchronous paths), schedule-triggered, autolaunched, platform-event-triggered flows and orchestrations.",
+  "theme": "Lightning Flow",
+  "order": 1,
+  "simpleExplanation": "| Flow type | Starts when | Typical use |\n|---|---|---|\n| **Screen flow** | A user launches it (button, action, page, utility bar, Experience site) | Guided processes, wizards, data capture with validation |\n| **Record-triggered: before-save** | A record is created or updated, **before** it's saved | Fast same-record field updates (no extra DML) |\n| **Record-triggered: after-save** | After the record is saved | Related records, actions, notifications |\n| ↳ **Scheduled paths** | A time relative to a date field or the trigger | Reminders, follow-ups, SLA checks |\n| ↳ **Asynchronous path** | Right after commit, in a separate transaction | Callouts and heavier work without slowing the save |\n| **Schedule-triggered** | On a schedule, over a set of records | Nightly or weekly batch updates |\n| **Autolaunched (no trigger)** | Called by Apex, REST, other flows, buttons, processes | Reusable subflows and invocable logic |\n| **Platform-event-triggered** | A platform event is received | Event-driven integration inside Salesforce |\n| **Orchestration** (including approval orchestrations) | Record change or invocation | Multi-step, multi-user processes with stages and work items |\n\n**Rule of thumb:** before-save for same-record defaults; after-save for related work; async paths for callouts; subflows for reuse; orchestration when several people and steps are involved.",
+  "analogy": "Flow types are **staff with different shifts**. Screen flows are **receptionists** who talk to people. Before-save flows are **proofreaders** who fix a form before it's filed. After-save flows are **clerks** who file copies to other departments. Scheduled paths are **reminder calls**, schedule-triggered flows are the **night shift**, and orchestrations are **project managers** coordinating several people.",
+  "example": "Case management:\n- **Before-save** flow: set `Priority` from the customer tier and `Category` from keywords.\n- **After-save** flow: create a follow-up task for VIP cases; **asynchronous path** calls the warranty system.\n- **Scheduled path**: 2 hours before the SLA breach, notify the queue supervisor.\n- **Screen flow** in the console: a guided refund with validation and approval submission.\n- **Schedule-triggered** flow: every night, close cases waiting on the customer for 14 days.",
+  "diagramMermaid": "flowchart TD\n  U[User action] --> SF[Screen flow]\n  R[Record save] --> BS[Before-save flow: same-record fields]\n  BS --> AS[After-save flow: related records, actions]\n  AS --> SP[Scheduled paths: time-based]\n  AS --> AP[Async path: callouts]\n  SCH[Schedule] --> ST[Schedule-triggered flow]\n  EV[Platform event] --> PE[Platform-event-triggered flow]\n  CALL[Apex, API, other flows] --> AL[Autolaunched / subflow]\n  ORCH[Multi-step, multi-user] --> OR[Orchestration]",
+  "keyPoints": [
+    "**Screen** flows for people; **record-triggered** for data changes; **schedule-triggered** for batches.",
+    "**Before-save** for same-record fields (fast); **after-save** for related work.",
+    "**Scheduled paths** for time-based actions; **async paths** for callouts.",
+    "**Autolaunched subflows** for reuse; **platform-event** flows for events.",
+    "**Orchestration** for multi-step, multi-user processes (including Flow approvals)."
+  ],
+  "limitsAndGotchas": "- Before-save flows can't create related records, send emails or call actions; they only update the triggering record.\n- Scheduled paths run in batches and are not exact to the minute.\n- Schedule-triggered flows process each record in its own interview but share limits in batches; very large volumes may need Batch Apex.\n- Flows run in system or user context depending on type and settings; check *run as* settings for security.",
+  "interviewAngle": "Name the right flow type for each requirement in a scenario, and explain **why before-save is faster** (no extra DML) and **why async paths exist** (callouts and isolation).",
+  "tags": [
+    "automation"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why is a before-save flow faster than an after-save flow updating the same record?",
+      "answer": "Before-save changes the record in memory before it's written, so there's no second DML or re-run of triggers. After-save updating the same record causes another save cycle."
+    },
+    {
+      "followUp": "When would you use a schedule-triggered flow vs Batch Apex?",
+      "answer": "Schedule-triggered flows for moderate volumes and simple logic that admins maintain. Batch Apex for very large volumes, complex logic, callouts at scale or precise error handling."
+    }
+  ]
+}

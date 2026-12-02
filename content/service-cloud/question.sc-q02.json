@@ -1,0 +1,41 @@
+{
+  "slug": "sc-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 2,
+  "question": "Queue-based vs skills-based routing in Omni-Channel: how do they work and when do you choose each?",
+  "summary": "Mechanics, capacity, skills timeout, Omni-Channel Flow, and a hybrid recommendation.",
+  "modelAnswer": "**Both are push routing. The difference is how the eligible agents are found.**\n\n**Queue-based routing:** work lands in a queue. The queue's *routing configuration* sets its priority against other queues, the routing model (*Most Available* or *Least Active*) and how much capacity the item uses. Agents get work from the queues they belong to. It's simple, transparent and easy for supervisors.\n\n**Skills-based routing:** each work item has *skill requirements*, such as Hindi + Billing, optionally with skill levels. Agents are *service resources* with skills. Omni-Channel offers the item to an available agent who has every required skill and spare capacity. Optional *additional skills* can be dropped after a timeout so work doesn't starve.\n\n| Use queue-based when | Use skills-based when |\n|---|---|\n| Teams are homogeneous, so anyone can take any item | The match depends on attributes of the work (language, product, tier) |\n| Back-office or low-volume work | Queues would multiply (5 languages × 6 products × 3 tiers = 90 queues) |\n| Supervisors want simple ownership | You want one pool of agents matched dynamically |\n\n**In practice I use both, orchestrated by an Omni-Channel Flow.** It classifies the item, routes by skills for real-time channels with a fallback queue, and uses queues for back-office email. On Enhanced Omni-Channel (the only architecture since Standard retired in Summer '26), voice can be routed the same way.",
+  "keyPointsToHit": [
+    "Both are push. Agents don't pick work.",
+    "Routing configuration: priority, routing model, capacity weight",
+    "Skills, levels, service resources, additional skills with a drop timeout",
+    "Omni-Channel Flow as the orchestration point, with fallback",
+    "Presence and capacity decide availability",
+    "Operating it: Omni Supervisor, push timeout, decline reasons"
+  ],
+  "redFlagAnswers": [
+    "'With skills-based routing, agents choose the cases that match their skills'",
+    "A queue for every combination of attributes",
+    "No fallback when no skilled agent is online",
+    "Ignoring presence and capacity",
+    "Assignment rules and Omni-Channel both owning the same cases"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you NOT use skills-based routing?",
+      "answer": "For small, homogeneous teams. When skill data is poor or nobody will own it. Or when segregation is better expressed through queue membership. Skills add governance overhead that only pays off when matching really varies."
+    },
+    {
+      "followUp": "How do you get an urgent case ahead of everything else?",
+      "answer": "Use **routing priority** on the routing configuration (a lower number means higher priority) and, for skills-based routing, a secondary priority based on a field [verify current feature name]. Watch for starvation of lower-priority work and set a backlog-age alert."
+    }
+  ],
+  "tags": [
+    "routing",
+    "omni-channel"
+  ],
+  "implementation": null,
+  "concept": "omni-channel"
+}

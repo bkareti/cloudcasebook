@@ -1,0 +1,38 @@
+{
+  "slug": "ps-q04",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 4,
+  "question": "Explain the inspection data model, from checklist to enforcement.",
+  "summary": "Visit → action plan template → assessment tasks and indicators → linked regulatory codes → violations → enforcement actions.",
+  "modelAnswer": "- **Visit:** the site visit (place, time, inspector, related application or licence).\n- **ActionPlanTemplate → ActionPlan:** the checklist applied to the visit.\n- **AssessmentTask** and **AssessmentIndicatorDefinition:** the checks and the questions with allowed values.\n- **RegCodeAssessmentInd** and **ViolationTypeAssessmentInd:** junctions linking indicators to **regulatory codes** and **violation types**.\n- **RegulatoryCodeViolation:** created when an indicator fails, linked to visit, code and application.\n- **ViolationEnforcementAction:** warning, fine, closure, re-inspection.\n- **PublicComplaint** can trigger visits; **SignatureTask** captures acknowledgement.",
+  "keyPointsToHit": [
+    "Visit and action plan template",
+    "Indicators linked to codes and violation types",
+    "Violations and enforcement actions",
+    "Complaints as triggers",
+    "Signatures"
+  ],
+  "redFlagAnswers": [
+    "Using custom checklist objects without reason",
+    "No link between findings and regulations"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why link indicators to regulatory codes?",
+      "answer": "So every finding cites the rule it breaches, which supports enforcement, appeals and reporting by code."
+    },
+    {
+      "followUp": "How do you change a checklist without changing past inspections?",
+      "answer": "Create a new template version with an effective date; completed visits keep the version they used."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "inspections",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "inspections-and-compliance"
+}

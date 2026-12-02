@@ -1,0 +1,38 @@
+{
+  "slug": "af-q05",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Testing shows the agent picks the wrong subagent 15% of the time. What do you do?",
+  "summary": "Analyse misroutes, sharpen scope descriptions, remove overlap, restructure subagents, retest with varied phrasing.",
+  "modelAnswer": "1. Group **misrouted utterances** by source and target subagent.\n2. **Rewrite scope descriptions** to be distinct and concrete.\n3. **Remove overlap**: split or merge subagents; move shared actions.\n4. Reduce **actions per subagent** to the relevant few.\n5. Add varied **test utterances** (slang, typos, multi-intent).\n6. **Rerun** and compare with run history; set a threshold before release.",
+  "keyPointsToHit": [
+    "Data-driven analysis",
+    "Distinct scope descriptions",
+    "Remove overlap",
+    "Expand tests",
+    "Thresholds"
+  ],
+  "redFlagAnswers": [
+    "Adding more instructions everywhere",
+    "Switching models without analysis"
+  ],
+  "followUps": [
+    {
+      "followUp": "What about multi-intent messages?",
+      "answer": "Design to handle the first intent and confirm the next, or a subagent that sequences them."
+    },
+    {
+      "followUp": "Can variables help?",
+      "answer": "Yes; state such as 'return in progress' can steer subsequent selection."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "agent-design",
+    "ai-testing"
+  ],
+  "implementation": null,
+  "concept": "subagents-instructions"
+}

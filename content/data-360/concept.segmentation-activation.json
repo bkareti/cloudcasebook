@@ -1,0 +1,34 @@
+{
+  "slug": "segmentation-activation",
+  "title": "Segmentation and activation",
+  "summary": "Building segments on unified data and insights, segment types and publish schedules, activation targets and contact points, consent and suppression, and sizing segments for cost and performance.",
+  "theme": "Act and ground AI",
+  "order": 9,
+  "simpleExplanation": "**Segments** select unified profiles (or accounts) using attributes, related DMOs, insights and engagement.\n\n| Option | Use |\n|---|---|\n| **Standard segments** | Scheduled publishing (for example daily) |\n| **Faster / real-time segments** | Near-real-time membership for personalisation [verify current names and limits] |\n| **Nested segments** | Reuse one segment inside another |\n| **Waterfall segments** | Assign each profile to one of several prioritised segments |\n| **Exclusions** | Suppress complainers, opt-outs, recent buyers |\n\n**Activation** sends segment members to **targets**:\n- **Marketing Cloud** (Engagement, Next), **Personalization**.\n- **Advertising platforms** (for example Google, Meta, Amazon, LinkedIn).\n- **Cloud storage** (S3 and others) and **Data 360** itself.\n\nEach activation chooses **contact points** (email, phone, device ID), **attributes** to send, and respects **consent**.",
+  "analogy": "A segment is a **guest list**, activation is **sending the invitations** through the right post (email, ads, app), and consent is the **\"do not invite\"** list everyone must check first.",
+  "example": "An airline builds \"frequent flyers with no booking in 90 days, not contacted in 7 days, opted in to email\". It activates daily to Marketing Cloud with tier and home airport attributes, and to an ads platform as a suppression list for acquisition campaigns.",
+  "diagramMermaid": "flowchart LR\n  UP[Unified profiles] --> SEG[Segment rules]\n  CI[Insights] --> SEG\n  CONS[Consent and suppressions] --> SEG\n  SEG --> ACT[Activation]\n  ACT --> MC[Marketing Cloud]\n  ACT --> ADS[Ad platforms]\n  ACT --> S3[(Cloud storage)]",
+  "keyPoints": [
+    "Segments use **profiles, related data, insights and engagement**.",
+    "Choose **publish frequency** by use case and cost.",
+    "**Nested, waterfall and exclusion** patterns keep logic manageable.",
+    "Activation picks **targets, contact points and attributes**.",
+    "Apply **consent and suppression** every time."
+  ],
+  "limitsAndGotchas": "- Segment counts, publish frequencies and activation limits apply [verify current limits].\n- Broad segments on large engagement data are expensive to refresh.\n- Activation attributes can expose personal data to third parties; minimise.\n- Segment membership timing differs from when downstream systems act; design journeys accordingly.",
+  "interviewAngle": "Walk through **one segment end to end**: rules, consent, refresh, target, contact point, attributes and cost.",
+  "tags": [
+    "data-360",
+    "segmentation"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop customers with open complaints receiving promotions?",
+      "answer": "An exclusion based on open high-severity cases (from CRM via Data 360) applied to all promotional segments, refreshed at least as often as the campaigns."
+    },
+    {
+      "followUp": "What's a waterfall segment for?",
+      "answer": "To place each customer in only the highest-priority offer segment, avoiding conflicting messages."
+    }
+  ]
+}

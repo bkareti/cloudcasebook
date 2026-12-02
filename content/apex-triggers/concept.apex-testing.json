@@ -1,0 +1,35 @@
+{
+  "slug": "apex-testing",
+  "title": "Apex testing: data factories, async tests, mocks and meaningful assertions",
+  "summary": "Writing tests that prove behaviour: test data factories, @TestSetup, bulk and permission tests, testing async code, callout mocks and the Stub API.",
+  "theme": "Triggers and testing",
+  "order": 10,
+  "simpleExplanation": "**Deployment needs 75% code coverage** across the org and every trigger covered. That's the floor. Good tests prove **behaviour** under realistic conditions.\n\n**Building blocks**\n- **Test data factory:** one class that creates valid records with sensible defaults, so tests don't break when a required field is added.\n- **`@TestSetup`:** create shared data once per test class.\n- **Bulk tests:** insert or update 200+ records to prove bulk safety.\n- **Permission tests:** `System.runAs(user)` with a user who has only the intended permission sets, to prove sharing and FLS behaviour.\n- **Async tests:** code between `Test.startTest()` and `Test.stopTest()` gets fresh limits, and async jobs (future, queueable, the batch's single `execute`) run at `stopTest()`.\n- **Callouts:** `Test.setMock(HttpCalloutMock.class, new MyMock())`; no real callouts in tests.\n- **Stub API:** `Test.createStub` to mock dependencies behind interfaces, for fast unit tests without DML.\n- **Assertions:** use the `Assert` class (`Assert.areEqual`, `Assert.isTrue`) with messages that explain intent.",
+  "analogy": "Coverage is **counting how many rooms a fire inspector walked through**. Assertions are **checking that the smoke alarms in those rooms actually work**. An inspector who walks through every room without testing anything gives you 100% coverage and no safety.",
+  "example": "```apex\n@IsTest\nprivate class ErpOrderSubmissionJobTest {\n\n    @TestSetup\n    static void setup() {\n        Account acc = TestDataFactory.account(new Map<String, Object>{ 'ERP_Customer_Id__c' => 'C-100' });\n        insert acc;\n        insert TestDataFactory.opportunities(acc.Id, 200);   // bulk\n    }\n\n    private class ErpSuccessMock implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            HttpResponse res = new HttpResponse();\n            res.setStatusCode(201);\n            res.setBody('{\"status\":\"accepted\"}');\n            return res;\n        }\n    }\n\n    @IsTest\n    static void closedWonEnqueuesOneJobAndSubmits() {\n        Test.setMock(HttpCalloutMock.class, new ErpSuccessMock());\n        List<Opportunity> opps = [SELECT Id FROM Opportunity];\n        for (Opportunity o : opps) {\n            o.StageName = 'Closed Won';\n        }\n\n        Test.startTest();\n        update opps;\n        Assert.areEqual(1, Limits.getQueueableJobs(), 'One job for the whole chunk, not one per record');\n        Test.stopTest();   // the queueable runs here\n\n        Assert.areEqual(200, [SELECT COUNT() FROM Opportunity WHERE ERP_Status__c = 'Submitted'],\n            'Every won opportunity should be marked as submitted');\n    }\n}\n```",
+  "diagramMermaid": "flowchart LR\n  F[Test data factory] --> S[\"@TestSetup data\"]\n  S --> T1[Bulk test: 200+ records]\n  S --> T2[\"Permission test: System.runAs\"]\n  S --> T3[\"Async test: startTest / stopTest\"]\n  S --> T4[Callout test: HttpCalloutMock]\n  T1 & T2 & T3 & T4 --> A[Assert behaviour, not just coverage]",
+  "keyPoints": [
+    "**75%** org-wide coverage is the minimum; assert **behaviour**.",
+    "**Test data factory** + `@TestSetup`; never rely on org data (`SeeAllData=false`).",
+    "Test **bulk** (200+), **negative paths** and **different users** with `System.runAs`.",
+    "`Test.startTest/stopTest` gives fresh limits and runs async work.",
+    "`HttpCalloutMock` for callouts; **Stub API** for isolated unit tests.",
+    "Use the `Assert` class with clear messages."
+  ],
+  "limitsAndGotchas": "- Only **one** batch `execute` runs in a test, and chained queueables don't run beyond the first.\n- `SeeAllData=true` makes tests depend on org data and break between sandboxes. Avoid it (a few objects, such as some standard price book cases, need special handling: `Test.getStandardPricebookId()`).\n- Tests that pass by catching every exception prove nothing.\n- Large test suites slow deployments. Keep unit tests fast with mocks; keep a smaller set of integration-style tests with DML.",
+  "interviewAngle": "Interviewers probe whether you test **bulk, security and async** behaviour, not just coverage. Describe your factory, one async test, and how you mock callouts. Mention running tests in CI on every pull request.",
+  "tags": [
+    "apex",
+    "testing"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test code that behaves differently for different users?",
+      "answer": "Create users with specific profiles and permission sets in the test, then run the code inside `System.runAs(user)` and assert what each user can see or do. Combine with user-mode queries so FLS and sharing are enforced in the code under test."
+    },
+    {
+      "followUp": "How do you keep tests fast in a large org?",
+      "answer": "Mock dependencies with interfaces and the Stub API, avoid unnecessary DML, use `@TestSetup` for shared data, and run the full suite in CI while developers run focused tests locally."
+    }
+  ]
+}

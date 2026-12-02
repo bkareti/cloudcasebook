@@ -1,0 +1,181 @@
+{
+  "slug": "saas-hybrid-pricing",
+  "title": "Subscription and usage quote-to-cash for a SaaS company",
+  "summary": "A SaaS company sells platform subscriptions, add-on modules and API usage with ramp deals, mid-term amendments and renewals, rates usage monthly, and bills and collects in Revenue Management with ERP integration.",
+  "industry": "Software",
+  "scale": "Illustrative design parameters: 8,000 customers, 25,000 quotes a year, 40 products with subscription and usage components, about 15,000 invoices a month.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Quotes were built in spreadsheets for complex ramps; usage was billed manually from exports; amendments caused billing errors; finance spent days reconciling.",
+  "businessContext": "A B2B SaaS company with Sales Cloud, a metering platform for API usage, a tax engine, a payment gateway and an ERP for the general ledger and revenue recognition.",
+  "solution": "- **Catalog**: platform plans (term-defined, annual), add-on modules, usage resources (API calls) with entitlements; classifications for plan attributes.\n- **Pricing procedures**: per-seat tiers, contracted discounts by account (decision table), partner margin, seller discount limits.\n- **Ramp deals** for multi-year quotes; **flow approvals** by discount and margin.\n- **Assets** from orders; amendments co-termed; renewals with contracted uplift caps.\n- **Usage**: daily summaries from metering; rating with included entitlements and tiered overage.\n- **Billing**: subscriptions in advance, usage in arrears; invoice runs; tax engine; payments via gateway; collections with risk scoring.\n- **ERP** receives invoices, payments and accounting data.",
+  "landscapeDiagramMermaid": "flowchart LR\n  REP[Sellers] --> RM[Revenue Management]\n  METER[(Metering platform)] -->|daily summaries| RM\n  RM -->|request-reply| TAX[Tax engine]\n  RM --> GW[Payment gateway]\n  RM -->|events and batch| ERP[(ERP)]\n  ERP -->|payments and GL status| RM",
+  "dataModelDiagramMermaid": "erDiagram\n  QUOTE ||--o{ QUOTE_LINE_ITEM : contains\n  QUOTE ||--o| ORDER : \"becomes\"\n  ORDER ||--o{ ORDER_ITEM : contains\n  ORDER_ITEM ||--o{ ASSET : creates\n  ASSET ||--o{ ASSET_STATE_PERIOD : \"history\"\n  ORDER_ITEM ||--o{ BILLING_SCHEDULE : bills\n  BILLING_SCHEDULE }o--|| INVOICE_LINE : \"invoiced on\"",
+  "securityAndSharing": "- Sellers see their accounts' quotes; deal desk sees all quotes needing approval.\n- Billing and collections teams have billing permissions; sellers have read-only invoice visibility.\n- Payment methods tokenised by the gateway; no card data in Salesforce.",
+  "ldvAndPerformance": "- Usage loaded as daily summaries per customer and resource, never raw events.\n- Invoice runs scheduled by billing day groups to spread load.\n- Billing schedules and invoices archived per retention policy after closing periods.",
+  "governanceAndDevOps": "Catalog and pricing changes approved by a pricing council with effective dates; configuration records deployed with external IDs in sequence; 400 pricing regression quotes and end-to-end tests per release.",
+  "outcomesMetrics": "Measured: quote turnaround time, approval cycle time, billing error rate, days sales outstanding, invoice disputes, and finance close time.",
+  "lessonsLearned": "Simplifying 140 discount rules into four pricing elements was the biggest win. End-to-end tests from quote to invoice caught issues unit tests missed.",
+  "tags": [
+    "revenue",
+    "integration"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "ProductSellingModel",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "SellingModelType",
+        "PricingTerm",
+        "PricingTermUnit"
+      ],
+      "relationships": "Linked to products via selling model options.",
+      "purpose": "One-time, term-defined and evergreen models."
+    },
+    {
+      "objectName": "QuoteLineItem",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Quantity",
+        "NetUnitPrice",
+        "StartDate",
+        "EndDate"
+      ],
+      "relationships": "Child of quote; links to product and selling model.",
+      "purpose": "Quoted lines with ramps."
+    },
+    {
+      "objectName": "Asset / AssetStatePeriod",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Quantity",
+        "Mrr",
+        "StartDate",
+        "EndDate"
+      ],
+      "relationships": "Asset actions and state periods per asset.",
+      "purpose": "Subscription history for amendments and billing."
+    },
+    {
+      "objectName": "BillingSchedule",
+      "kind": "STANDARD",
+      "keyFields": [
+        "BillingTermUnit",
+        "NextChargeFromDate",
+        "Status"
+      ],
+      "relationships": "From order item; grouped by billing schedule group.",
+      "purpose": "When and what to bill."
+    },
+    {
+      "objectName": "Invoice",
+      "kind": "STANDARD",
+      "keyFields": [
+        "InvoiceDate",
+        "TotalAmount",
+        "Status",
+        "DueDate"
+      ],
+      "relationships": "Invoice lines from billing schedules.",
+      "purpose": "Customer invoices."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Usage summaries",
+      "sourceSystem": "Metering platform",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Billing needs daily aggregated usage, not raw events.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Daily, about 300,000 summary rows.",
+      "errorHandlingRetry": "Rejected rows reprocessed; late usage handled in next cycle.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Tax calculation",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Tax engine",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Accurate tax on invoices.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Tax engine API",
+      "middleware": null,
+      "frequencyVolume": "Per invoice run.",
+      "errorHandlingRetry": "Retry; invoices held if tax unavailable.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Invoices and accounting to ERP",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "ERP",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "ERP owns the ledger and revenue recognition.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform events and nightly batch",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 15,000 invoices a month.",
+      "errorHandlingRetry": "Reconciliation report; dead-letter queue.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Payments",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Payment gateway",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Card and bank payments with tokens.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Gateway API and webhooks",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Retry rules; daily settlement reconciliation.",
+      "securityAuth": "Gateway credentials in Named Credentials; tokens only."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Where to bill",
+      "context": "Finance used the ERP for invoicing but couldn't handle usage and amendments.",
+      "decision": "Bill in Revenue Management; ERP keeps the ledger.",
+      "optionsConsidered": [
+        "Bill in ERP",
+        "Bill in Revenue Management"
+      ],
+      "chosenOption": "Bill in Revenue Management",
+      "rationale": "Billing stays consistent with assets, amendments and usage.",
+      "tradeoffs": "Finance learns a new invoicing tool; integration for accounting."
+    },
+    {
+      "title": "Usage granularity",
+      "context": "Metering produces billions of events.",
+      "decision": "Daily summaries per customer and resource.",
+      "optionsConsidered": [
+        "Load raw events",
+        "Daily summaries"
+      ],
+      "chosenOption": "Daily summaries",
+      "rationale": "Manageable volume and cost.",
+      "tradeoffs": "Detailed usage drill-down stays in the metering platform."
+    },
+    {
+      "title": "Discount logic",
+      "context": "140 legacy discount rules.",
+      "decision": "Rebuild as four pricing elements plus a contracted price decision table.",
+      "optionsConsidered": [
+        "Rebuild every rule",
+        "Simplify then rebuild"
+      ],
+      "chosenOption": "Simplify then rebuild",
+      "rationale": "Maintainable and explainable pricing.",
+      "tradeoffs": "Sales leadership had to agree on standard discount policy."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A SaaS company moved quote-to-cash into Revenue Management: catalog with selling models and usage resources, pricing procedures with contracted prices, ramp deals and approvals, asset-based amendments and renewals, daily usage rating, billing with tax and payments, and ERP integration for the ledger.",
+    "starStory": "Situation: the first amendment tests produced double billing. Task: fix before go-live. Action: traced asset state periods and billing schedule creation on co-termed amendments, corrected the amendment flow and added 40 end-to-end amendment tests. Result: amendment billing errors went to zero in UAT.",
+    "whatIdDoDifferently": "Run end-to-end quote-to-invoice tests from the first sprint, and simplify pricing rules before building."
+  }
+}

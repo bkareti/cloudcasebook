@@ -1,0 +1,35 @@
+{
+  "slug": "data-graphs-access",
+  "title": "Data graphs, querying and Data 360 in the CRM",
+  "summary": "Data graphs as precomputed JSON views (standard and real-time), the Query API and SQL, profile lookups, showing Data 360 data in Lightning with related lists, enrichment and components, and choosing the right access path for each consumer.",
+  "theme": "Unify and analyse",
+  "order": 8,
+  "simpleExplanation": "**Data graphs**\n- Start from a **primary DMO** (often unified individual) plus related DMOs, insights and segments.\n- **Precomputed and denormalised** into a JSON view for fast lookups.\n- **Standard** graphs refresh on a schedule; **real-time data graphs** update continuously and are needed for real-time features.\n- Ideal for **grounding prompts and agents** and web personalisation.\n\n**Other access paths**\n| Path | Use |\n|---|---|\n| **Query API / SQL** | Analytical and integration queries |\n| **Profile lookups** | Fetch a profile and related data by ID |\n| **CRM enrichment** | Related lists and copy fields bring Data 360 data onto CRM records |\n| **Lightning components** | Profile and insight cards in the console |\n| **Flows and Apex** | Read Data 360 data in automation [verify supported methods] |\n\n**Choosing**\n- Agent or web personalisation needing milliseconds → **real-time data graph**.\n- CRM user viewing a record → **related list / component**.\n- Nightly export → **Query API** or **data sharing**.",
+  "analogy": "A data graph is a **pre-packed lunchbox**: everything a person or agent needs about one customer, ready to hand over instantly, instead of cooking from raw ingredients each time.",
+  "example": "A service agent's grounding uses a real-time data graph with the unified profile, last five orders, open cases, loyalty tier and churn score. The human service rep sees the same data in a console component, while the BI team pulls nightly aggregates via the Query API.",
+  "diagramMermaid": "flowchart LR\n  UP[Unified profile] --> DG[Data graph JSON]\n  ORD[Orders DMO] --> DG\n  CI[Insights] --> DG\n  DG --> AGT[Agent grounding]\n  DG --> WEB[Web personalisation]\n  UP --> REL[CRM related lists and components]\n  UP --> Q[Query API]",
+  "keyPoints": [
+    "**Data graphs** = precomputed JSON per primary record.",
+    "**Real-time graphs** for real-time use; standard graphs refresh on schedule.",
+    "**Query API** for analytical and integration access.",
+    "**Related lists, enrichment and components** for CRM users.",
+    "Choose the path by **latency and consumer**."
+  ],
+  "limitsAndGotchas": "- Keep graphs **focused**: large graphs cost more and slow lookups.\n- Standard graphs can be up to a refresh cycle stale.\n- Query API usage consumes credits; avoid chatty integrations.\n- Field-level access in CRM components must respect Data 360 permissions.",
+  "interviewAngle": "Match **consumers to access paths** with latency and cost arguments; mention focused graphs for agents.",
+  "tags": [
+    "data-360",
+    "agentforce",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not let the agent query raw DMOs each time?",
+      "answer": "Joins at run time are slower and cost more; a focused data graph returns the needed context in one fast lookup."
+    },
+    {
+      "followUp": "How do CRM users see a unified profile without copying data?",
+      "answer": "Data 360 related lists and profile components on the contact or account, reading from Data 360."
+    }
+  ]
+}

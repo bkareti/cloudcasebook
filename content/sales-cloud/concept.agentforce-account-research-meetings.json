@@ -1,0 +1,35 @@
+{
+  "slug": "agentforce-account-research-meetings",
+  "title": "Account research, meeting prep and follow-up",
+  "summary": "Agents and AI features around the meeting: account research and plans, meeting briefs, relationship maps, AI-suggested follow-ups and voice notes, and governance of external data sources used for research.",
+  "theme": "Agentforce for Sales",
+  "order": 16,
+  "simpleExplanation": "Sellers lose hours before and after meetings. Agents now help at each step.\n\n**Before the meeting**\n- **Account research** across Salesforce, recorded calls, the web and third-party data, summarised into a brief: what's happening at the company, who's who, open opportunities and cases, recent conversations.\n- **Account plans** generated or refreshed with research, open opportunities and whitespace.\n- **Relationship maps** show the buying committee and who knows whom. In Winter '27, reps can update a contact's opportunity role and notes from the map's side panel [verify].\n\n**After the meeting**\n- **AI-suggested follow-up actions** once a transcript is available: summary, decisions and suggested actions such as sending materials, updating the opportunity or scheduling the next meeting.\n- **Post-meeting voice notes** in the mobile app, transcribed and linked to the record.\n- Executive briefs and conversation summaries can be delivered into **Slack** [verify].\n\n**Architecture questions**\n- Which **external sources** may the agent use for research, and under which licences?\n- Where are briefs **stored**, and who can see them?\n- How do follow-up suggestions turn into records (tasks, emails, field updates), and with what review?",
+  "analogy": "A **barrister's clerk**.\n\n- Before court, the clerk prepares the bundle: the case file, the other side's previous filings, press coverage (research brief).\n- A chart of who's who in the case (relationship map).\n- After the hearing, the clerk drafts the to-do list and letters for approval (suggested follow-ups).\n- The clerk only uses sources the chambers is licensed to use (external data governance).",
+  "example": "**An enterprise AE preparing for a renewal and expansion meeting.**\n\n1. The research agent produces a brief: the customer announced a new plant, two support cases are open, the CFO changed six months ago, and the last QBR call raised a budget concern.\n2. The relationship map shows the new CFO isn't connected to anyone on the account team. The AE adds her as *Economic Buyer* from the side panel.\n3. After the meeting, the transcript produces a summary and three suggested actions: send the plant-expansion case study, move the close date to next quarter, schedule a technical workshop. The AE accepts two and edits one.\n4. The manager gets the summary in Slack.",
+  "diagramMermaid": "flowchart LR\n  CRM[(CRM records,<br/>cases, opportunities)] --> RES[Research agent]\n  CALLS[Past call transcripts] --> RES\n  WEB[Web and licensed<br/>third-party data] --> RES\n  RES --> BRIEF[Meeting brief<br/>and account plan]\n  BRIEF --> MEET[Meeting]\n  MEET --> TR[Transcript or voice note]\n  TR --> FU[Suggested follow-ups]\n  FU -->|rep accepts| ACT[Tasks, emails,<br/>field updates]\n  RM[Relationship map] --> BRIEF",
+  "keyPoints": [
+    "**Before**: research briefs, account plans, relationship maps.",
+    "**After**: AI-suggested follow-ups from transcripts, voice notes, summaries in Slack.",
+    "Govern **external research sources**: licences, accuracy, and what may be stored in CRM.",
+    "Follow-ups become records only through **rep review** unless policy allows otherwise.",
+    "Value depends on **capture**: no transcript, no follow-up suggestions."
+  ],
+  "limitsAndGotchas": "- **Web research accuracy**: briefs can contain outdated or wrong public information. Show sources and dates in briefs.\n- **Third-party data licences** may restrict storing data in CRM or using it for AI. Check contracts.\n- **Personal data about contacts** gathered from the web is still personal data: lawful basis and transparency apply.\n- Mobile features (follow-ups, voice notes) need the mobile app and specific licences [verify].\n- Briefs stored as files or records grow storage and need retention rules.",
+  "interviewAngle": "> \"Meeting prep and follow-up is where agents give sellers time back fastest, but I govern the inputs: which external sources the research may use under our licences, how sources are shown in briefs, and how personal data about buyers is handled. On the output side, follow-up suggestions go through the rep, and accepted actions become normal tasks, emails and field updates with an audit trail.\"",
+  "tags": [
+    "agentforce",
+    "activity-capture",
+    "ai"
+  ],
+  "followUps": [
+    {
+      "followUp": "What risks come with an agent researching prospects on the public web?",
+      "answer": "Accuracy (outdated or wrong information presented confidently), source licensing (some data can't be stored or reused), personal data protection (collecting information about individuals needs a lawful basis and may require transparency), and reputational risk if a seller repeats something wrong. Mitigate by showing sources and dates, restricting sources to approved ones, not storing personal web data on contact records without policy, and training sellers to verify before using."
+    },
+    {
+      "followUp": "How do you make sure suggested follow-ups don't create clutter in the CRM?",
+      "answer": "Keep suggestions as suggestions until the rep accepts them, de-duplicate against existing open tasks, set expiry on unaccepted suggestions, and track acceptance rates by type so unhelpful suggestion types can be switched off. Accepted actions should create the same standard records reps would create manually."
+    }
+  ]
+}

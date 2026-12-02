@@ -1,0 +1,36 @@
+{
+  "slug": "d360-q14",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "How would you show Data 360 data to service reps in the console?",
+  "summary": "Related lists and profile components reading Data 360, copy fields for a few values, and data graphs for agent context.",
+  "modelAnswer": "- **Data 360 related lists** on contact or account (engagements, orders).\n- **Profile and insight components** in the console.\n- **Copy fields / enrichment** for a few values that automation needs on the CRM record.\n- **Data graphs** for the AI agent and fast lookups.\n- Respect permissions; don't copy large data sets into CRM objects.",
+  "keyPointsToHit": [
+    "Related lists",
+    "Components",
+    "Selective copy fields",
+    "Data graphs",
+    "Permissions"
+  ],
+  "redFlagAnswers": [
+    "Copying all orders into custom objects",
+    "No permission design"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you copy a value into CRM?",
+      "answer": "When CRM automation, reports or sharing need it, such as a loyalty tier used in routing."
+    },
+    {
+      "followUp": "How fresh is the data?",
+      "answer": "Depends on ingestion and refresh; set expectations per field."
+    }
+  ],
+  "tags": [
+    "data-360"
+  ],
+  "implementation": null,
+  "concept": "data-graphs-access"
+}

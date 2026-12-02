@@ -1,0 +1,169 @@
+{
+  "slug": "grants-application-portal",
+  "title": "Grant application portal for a public funding agency",
+  "summary": "Organisations apply for grants, upload documents, answer reviewer questions and report on outcomes; staff review and score applications in Salesforce.",
+  "industry": "Public sector",
+  "scale": "Illustrative design parameters: 20,000 applicant organisations, several funding rounds a year with sharp deadline peaks.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Applications arrived by email and PDF; tracking status, reviewer scoring and audit evidence was manual and slow.",
+  "businessContext": "A government funding agency with strict audit, accessibility and data residency requirements, using a finance system for payments and a national identity service for businesses.",
+  "solution": "- **LWR applicant site** with organisation accounts; several users per organisation with **Customer Community Plus** so a lead applicant can manage colleagues.\n- **Application journeys** as screen flows with save and resume; document upload with virus scanning.\n- **Review**: internal reviewers score applications; questions to applicants appear on the site.\n- **Payments and reporting**: approved grants sent to finance; recipients submit progress reports.",
+  "landscapeDiagramMermaid": "flowchart LR\n  A[Applicant organisations] --> S[LWR applicant site]\n  S --> SF[Salesforce: applications, reviews, grants]\n  S -->|SSO| NID[National business identity service]\n  SF -->|events| FIN[(Finance system)]\n  SF -->|request-reply| REG[(Company registry)]\n  SF --> DOC[Document scanning service]",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ APPLICATION : submits\n  FUNDING_ROUND ||--o{ APPLICATION : receives\n  APPLICATION ||--o{ REVIEW : \"scored by\"\n  APPLICATION ||--o| GRANT : \"awarded as\"\n  GRANT ||--o{ PROGRESS_REPORT : requires",
+  "securityAndSharing": "- External OWD **Private**; account roles so lead applicants see all their organisation's applications.\n- Reviewers are internal users; reviewer comments marked internal are never visible on the site.\n- Guest users see only funding round information; applications require login through the national identity service.\n- Field Audit Trail on scores and decisions for audit.",
+  "ldvAndPerformance": "Deadline-day peaks: LWR caching, save-and-resume to spread submissions, async document scanning, and load tests at expected peak.",
+  "governanceAndDevOps": "Funding round configuration (questions, criteria) in records managed by programme staff, not code; accessibility audits every release; data retained per policy and archived.",
+  "outcomesMetrics": "Measured: time from submission to decision, incomplete application rate, reviewer throughput, accessibility issues found, and audit findings.",
+  "lessonsLearned": "Make funding-round questions configurable early; hardcoding the first round's form caused rework for the second.",
+  "tags": [
+    "experience-cloud",
+    "portal",
+    "regulated",
+    "identity"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Application__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Funding_Round__c",
+        "Status__c",
+        "Requested_Amount__c",
+        "Submitted_Date__c"
+      ],
+      "relationships": "Lookup to Account (applicant) and Funding Round.",
+      "purpose": "A grant application."
+    },
+    {
+      "objectName": "Funding_Round__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Open_Date__c",
+        "Close_Date__c",
+        "Budget__c"
+      ],
+      "relationships": "Parent of applications.",
+      "purpose": "A call for applications with its rules."
+    },
+    {
+      "objectName": "Review__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Score__c",
+        "Recommendation__c",
+        "Reviewer__c"
+      ],
+      "relationships": "Master-detail to Application.",
+      "purpose": "Internal reviewer scoring."
+    },
+    {
+      "objectName": "Grant__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Awarded_Amount__c",
+        "Payment_Status__c"
+      ],
+      "relationships": "Lookup to Application.",
+      "purpose": "An awarded grant with payments and reporting."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Business identity login",
+      "sourceSystem": "National identity service",
+      "targetSystem": "Salesforce (site)",
+      "pattern": "REMOTE_CALL_IN",
+      "patternRationale": "Applicants must authenticate with the government's business identity.",
+      "direction": "INBOUND",
+      "protocolOrApi": "OpenID Connect via Auth. Provider",
+      "middleware": null,
+      "frequencyVolume": "Every login.",
+      "errorHandlingRetry": "Clear error page if the identity service is down; status banner.",
+      "securityAuth": "OIDC with signed ID tokens; registration handler links the identity to the organisation contact."
+    },
+    {
+      "name": "Company registry check",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Company registry",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Registration details must be validated during application.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST API",
+      "middleware": null,
+      "frequencyVolume": "One call per new organisation.",
+      "errorHandlingRetry": "Timeout with manual verification fallback task.",
+      "securityAuth": "Named Credential with API key in an External Credential."
+    },
+    {
+      "name": "Grant payments",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Finance system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Payments are executed by finance; Salesforce tracks status.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform event consumed by middleware",
+      "middleware": "Middleware",
+      "frequencyVolume": "Thousands per round.",
+      "errorHandlingRetry": "Idempotency key per payment; status updates back; failures alert finance.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials) to the middleware API."
+    },
+    {
+      "name": "Document scanning",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Antivirus scanning service",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Uploads must be scanned without blocking the applicant.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Queueable callout on file upload",
+      "middleware": null,
+      "frequencyVolume": "Tens of thousands of files per round.",
+      "errorHandlingRetry": "Files quarantined until clean; failed scans retried and flagged.",
+      "securityAuth": "Named Credential with OAuth client credentials."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Applicant licence",
+      "context": "Several users per organisation; lead applicants manage colleagues and see all applications.",
+      "decision": "Customer Community Plus.",
+      "optionsConsidered": [
+        "Customer Community",
+        "Customer Community Plus",
+        "External Apps"
+      ],
+      "chosenOption": "Customer Community Plus",
+      "rationale": "Roles give organisation-wide visibility; reports for lead applicants.",
+      "tradeoffs": "Higher cost than Customer Community; roles add sharing calculations."
+    },
+    {
+      "title": "Application forms",
+      "context": "Each funding round asks different questions.",
+      "decision": "Configurable question sets rendered by a screen flow.",
+      "optionsConsidered": [
+        "Hardcoded flow per round",
+        "Configurable question records"
+      ],
+      "chosenOption": "Configurable question records",
+      "rationale": "Programme staff create new rounds without releases.",
+      "tradeoffs": "More complex flow and validation logic."
+    },
+    {
+      "title": "Authentication",
+      "context": "Government policy requires the national business identity.",
+      "decision": "OIDC SSO with a registration handler.",
+      "optionsConsidered": [
+        "Site username and password",
+        "National identity via OIDC"
+      ],
+      "chosenOption": "National identity via OIDC",
+      "rationale": "Meets policy and reduces password management.",
+      "tradeoffs": "Dependency on the identity service's availability."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A funding agency moved grant applications online: an LWR site with national-identity login, configurable application forms, internal reviews, payments through finance and progress reporting, with audit trails on every decision.",
+    "starStory": "Situation: deadline-day peaks overloaded the old process. Task: survive the peak. Action: save-and-resume, async document scanning and load testing. Result: the deadline passed without incidents.",
+    "whatIdDoDifferently": "Build configurability for rounds from the start, and involve accessibility testers in every sprint."
+  }
+}

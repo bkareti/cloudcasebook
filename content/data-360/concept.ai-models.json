@@ -1,0 +1,35 @@
+{
+  "slug": "ai-models",
+  "title": "AI Models: predictive models and bring-your-own models",
+  "summary": "AI Models (formerly Einstein Studio): building predictive models in clicks on Data 360 data, connecting models from Databricks, SageMaker or Vertex AI, using predictions in flows, insights and segments, and bringing your own LLM.",
+  "theme": "Act and ground AI",
+  "order": 12,
+  "simpleExplanation": "**AI Models** (formerly **Einstein Studio**) uses Data 360 data for:\n| Option | What it does |\n|---|---|\n| **Build in clicks** | Train predictive models (for example churn or propensity) on DMOs without code [verify algorithms supported] |\n| **Bring your own model (BYOM)** | Call models hosted in **Databricks**, **Amazon SageMaker** or **Google Vertex AI** with Data 360 data |\n| **Bring your own LLM** | Connect your own generative model to prompts and agents through the trust layer |\n\n**Using predictions**\n- In **flows** and **Apex** for decisions.\n- In **calculated insights**, **segments** and **data graphs**.\n- In **agents** as context (for example \"churn risk: high\").\n\n**Good practice**\n- Define the **target and features** with the business.\n- **Evaluate** before use and **monitor** drift.\n- Explain predictions to users (top factors).",
+  "analogy": "AI Models is a **weather service for customers**: it learns from past patterns to forecast who will churn or buy, and the forecast appears where decisions are made.",
+  "example": "A telco trains a churn model in AI Models using usage, billing and case insights. Scores update nightly, appear on the account in the console, feed a retention segment, and are included in the service agent's data graph so it can offer retention options.",
+  "diagramMermaid": "flowchart LR\n  DMO[Unified data and insights] --> AM[AI Models]\n  EXT[External model platforms] --> AM\n  AM --> SCORE[Predictions]\n  SCORE --> FLOW[Flows]\n  SCORE --> SEG[Segments]\n  SCORE --> AGT[Agent context]",
+  "keyPoints": [
+    "**AI Models** = formerly Einstein Studio.",
+    "Build **predictive models in clicks** or **bring your own**.",
+    "Use predictions in **flows, segments, graphs and agents**.",
+    "**Evaluate, explain and monitor** models.",
+    "**BYOLLM** routes custom generative models through the trust layer."
+  ],
+  "limitsAndGotchas": "- Data leakage in training (using future data) gives falsely good results.\n- External model calls add latency and cost.\n- Regulated decisions (credit, insurance) may need explainability and fairness reviews.\n- Check model and connector availability per region [verify].",
+  "interviewAngle": "Show a **use case**, how predictions reach decisions, and **governance** (evaluation, monitoring, explainability).",
+  "tags": [
+    "data-360",
+    "ai",
+    "analytics"
+  ],
+  "followUps": [
+    {
+      "followUp": "Your data science team already uses Databricks. Build in Data 360 or bring the model?",
+      "answer": "Bring the model with BYOM so they keep their tools, and share Data 360 features to Databricks via zero copy for training."
+    },
+    {
+      "followUp": "How do you know the churn model still works six months later?",
+      "answer": "Monitor prediction distribution and actual outcomes, retrain on a schedule, and alert on drift."
+    }
+  ]
+}

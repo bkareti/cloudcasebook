@@ -1,0 +1,272 @@
+// Architect Compass data model. Every content entity hangs off Cloud, so new clouds need no schema change.
+// Prisma 7: the datasource URL is configured in prisma.config.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CloudStatus {
+  ACTIVE
+  PLANNED
+}
+
+/// PRODUCT = a Salesforce cloud. CORE = a platform track listed under "Salesforce Core".
+enum CloudKind {
+  PRODUCT
+  CORE
+}
+
+enum EntityKind {
+  STANDARD
+  CUSTOM
+  BIG_OBJECT
+  EXTERNAL_OBJECT
+  PLATFORM_EVENT
+}
+
+enum IntegrationPattern {
+  REQUEST_REPLY
+  FIRE_AND_FORGET
+  BATCH_DATA_SYNC
+  REMOTE_CALL_IN
+  UI_UPDATE
+  DATA_VIRTUALIZATION
+}
+
+/// Direction relative to Salesforce.
+enum Direction {
+  INBOUND
+  OUTBOUND
+  BIDIRECTIONAL
+}
+
+enum QuestionType {
+  SCENARIO
+  CONCEPTUAL
+  DESIGN
+  TRADE_OFF
+  CTA_BOARD
+}
+
+enum Difficulty {
+  FOUNDATION
+  INTERMEDIATE
+  ADVANCED
+  CTA
+}
+
+enum ProgressEntity {
+  CONCEPT
+  IMPLEMENTATION
+  QUESTION
+}
+
+model Cloud {
+  id                String              @id @default(cuid())
+  slug              String              @unique
+  name              String
+  summary           String
+  /// Markdown: what the cloud is, how it differs from the others, when you need it.
+  introduction      String              @default("")
+  status            CloudStatus         @default(ACTIVE)
+  kind              CloudKind           @default(PRODUCT)
+  accent            String              @default("indigo")
+  conceptMapMermaid String?
+  order             Int                 @default(0)
+  concepts          Concept[]
+  implementations   Implementation[]
+  questions         InterviewQuestion[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+}
+
+model Concept {
+  id                String              @id @default(cuid())
+  cloudId           String
+  cloud             Cloud               @relation(fields: [cloudId], references: [id], onDelete: Cascade)
+  slug              String
+  title             String
+  summary           String
+  theme             String              @default("")
+  simpleExplanation String
+  analogy           String
+  example           String
+  diagramMermaid    String?
+  keyPoints         String[]
+  limitsAndGotchas  String
+  interviewAngle    String
+  order             Int                 @default(0)
+  tags              Tag[]
+  followUps         FollowUpQuestion[]
+  questions         InterviewQuestion[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([cloudId, slug])
+  @@index([cloudId, order])
+}
+
+model Implementation {
+  id                      String                 @id @default(cuid())
+  cloudId                 String
+  cloud                   Cloud                  @relation(fields: [cloudId], references: [id], onDelete: Cascade)
+  slug                    String
+  title                   String
+  summary                 String
+  industry                String
+  /// Illustrative design parameters, labelled as such in the UI.
+  scale                   String
+  isComposite             Boolean                @default(true)
+  problemStatement        String
+  businessContext         String
+  solution                String
+  landscapeDiagramMermaid String
+  dataModelDiagramMermaid String
+  securityAndSharing      String
+  ldvAndPerformance       String
+  governanceAndDevOps     String
+  outcomesMetrics         String
+  lessonsLearned          String
+  order                   Int                    @default(0)
+  dataEntities            DataEntity[]
+  integrations            Integration[]
+  decisions               ArchitectureDecision[]
+  talkTrack               TalkTrack?
+  questions               InterviewQuestion[]
+  tags                    Tag[]
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+
+  @@unique([cloudId, slug])
+  @@index([cloudId, order])
+}
+
+model DataEntity {
+  id               String         @id @default(cuid())
+  implementationId String
+  implementation   Implementation @relation(fields: [implementationId], references: [id], onDelete: Cascade)
+  objectName       String
+  kind             EntityKind
+  keyFields        String[]
+  relationships    String
+  purpose          String
+  order            Int            @default(0)
+
+  @@index([implementationId])
+}
+
+model Integration {
+  id                 String             @id @default(cuid())
+  implementationId   String
+  implementation     Implementation     @relation(fields: [implementationId], references: [id], onDelete: Cascade)
+  name               String
+  sourceSystem       String
+  targetSystem       String
+  pattern            IntegrationPattern
+  patternRationale   String
+  direction          Direction
+  protocolOrApi      String
+  middleware         String?
+  frequencyVolume    String
+  errorHandlingRetry String
+  securityAuth       String
+  order              Int                @default(0)
+
+  @@index([implementationId])
+}
+
+model ArchitectureDecision {
+  id                String         @id @default(cuid())
+  implementationId  String
+  implementation    Implementation @relation(fields: [implementationId], references: [id], onDelete: Cascade)
+  title             String
+  context           String
+  decision          String
+  optionsConsidered String[]
+  chosenOption      String
+  rationale         String
+  tradeoffs         String
+  order             Int            @default(0)
+
+  @@index([implementationId])
+}
+
+model TalkTrack {
+  id                  String         @id @default(cuid())
+  implementationId    String         @unique
+  implementation      Implementation @relation(fields: [implementationId], references: [id], onDelete: Cascade)
+  twoMinutePitch      String
+  starStory           String
+  whatIdDoDifferently String
+}
+
+model InterviewQuestion {
+  id               String             @id @default(cuid())
+  cloudId          String
+  cloud            Cloud              @relation(fields: [cloudId], references: [id], onDelete: Cascade)
+  implementationId String?
+  implementation   Implementation?    @relation(fields: [implementationId], references: [id], onDelete: SetNull)
+  conceptId        String?
+  concept          Concept?           @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  slug             String
+  type             QuestionType
+  difficulty       Difficulty
+  mustPrepare      Boolean            @default(false)
+  question         String
+  summary          String             @default("")
+  modelAnswer      String
+  keyPointsToHit   String[]
+  redFlagAnswers   String[]
+  order            Int                @default(0)
+  followUps        FollowUpQuestion[]
+  tags             Tag[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([cloudId, slug])
+  @@index([cloudId, type, difficulty])
+}
+
+/// Belongs to exactly one parent (an interview question or a concept).
+/// Enforced by the CHECK constraint in prisma/sql/check-constraints.sql.
+model FollowUpQuestion {
+  id         String             @id @default(cuid())
+  questionId String?
+  question   InterviewQuestion? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  conceptId  String?
+  concept    Concept?           @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  followUp   String
+  answer     String
+  order      Int                @default(0)
+
+  @@index([questionId])
+  @@index([conceptId])
+}
+
+model Tag {
+  id              String              @id @default(cuid())
+  slug            String              @unique
+  label           String
+  concepts        Concept[]
+  implementations Implementation[]
+  questions       InterviewQuestion[]
+}
+
+/// Single-user progress. Polymorphic on purpose; rows are removed in the same
+/// transaction as their parent. Confidence range enforced by a CHECK constraint.
+model StudyProgress {
+  id            String         @id @default(cuid())
+  entityType    ProgressEntity
+  entityId      String
+  confidence    Int
+  lastReviewed  DateTime       @default(now())
+  reviewCount   Int            @default(1)
+  personalNotes String?
+
+  @@unique([entityType, entityId])
+}

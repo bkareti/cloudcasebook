@@ -1,0 +1,154 @@
+{
+  "slug": "employee-helpdesk-agent",
+  "title": "IT and HR helpdesk agent in Slack with MCP and A2A",
+  "summary": "A professional services firm runs an employee helpdesk agent in Slack that resolves IT requests through an IT service management MCP server, answers HR policy questions with retrieval, delegates payroll questions to the payroll vendor's agent via A2A, and governs everything centrally.",
+  "industry": "Professional services",
+  "scale": "Illustrative design parameters: 12,000 employees, 15,000 IT and HR requests a month.",
+  "isComposite": true,
+  "order": 4,
+  "problemStatement": "Employees raised tickets for simple requests and waited a day; HR answered the same policy questions repeatedly; payroll questions bounced between HR and the vendor.",
+  "businessContext": "A firm with Salesforce for internal service, Slack as the main collaboration tool, an IT service management platform, an HR system and an outsourced payroll provider with its own AI agent.",
+  "solution": "- **Employee agent in Slack** acting as the requesting employee.\n- **IT subagent**: password reset, software access requests, device issues via the ITSM vendor's **MCP server** with a restricted tool list.\n- **HR subagent**: policy answers via a retriever over the HR handbook with citations; leave balance via API.\n- **Payroll**: **A2A** delegation to the payroll vendor's agent, with results returned to the employee.\n- **Agent Fabric** registry for agents, MCP servers and policies; risk checks on MCP servers [verify].\n- Hand-off to human IT or HR queues with summaries.",
+  "landscapeDiagramMermaid": "flowchart LR\n  EMP[Employee in Slack] --> AG[Helpdesk agent]\n  AG -->|MCP| ITSM[ITSM MCP server]\n  AG --> HRR[HR handbook retriever]\n  AG -->|API| HRS[(HR system)]\n  AG -->|A2A| PAY[Payroll vendor agent]\n  AG -->|hand-off| Q[IT and HR queues]\n  FAB[Agent Fabric] -.-> AG\n  FAB -.-> ITSM\n  FAB -.-> PAY",
+  "dataModelDiagramMermaid": "erDiagram\n  EMPLOYEE ||--o{ CASE : raises\n  CASE ||--o{ AGENT_ACTION_LOG : records\n  CASE }o--o| EXTERNAL_TICKET : \"linked to\"",
+  "securityAndSharing": "- Agent acts as the employee; HR answers limited to the employee's own data.\n- MCP tools restricted to an approved list; destructive tools (delete user) excluded.\n- A2A calls pass a minimal context and the employee's consent for payroll queries.\n- All actions logged on the case for audit.",
+  "ldvAndPerformance": "Peak Monday mornings handled with queue-based fallbacks; MCP and A2A calls have timeouts with friendly messages.",
+  "governanceAndDevOps": "Agent Fabric holds the registry and policies; security reviews new MCP tools; HR owns handbook content; monthly review of escalations.",
+  "outcomesMetrics": "Measured: requests resolved without a ticket, time to resolution, escalation reasons, employee satisfaction, and A2A success rate.",
+  "lessonsLearned": "Restricting MCP tools to a short approved list made the security review quick. A2A needed shared correlation IDs to trace issues across vendors.",
+  "tags": [
+    "agentforce",
+    "interoperability",
+    "agent-design"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Case",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Category",
+        "Resolved_By_Agent__c"
+      ],
+      "relationships": "Related to employee contact.",
+      "purpose": "Each request."
+    },
+    {
+      "objectName": "Agent_Action_Log__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Tool",
+        "Result",
+        "CorrelationId"
+      ],
+      "relationships": "Child of case.",
+      "purpose": "Audit of MCP and A2A calls [use standard audit features where available]."
+    },
+    {
+      "objectName": "External ticket reference",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "ITSM ticket ID",
+        "Status"
+      ],
+      "relationships": "Related to case.",
+      "purpose": "Link to ITSM tickets."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "ITSM tools",
+      "sourceSystem": "Agentforce",
+      "targetSystem": "ITSM MCP server",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Many IT tools exposed by one vendor server.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "MCP client",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Timeouts escalate to IT queue.",
+      "securityAuth": "OAuth per server; approved tool list."
+    },
+    {
+      "name": "Payroll agent",
+      "sourceSystem": "Agentforce",
+      "targetSystem": "Payroll vendor agent",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "The vendor's agent owns payroll answers.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "A2A",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Failures hand off to HR with context.",
+      "securityAuth": "Mutual authentication; minimal context shared."
+    },
+    {
+      "name": "Leave balance",
+      "sourceSystem": "Agentforce",
+      "targetSystem": "HR system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Employees ask for their own balances.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST API action",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a month.",
+      "errorHandlingRetry": "Friendly error and hand-off.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Slack surface",
+      "sourceSystem": "Slack",
+      "targetSystem": "Agentforce",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Employees work in Slack.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Agentforce in Slack",
+      "middleware": null,
+      "frequencyVolume": "Continuous.",
+      "errorHandlingRetry": "Errors in thread.",
+      "securityAuth": "Slack users mapped to Salesforce users."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "ITSM integration",
+      "context": "Dozens of IT operations exposed by the vendor.",
+      "decision": "MCP client with a restricted tool list.",
+      "optionsConsidered": [
+        "Custom API actions per operation",
+        "MCP with approved tools"
+      ],
+      "chosenOption": "MCP with approved tools",
+      "rationale": "Faster onboarding of tools with central control.",
+      "tradeoffs": "Dependence on vendor server quality; tool vetting needed."
+    },
+    {
+      "title": "Payroll answers",
+      "context": "Payroll vendor has its own agent and data.",
+      "decision": "Delegate via A2A.",
+      "optionsConsidered": [
+        "Replicate payroll data",
+        "A2A delegation"
+      ],
+      "chosenOption": "A2A delegation",
+      "rationale": "No data duplication; vendor owns accuracy.",
+      "tradeoffs": "Cross-vendor tracing and SLAs."
+    },
+    {
+      "title": "Governance",
+      "context": "Several agents, servers and vendors.",
+      "decision": "Central registry and policies in Agent Fabric.",
+      "optionsConsidered": [
+        "Ad hoc per team",
+        "Central registry"
+      ],
+      "chosenOption": "Central registry",
+      "rationale": "Visibility and consistent control.",
+      "tradeoffs": "Process overhead for new tools."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "An employee helpdesk agent in Slack resolves IT requests through the ITSM vendor's MCP server, answers HR policy questions with citations, delegates payroll questions to the vendor's agent over A2A, and is governed centrally in Agent Fabric.",
+    "starStory": "Situation: security blocked the first MCP connection because the server exposed admin tools. Task: unblock safely. Action: restricted the agent to an approved tool list, removed destructive tools, added logging and a review step for new tools. Result: approval within a week and no incidents.",
+    "whatIdDoDifferently": "Set up the agent registry and tool approval process before connecting the first external server."
+  }
+}

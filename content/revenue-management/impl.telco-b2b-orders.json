@@ -1,0 +1,156 @@
+{
+  "slug": "telco-b2b-orders",
+  "title": "B2B connectivity orders and fulfilment for a telecom operator",
+  "summary": "A telecom operator quotes multi-site business connectivity, decomposes orders with DRO into circuit provisioning, equipment shipping and installation, manages assets for moves and upgrades, and bills monthly.",
+  "industry": "Telecommunications",
+  "scale": "Illustrative design parameters: 40,000 business customers, quotes with up to 2,000 lines across sites, 3,000 orders a month.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Multi-site quotes took weeks; orders failed silently between systems; moves and upgrades caused billing errors.",
+  "businessContext": "A telecom operator with Sales Cloud, network provisioning systems, an inventory system, field engineers and an existing billing platform being replaced for business products.",
+  "solution": "- **Catalog** with site-based bundles (access, router, managed service) and attributes (bandwidth, SLA).\n- **Quotes** grouped by site with **large transaction support** [verify limits].\n- **DRO** plans per site: feasibility check, circuit order, router shipment, installation, activation, with fallout queues.\n- **Assets** per site enable moves, upgrades and cancellations through amendments.\n- **Billing** monthly in advance with one-time installation charges.",
+  "landscapeDiagramMermaid": "flowchart LR\n  REP[Business sales] --> RM[Revenue Management]\n  RM --> DRO[DRO per site]\n  DRO -->|request-reply| FEAS[(Feasibility)]\n  DRO -->|request-reply| PROV[(Network provisioning)]\n  DRO --> INV[(Inventory and shipping)]\n  DRO --> FS[Field engineers]\n  RM --> BILL[Billing]",
+  "dataModelDiagramMermaid": "erDiagram\n  QUOTE ||--o{ QUOTE_LINE_GROUP : \"per site\"\n  QUOTE_LINE_GROUP ||--o{ QUOTE_LINE_ITEM : contains\n  ORDER_ITEM ||--o{ FULFILLMENT_LINE : decomposes\n  ORDER_ITEM ||--o{ ASSET : creates\n  ASSET ||--o{ ASSET_ACTION : changes",
+  "securityAndSharing": "Sales teams by region; order operations see fulfilment and fallout queues; network data restricted to operations.",
+  "ldvAndPerformance": "- Large quotes tested at 2,000 lines; automation on quote lines minimised.\n- DRO steps idempotent; retries with backoff on provisioning APIs.\n- Assets per site accumulate quickly; reporting via analytics rather than large list views.",
+  "governanceAndDevOps": "Decomposition rules and fulfilment plans versioned and tested with simulated provisioning responses; fallout KPIs reviewed daily.",
+  "outcomesMetrics": "Measured: quote turnaround for multi-site deals, order-to-activation time, fallout rate and resolution time, billing errors on moves and upgrades.",
+  "lessonsLearned": "Simulated provisioning systems for testing were essential. Fallout queues needed a dedicated team from day one.",
+  "tags": [
+    "revenue",
+    "integration",
+    "ldv"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "QuoteLineItem (grouped by site)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Site",
+        "Bandwidth",
+        "NetUnitPrice"
+      ],
+      "relationships": "Grouped per site.",
+      "purpose": "Multi-site quotes."
+    },
+    {
+      "objectName": "Fulfilment plan and steps",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Step type",
+        "Status",
+        "Fallout reason"
+      ],
+      "relationships": "From order decomposition.",
+      "purpose": "DRO orchestration [verify object names]."
+    },
+    {
+      "objectName": "Asset (per site service)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Site",
+        "Bandwidth",
+        "Status"
+      ],
+      "relationships": "Asset actions for moves and upgrades.",
+      "purpose": "Installed services."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Feasibility",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Feasibility system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Sites must be feasible before quoting or ordering.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Timeouts mark sites as pending feasibility.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Circuit provisioning",
+      "sourceSystem": "Salesforce (DRO)",
+      "targetSystem": "Provisioning system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Circuits ordered per site with references returned.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "REST via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a month.",
+      "errorHandlingRetry": "Fallout queue; idempotent retries.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    },
+    {
+      "name": "Provisioning updates",
+      "sourceSystem": "Provisioning system",
+      "targetSystem": "Salesforce",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Steps complete when network events arrive.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Platform events",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Continuous.",
+      "errorHandlingRetry": "Replay and reconciliation.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Equipment shipping",
+      "sourceSystem": "Salesforce (DRO)",
+      "targetSystem": "Inventory system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Routers shipped before installation.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Events via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Thousands a month.",
+      "errorHandlingRetry": "Shipment status tracked; delays flagged.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials)."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Quote structure",
+      "context": "Deals span hundreds of sites.",
+      "decision": "Quote line groups per site.",
+      "optionsConsidered": [
+        "Flat quote lines",
+        "Groups per site"
+      ],
+      "chosenOption": "Groups per site",
+      "rationale": "Readable quotes and per-site fulfilment.",
+      "tradeoffs": "More complex templates."
+    },
+    {
+      "title": "Fulfilment engine",
+      "context": "Multi-system, multi-step fulfilment.",
+      "decision": "DRO with per-site plans.",
+      "optionsConsidered": [
+        "Middleware orchestration",
+        "DRO"
+      ],
+      "chosenOption": "DRO",
+      "rationale": "Fulfilment visible in Salesforce with fallout handling.",
+      "tradeoffs": "DRO design effort; middleware still needed for calls."
+    },
+    {
+      "title": "Moves and upgrades",
+      "context": "Errors when services changed.",
+      "decision": "Asset-based amendments.",
+      "optionsConsidered": [
+        "New orders for changes",
+        "Asset amendments"
+      ],
+      "chosenOption": "Asset amendments",
+      "rationale": "Accurate history and billing.",
+      "tradeoffs": "Requires clean migrated assets."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A telecom operator quoted multi-site connectivity with site groups, decomposed orders with DRO into feasibility, provisioning, shipping and installation per site, and used asset-based amendments for moves and upgrades with monthly billing.",
+    "starStory": "Situation: orders stalled when provisioning returned errors with no visibility. Task: make failures visible and recoverable. Action: DRO fallout queues with reasons, retries and an operations dashboard. Result: stalled orders became visible within minutes and resolution time dropped.",
+    "whatIdDoDifferently": "Build simulated provisioning endpoints early and staff fallout operations before go-live."
+  }
+}

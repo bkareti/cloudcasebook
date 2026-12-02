@@ -1,0 +1,38 @@
+{
+  "slug": "d360-q12",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 12,
+  "question": "Design consent and deletion handling across Data 360 and activation targets.",
+  "summary": "Consent DMOs by channel and purpose, filters in all activations, fast suppression, orchestrated deletion with evidence.",
+  "modelAnswer": "**Consent**\n- Ingest consent and preferences from the preference centre (streaming for opt-outs).\n- Model by **contact point, channel, purpose (and brand)**.\n- Every segment and activation applies consent filters; sending platforms also check suppression lists.\n\n**Deletion**\n- A privacy request starts **orchestration**: Data 360, CRM orgs, marketing platforms, ad audiences, warehouse.\n- Track **per-system completion** with evidence; escalate before deadlines.\n\n**Minimisation**\n- Send only needed attributes to activation targets.",
+  "keyPointsToHit": [
+    "Consent model",
+    "Consent in activations and senders",
+    "Fast opt-out",
+    "Orchestrated deletion with evidence",
+    "Minimisation"
+  ],
+  "redFlagAnswers": [
+    "Assuming deleting in Data 360 deletes everywhere",
+    "Consent applied only in the sending platform"
+  ],
+  "followUps": [
+    {
+      "followUp": "An opt-out arrives after a segment publish. What protects the customer?",
+      "answer": "Fast suppression sync to the sender and consent checks at send time."
+    },
+    {
+      "followUp": "Who owns deletion in each system?",
+      "answer": "Named system owners with SLAs, coordinated by the privacy office."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "governance",
+    "regulated"
+  ],
+  "implementation": "multi-brand-hospitality",
+  "concept": "governance-consent"
+}

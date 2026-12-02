@@ -1,0 +1,40 @@
+{
+  "slug": "id-q05",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 5,
+  "question": "Design identity for a company with employees, partners and two million customers using Salesforce, a portal and a mobile app.",
+  "summary": "Identity source per population, SP vs IdP roles, provisioning and deprovisioning, OAuth for apps and systems, resilience and monitoring.",
+  "modelAnswer": "| Population | Design |\n|---|---|\n| **Employees** | Corporate IdP → **SAML SSO** to the internal org; **SCIM** provisioning and deactivation; permission set groups from attributes; break-glass admins |\n| **Partners** | Experience Cloud partner site; partners with their own IdP federate (**SAML/OIDC**, one config per large partner); others use Salesforce logins with MFA |\n| **Customers** | Experience Cloud site as **identity provider** (or a dedicated CIAM product with Salesforce as SP); social sign-on and passwordless login; registration handler matches verified emails |\n| **Mobile app** | **Web server flow + PKCE** against the customer site; refresh token policy; step-up verification for sensitive actions |\n| **Systems** | **External Client Apps** with **JWT bearer** or client credentials; dedicated integration users |\n\n**Cross-cutting:** MFA everywhere it's possible (at the IdP for SSO users); deprovisioning SLAs; monitoring of login and API events; certificate rotation; capacity and licence planning for customer logins.",
+  "keyPointsToHit": [
+    "Identity source per population",
+    "SAML for workforce, OIDC for apps",
+    "Salesforce as customer IdP or CIAM",
+    "Provisioning and deprovisioning",
+    "OAuth flows per client",
+    "MFA, monitoring, resilience"
+  ],
+  "redFlagAnswers": [
+    "One login method for everyone",
+    "Customers in the employee IdP",
+    "No deprovisioning plan"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you use a dedicated CIAM product instead of Experience Cloud identity?",
+      "answer": "When customer identity spans many non-Salesforce applications, needs advanced consent or fraud features, or volumes and costs favour it. Salesforce then acts as a service provider to the CIAM."
+    },
+    {
+      "followUp": "How do partner users get deactivated when they leave the partner company?",
+      "answer": "Federated partners deprovision through their IdP (blocking login) plus a periodic sync or partner admin process to deactivate Salesforce users; delegated partner admins can also deactivate their own users."
+    }
+  ],
+  "tags": [
+    "identity",
+    "sso",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "identity-architecture"
+}

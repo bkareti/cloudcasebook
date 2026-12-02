@@ -1,0 +1,37 @@
+{
+  "slug": "int-q09",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "An integration creating records in Salesforce keeps failing with 'UNABLE_TO_LOCK_ROW'. What's happening and how do you fix it?",
+  "summary": "Concurrent updates to the same parent or shared records; data skew; sort, serialise, shorten transactions, fix skew.",
+  "modelAnswer": "**What it means:** two transactions tried to update (or lock) the same record at the same time, and one waited too long. Common causes:\n- **Parallel batches** inserting children of the **same parent** (for example contacts under one account), which locks the parent.\n- **Data skew:** thousands of records under one account or owned by one user, so many operations contend for it.\n- **Triggers or rollups** updating a shared parent record on every child insert.\n- Long transactions holding locks.\n\n**Fixes**\n- **Sort** the data by parent so the same parent's children land in the same batch; use **serial** mode for the worst cases.\n- **Reduce skew:** spread children across parent records, avoid \"catch-all\" accounts and single integration-owner records (assign owners sensibly).\n- **Shorten** transactions and move non-essential parent updates async.\n- **Retry** with back-off in the integration for transient lock errors.",
+  "keyPointsToHit": [
+    "Concurrent locking on parents",
+    "Data and ownership skew",
+    "Triggers or rollups on shared records",
+    "Sort, serialise, shorten transactions",
+    "Retry with back-off"
+  ],
+  "redFlagAnswers": [
+    "Just increasing retries forever",
+    "Ignoring the data model cause"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's ownership skew?",
+      "answer": "When one user owns a very large number of records (often over 10,000) of one object, sharing recalculations and some operations become slow and lock-prone. Distribute ownership or use a user who isn't in the role hierarchy [verify current guidance]."
+    },
+    {
+      "followUp": "Can lookup fields cause locking?",
+      "answer": "Yes. Inserting or updating a child locks the parent in some cases, especially master-detail and rollup summary relationships. Lookup skew (many children on one parent) amplifies it."
+    }
+  ],
+  "tags": [
+    "ldv",
+    "integration"
+  ],
+  "implementation": null,
+  "concept": "bulk-api"
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "af-q20",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 20,
+  "question": "A global enterprise wants 20 agents across service, sales, HR and IT within a year, using Salesforce and other vendors. Present your architecture and operating model.",
+  "summary": "Use-case portfolio, platform foundations (Data 360, identity, trust), agent design standards, interoperability and governance, ALM, observability, cost, operating model and roadmap.",
+  "modelAnswer": "**Portfolio:** scored use cases; waves of 3–5 agents; clear owners.\n\n**Foundations:** Data 360 for context; identity and permission patterns (agent users, employee agents); Trust Layer configuration; model choices by region.\n\n**Design standards:** subagent and action guidelines, Agent Script for controls, verification patterns, hand-off patterns, reusable actions and skills.\n\n**Interoperability and governance:** API, MCP and A2A decision guide; registry and policies (for example Agent Fabric); MCP vetting.\n\n**ALM:** source control, pipelines with agent tests, versioned activation, Data 360 data kits.\n\n**Run:** observability standards, KPIs, optimisation cadence, incident process.\n\n**Cost:** per-agent consumption models, Digital Wallet alerts, chargeback.\n\n**Operating model:** AI centre of excellence, product owners per agent, content owners, risk and compliance review.",
+  "keyPointsToHit": [
+    "Portfolio and waves",
+    "Shared foundations",
+    "Design standards",
+    "Interoperability governance",
+    "ALM",
+    "Observability and KPIs",
+    "Cost",
+    "Operating model"
+  ],
+  "redFlagAnswers": [
+    "20 independent projects",
+    "No governance or cost model"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you avoid duplicated actions across agents?",
+      "answer": "A shared action and skill library with ownership and versioning."
+    },
+    {
+      "followUp": "Who approves a new agent?",
+      "answer": "A review board covering value, risk, security, data and cost."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "architecture",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "use-case-selection"
+}

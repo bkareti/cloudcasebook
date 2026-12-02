@@ -1,0 +1,39 @@
+{
+  "slug": "id-q03",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "What changed with Connected Apps in 2026, and what are External Client Apps?",
+  "summary": "Spring '26 restriction on new Connected Apps; ECAs: closed by default, settings vs policies, 2GP packaging, modern flows only; migration approach.",
+  "modelAnswer": "- From **Spring '26**, **creating new Connected Apps is restricted by default** (UI and Metadata API, except through package installation). Existing Connected Apps keep working; Support can re-enable creation where justified.\n- **External Client Apps (ECAs)** are the replacement for new integrations:\n  - **Closed by default:** usable only in the org where created unless packaged and installed.\n  - **Settings vs policies:** developers own flows, scopes and callback; the installing org's admins own permitted users, IP rules and token policies.\n  - **Second-generation packaging** for distribution, and metadata-friendly source control.\n  - **Modern OAuth flows only:** no username-password flow.\n- **Migration:** inventory Connected Apps and the flows they use, prioritise those on legacy flows, create ECAs with JWT bearer or client credentials and dedicated integration users, switch clients over in test then production, then remove old access.",
+  "keyPointsToHit": [
+    "Spring '26 restriction",
+    "Existing apps still work",
+    "ECA: closed by default",
+    "Settings vs policies",
+    "2GP packaging, modern flows only",
+    "A migration plan"
+  ],
+  "redFlagAnswers": [
+    "'Connected Apps stopped working in Spring '26'",
+    "Not knowing ECAs exist"
+  ],
+  "followUps": [
+    {
+      "followUp": "Does every client need to change when moving to an ECA?",
+      "answer": "Yes: the client ID (and usually the flow) changes, so each client needs new configuration and testing. Plan it with the integration owners."
+    },
+    {
+      "followUp": "Can an ECA be used in many orgs?",
+      "answer": "Yes, by packaging it (2GP) and installing it in each org, where local admins set the policies."
+    }
+  ],
+  "tags": [
+    "identity",
+    "oauth",
+    "security"
+  ],
+  "implementation": null,
+  "concept": "connected-apps-external-client-apps"
+}

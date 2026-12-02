@@ -1,0 +1,177 @@
+{
+  "slug": "bank-real-time-service-context",
+  "title": "Real-time customer context for a bank's service and AI agents",
+  "summary": "A bank connects its retail and wealth orgs with Data Cloud One, streams card and app events for real-time insights, gives service reps and an AI agent a real-time data graph, and enforces strict governance with data spaces.",
+  "industry": "Financial services",
+  "scale": "Illustrative design parameters: 8 million customers, two Salesforce orgs, about 50 million card and app events a day, 2,000 service reps.",
+  "isComposite": true,
+  "order": 2,
+  "problemStatement": "Service reps toggled between six screens to understand why a customer was calling; failed payments and blocked cards weren't visible until the customer explained; retail and wealth teams saw different versions of the same customer.",
+  "businessContext": "A regional bank with a retail service org and a wealth management org, a core banking platform, a card processor, a mobile app, strict regulatory oversight and an internal model risk team.",
+  "solution": "- **Home org** in the retail service org; **wealth org** connected as a **companion org** through Data Cloud One.\n- **Data spaces**: retail and wealth, with shared unified profiles for customers of both where policy allows [verify cross-space sharing approach].\n- **Streaming ingestion** of card authorisations, declines and app logins via Ingestion API; daily account balances from core banking.\n- **Streaming insights**: repeated declines, failed logins; **data actions** create proactive cases or alerts.\n- **Real-time data graph** with profile, products, recent declines and open cases for the console and the service agent.\n- **Governance**: masked sensitive fields, permission sets per role, audit of agent data access.",
+  "landscapeDiagramMermaid": "flowchart LR\n  CARD[Card processor] -->|streaming Ingestion API| D360[Data 360 in retail org]\n  APP[Mobile app] -->|SDK| D360\n  CORE[(Core banking)] -->|daily bulk| D360\n  WEALTH[Wealth org] -->|Data Cloud One| D360\n  D360 --> RTG[Real-time data graph]\n  RTG --> CON[Service console]\n  RTG --> AGT[Service agent]\n  D360 -->|data actions| CASE[Proactive cases]",
+  "dataModelDiagramMermaid": "erDiagram\n  UNIFIED_INDIVIDUAL ||--o{ INDIVIDUAL : links\n  INDIVIDUAL ||--o{ FINANCIAL_ACCOUNT : holds\n  FINANCIAL_ACCOUNT ||--o{ CARD_TRANSACTION : records\n  INDIVIDUAL ||--o{ APP_ENGAGEMENT : generates\n  INDIVIDUAL ||--o{ CASE : raises",
+  "securityAndSharing": "- Data spaces separate retail and wealth administration; permission sets give each role only its data space.\n- Account numbers stored tokenised; full values never in Data 360.\n- Agent grounding limited to the data graph fields approved by risk and compliance.\n- Event Monitoring and Data 360 audit records retained for regulatory review.",
+  "ldvAndPerformance": "- Card events ingested with minimal fields and 90-day retention in Data 360; full history stays in the bank's warehouse.\n- Real-time data graph kept small for sub-second reads.\n- Streaming insights tuned to avoid alert floods during processor outages.",
+  "governanceAndDevOps": "Model and AI changes reviewed by model risk; Data 360 changes promoted with DevOps data kits after testing in a sandbox with synthetic data; consumption tracked per data space.",
+  "outcomesMetrics": "Measured: average handle time, repeat contacts, proactive cases created before the customer calls, agent containment for card questions, and credits per data space.",
+  "lessonsLearned": "Regulators asked how the agent's answers were grounded; having a fixed, approved data graph made the review straightforward. Synthetic test data was essential because production data couldn't be used in sandboxes.",
+  "tags": [
+    "data-360",
+    "regulated",
+    "agentforce",
+    "governance"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "UnifiedIndividual",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "Segment",
+        "Risk flags (approved)"
+      ],
+      "relationships": "Links to retail and wealth individuals.",
+      "purpose": "Unified customer across orgs."
+    },
+    {
+      "objectName": "Financial account DMO",
+      "kind": "STANDARD",
+      "keyFields": [
+        "AccountType",
+        "Status",
+        "Tokenised number"
+      ],
+      "relationships": "Related to Individual.",
+      "purpose": "Products held [verify standard DMO for financial accounts]."
+    },
+    {
+      "objectName": "Card transaction DLO/DMO",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "EventTime",
+        "Outcome",
+        "MerchantCategory"
+      ],
+      "relationships": "Engagement related to account and individual.",
+      "purpose": "Streaming card events for insights."
+    },
+    {
+      "objectName": "Declines streaming insight",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "DeclineCount1h",
+        "LastDeclineReason"
+      ],
+      "relationships": "Per unified individual.",
+      "purpose": "Triggers proactive actions."
+    },
+    {
+      "objectName": "Proactive_Alert__e",
+      "kind": "PLATFORM_EVENT",
+      "keyFields": [
+        "UnifiedIndividualId",
+        "AlertType"
+      ],
+      "relationships": "Published by data action.",
+      "purpose": "Starts the proactive case flow."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Card events",
+      "sourceSystem": "Card processor",
+      "targetSystem": "Data 360",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Declines must reach insights within minutes.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Ingestion API (streaming)",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 50 million events a day.",
+      "errorHandlingRetry": "Middleware buffers and retries; dead-letter queue.",
+      "securityAuth": "Ingestion API via an External Client App (OAuth client credentials or JWT) scoped to the Data 360 ingestion permissions."
+    },
+    {
+      "name": "Balances and products",
+      "sourceSystem": "Core banking",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Daily snapshot is enough for service context.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Ingestion API (bulk)",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Daily.",
+      "errorHandlingRetry": "Row counts reconciled; failed jobs rerun.",
+      "securityAuth": "Ingestion API via an External Client App (OAuth client credentials or JWT) scoped to the Data 360 ingestion permissions."
+    },
+    {
+      "name": "Wealth org data",
+      "sourceSystem": "Wealth org",
+      "targetSystem": "Data 360",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Wealth advisers need unified profiles in their own org.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Data Cloud One companion connection",
+      "middleware": null,
+      "frequencyVolume": "Continuous.",
+      "errorHandlingRetry": "Connection health monitored.",
+      "securityAuth": "Org-to-org connection managed by Salesforce; permission sets in companion org."
+    },
+    {
+      "name": "Proactive alerts",
+      "sourceSystem": "Data 360",
+      "targetSystem": "Service org",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Create cases when declines cross a threshold.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Data action to platform event, consumed by flow",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Idempotent by alert key; throttled per customer.",
+      "securityAuth": "Internal platform event."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Multi-org approach",
+      "context": "Retail and wealth orgs both need unified profiles.",
+      "decision": "One Data 360 instance in the retail org with wealth as a companion org.",
+      "optionsConsidered": [
+        "Two Data 360 instances",
+        "Data Cloud One companion org"
+      ],
+      "chosenOption": "Data Cloud One companion org",
+      "rationale": "One unified profile and consumption pool with separate administration via data spaces.",
+      "tradeoffs": "Credits for wealth usage consumed in the retail home org; needs internal chargeback."
+    },
+    {
+      "title": "Event retention",
+      "context": "Card events are high volume.",
+      "decision": "Keep 90 days in Data 360; full history in the warehouse.",
+      "optionsConsidered": [
+        "Keep all history in Data 360",
+        "90 days in Data 360"
+      ],
+      "chosenOption": "90 days in Data 360",
+      "rationale": "Supports real-time insights at controlled cost.",
+      "tradeoffs": "Older history needs federation or the warehouse."
+    },
+    {
+      "title": "Agent grounding scope",
+      "context": "Regulators require explainable, approved data use.",
+      "decision": "A fixed real-time data graph approved by risk.",
+      "optionsConsidered": [
+        "Open retrieval over all DMOs",
+        "Approved data graph"
+      ],
+      "chosenOption": "Approved data graph",
+      "rationale": "Predictable, reviewable grounding.",
+      "tradeoffs": "New fields require an approval cycle."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A bank gave service reps and an AI agent real-time context. Data 360 sits in the retail org with wealth as a companion org via Data Cloud One, card and app events stream in for streaming insights, data actions create proactive cases, and an approved real-time data graph grounds both the console and the agent, with data spaces and tokenisation for governance.",
+    "starStory": "Situation: a card processor outage generated thousands of declines in minutes. Task: prevent an alert flood. Action: added a processor-status condition and per-customer throttling to the data action, plus a global circuit breaker. Result: the next outage produced one incident alert instead of thousands of cases.",
+    "whatIdDoDifferently": "Design throttling and circuit breakers for data actions from day one, and agree the approved agent data graph with risk before building the agent."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "slug": "d360-q06",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 6,
+  "question": "Design how a service agent gets customer context from Data 360 in under a second.",
+  "summary": "A focused real-time data graph with profile, recent orders, open cases and key insights, read through the agent's grounding, governed fields.",
+  "modelAnswer": "- **Real-time data graph** with the unified individual as primary, plus last N orders, open cases, loyalty tier and two or three insights (CLV, churn risk).\n- Keep it **small**: only fields the agent's instructions use.\n- Agent **actions** fetch the graph for the verified customer; the prompt includes only approved fields.\n- **Identity**: verify the customer first (authenticated channel or verification action) before loading the graph.\n- **Governance**: approved field list, masking of sensitive values, audit of usage.\n- **Monitoring**: latency and token size per conversation.",
+  "keyPointsToHit": [
+    "Real-time data graph",
+    "Focused fields",
+    "Verification before context",
+    "Governance and masking",
+    "Latency monitoring"
+  ],
+  "redFlagAnswers": [
+    "Querying many DMOs at run time",
+    "Loading context before verifying identity"
+  ],
+  "followUps": [
+    {
+      "followUp": "Standard or real-time data graph?",
+      "answer": "Real-time if data changes within the conversation's relevance window (orders, cases); standard if daily is enough."
+    },
+    {
+      "followUp": "How do you stop the agent revealing another customer's data?",
+      "answer": "Verification first, graph lookup by verified ID only, and tests for prompt injection."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "agentforce"
+  ],
+  "implementation": "bank-real-time-service-context",
+  "concept": "data-graphs-access"
+}

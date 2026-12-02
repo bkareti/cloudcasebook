@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q03",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "Design forecasting for a company with territory-based account executives, product overlay specialists and quarterly quotas.",
+  "summary": "Forecast types by territory and by overlay split, categories from stages, quotas, adjustments, submissions, and the data hygiene that makes it trustworthy.",
+  "modelAnswer": "**Start from the questions leadership asks**, then map each one to a forecast type: *what will we close this quarter by region?* and *how is each product overlay team tracking?*\n\n**1. Forecast types** (object + measure + date + hierarchy)\n- **Opportunity revenue by territory hierarchy** for the main forecast. Accounts are in territories, and each opportunity gets one territory through the opportunity territory assignment filter.\n- **Opportunity split revenue (overlay)** for specialists, so their credit doesn't double-count the AE's revenue.\n- Optionally **product family** or **schedule date** if Finance needs revenue timing. That requires clean line items and schedules.\n\n**2. Categories and stages:** each stage maps to a forecast category (Pipeline, Best Case, Commit, Closed, Omitted). **Lock probability** to the stage default if reps game it. Agree **cumulative vs individual** roll-up with leadership, because it changes what *Best Case* means.\n\n**3. Quotas:** loaded per user (or territory), per period and per forecast type, from the planning tool or a governed import. Version the loads.\n\n**4. Judgement vs data:** managers **adjust** forecasts rather than editing opportunities. **Submissions** at fixed points make accuracy measurable quarter after quarter.\n\n**5. Trust:** Pipeline Inspection, close-date hygiene (no past dates), stage exit criteria in Path and validation, and activity capture so risk flags have data. AI pipeline agents can suggest updates with source context.\n\n**6. Operating it:** a quarterly calendar for territory changes and quota loads, so realignment doesn't happen mid-quarter.",
+  "keyPointsToHit": [
+    "Forecast type = object + measure + date + hierarchy",
+    "Territory hierarchy for AEs, overlay splits for specialists",
+    "Stage → forecast category mapping drives quality",
+    "Quotas as governed data loads",
+    "Adjustments and submissions keep judgement separate and measurable",
+    "Hygiene: close dates, exit criteria, inspection"
+  ],
+  "redFlagAnswers": [
+    "One forecast type for everything, double-counting overlays",
+    "Managers editing reps' opportunities to 'fix' the forecast",
+    "Quotas maintained in a spreadsheet nobody reconciles",
+    "Ignoring the role vs territory hierarchy difference"
+  ],
+  "followUps": [
+    {
+      "followUp": "The VP wants the forecast in two currencies. What do you check?",
+      "answer": "Multi-currency is permanent once enabled. Forecasts show the user's or corporate currency using the org's exchange rates. Dated exchange rates (Advanced Currency Management) apply to some objects and not others, so check whether forecasts and the reports they compare against use the same rates [verify current scope]."
+    },
+    {
+      "followUp": "How many forecast types can be active?",
+      "answer": "There's a limit on active forecast types (historically four) [verify the current limit]. That's another reason to start from leadership's actual questions and not create a type for every view."
+    }
+  ],
+  "tags": [
+    "forecasting",
+    "territories",
+    "opportunities"
+  ],
+  "implementation": null,
+  "concept": "forecasting"
+}

@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q15",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "A 2,000-line quote takes too long to price. What do you investigate?",
+  "summary": "Context size, pricing procedure complexity, decision tables, automation on quote lines, bundle depth, large transaction features.",
+  "modelAnswer": "- **Context**: unnecessary attributes loaded per line.\n- **Pricing procedure**: expensive elements, repeated lookups.\n- **Decision tables** vs queries.\n- **Triggers and flows** on quote lines firing per save.\n- **Bundle depth** and configuration complexity.\n- **Large transaction support** and asynchronous processing options [verify].\n- Measure each change with timing tests.",
+  "keyPointsToHit": [
+    "Context",
+    "Procedure",
+    "Lookups",
+    "Automation",
+    "Bundles",
+    "Large transaction features"
+  ],
+  "redFlagAnswers": [
+    "Raising limits without analysis"
+  ],
+  "followUps": [
+    {
+      "followUp": "Should you split the quote?",
+      "answer": "Possibly by site or phase groups if the business accepts it, but fix performance causes first."
+    },
+    {
+      "followUp": "How do you prevent regression?",
+      "answer": "Performance tests on large quotes in the pipeline."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "ldv"
+  ],
+  "implementation": "telco-b2b-orders",
+  "concept": "revenue-integration-performance"
+}

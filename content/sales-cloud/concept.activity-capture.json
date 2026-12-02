@@ -1,0 +1,36 @@
+{
+  "slug": "activity-capture",
+  "title": "Activity capture and email and calendar integration",
+  "summary": "Tasks, events and emails as activities; Outlook and Gmail integrations; Einstein Activity Capture storage choices and their reporting impact; retirements of legacy sync tools; and activity data volumes.",
+  "theme": "Engagement and productivity",
+  "order": 9,
+  "simpleExplanation": "Sellers live in email, calendars and calls. **Activity data** is what proves engagement, feeds AI and protects deals when people leave.\n\n- **Activities** are **Tasks** (to-dos, calls, emails logged as tasks) and **Events** (meetings). They relate to a person (`WhoId`: lead or contact) and a record (`WhatId`: account, opportunity and others). **Enhanced Email** stores emails as `EmailMessage` records.\n- **Outlook and Gmail integrations** put Salesforce in the inbox, so reps can log emails and events and see related records.\n- **Einstein Activity Capture (EAC)** connects users' Microsoft 365 or Google accounts and **automatically captures** emails and events and syncs contacts and events.\n\n**The architectural catch is where captured data lives:**\n- In the *original* EAC design, captured emails and events are stored **outside standard Salesforce records**. They show in the activity timeline but **can't be used in standard reports, SOQL, Flow or most APIs**, and have a retention period.\n- Newer options store captured email as standard **Task and EmailMessage records** (for example *Sync Email as Salesforce Activity*), which makes them reportable at the cost of storage and data volume [verify current options and defaults].\n- Legacy reporting on the external store (Activity 360 reporting) has been retired [verify date].\n\n**Legacy sync tools are retiring:** Salesforce for Outlook (January 2027) and Lightning Sync (January 2028) [verify]. New designs use the Outlook and Gmail integrations and EAC.",
+  "analogy": "A **flight data recorder**.\n\n- Pilots shouldn't write up every manoeuvre by hand (manual logging); the recorder captures it automatically (EAC).\n- But if the recording sits in a box that only the manufacturer can read, the airline's safety team can't analyse it (external store).\n- Storing a copy in the airline's own systems makes analysis possible, at the cost of storage (activities as standard records).",
+  "example": "**Choosing a capture design for 800 sellers.**\n\n1. Requirements: managers need activity reports by opportunity; AI deal insights need emails and meetings; Legal wants personal and HR emails excluded.\n2. Decision: Outlook integration for the inbox experience; **EAC with capture stored as standard activity records** so reporting and Flow work, with **exclusion rules** for internal domains and sensitive mailboxes.\n3. Storage impact is estimated (emails per seller per day × sellers × retention) and an **archiving policy** is agreed for old activities.\n4. Reports show *last meaningful activity* per opportunity, which feeds Pipeline Inspection and risk flags.\n5. Salesforce for Outlook is removed from the estate before its retirement date.",
+  "diagramMermaid": "flowchart LR\n  M365[Microsoft 365 or<br/>Google Workspace] --> EAC[Einstein Activity Capture]\n  EAC -->|original model| EXT[(Captured data store<br/>timeline only, limited reporting)]\n  EAC -->|sync as Salesforce activity| STD[(Task, Event, EmailMessage<br/>reportable, uses storage)]\n  INBOX[Outlook and Gmail<br/>integrations] --> STD\n  STD --> RPT[Reports, Flow, SOQL]\n  STD --> AI[AI insights and agents]\n  EXT --> TL[Activity timeline]",
+  "keyPoints": [
+    "Activities = **Tasks and Events** (plus `EmailMessage` with Enhanced Email), linked by `WhoId` and `WhatId`.",
+    "**EAC** automates capture. Know whether data lands **outside standard records** (timeline only) or **as standard activities** (reportable, uses storage).",
+    "Design **exclusion rules** (domains, people, sensitive mailboxes) and get Legal and Works Council input where needed.",
+    "Plan **volume and archiving**: activity tables become the largest in many sales orgs.",
+    "Legacy **Salesforce for Outlook** and **Lightning Sync** are retiring. Plan migrations [verify dates].",
+    "AI insights and agents depend on captured activity. No capture, no meaningful deal risk flags."
+  ],
+  "limitsAndGotchas": "- Captured data in the original EAC store **isn't available to standard reports, SOQL, Flow, or most APIs**, and has a retention limit [verify current retention options]. Promising \"activity reports\" on that model fails.\n- Switching to **standard activity records** means storage growth. Estimate it, and agree an archive or deletion policy.\n- Salesforce **archives older activities** (marking them archived after a period) and they behave differently in queries and list views [verify current rule].\n- **Connection changes** on the Microsoft side (for example moves to newer Microsoft APIs) have required admin action by set deadlines [verify the current status].\n- Capture of **personal or privileged** email is a compliance risk. Exclusion rules and user opt-outs must be designed, not left to defaults.\n- Shared mailboxes and delegates often don't behave like individual users. Test them.",
+  "interviewAngle": "> \"Before choosing a capture tool I ask what the activity data is for: a timeline for the rep, reports for managers, or inputs for AI. If it's more than a timeline, captured data must land as standard activity records, so I size the storage and agree archiving. I design exclusion rules with Legal, retire legacy sync tools on a plan, and treat activity as LDV from day one.\"",
+  "tags": [
+    "activity-capture",
+    "ldv",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "Managers can't build reports on emails captured by Einstein Activity Capture. Why, and what are the options?",
+      "answer": "In the original model, EAC stores captured emails and events **outside standard Salesforce records**, so they appear in the activity timeline but not in standard reports or SOQL. Options: switch to the setting that **syncs captured email as standard activity records** (Task and EmailMessage) going forward [verify availability for the org], accepting the storage impact; use the reporting that Salesforce provides for EAC data where still available; or use a third-party capture tool that writes standard records. Historic captured data may not be migratable."
+    },
+    {
+      "followUp": "How would you estimate the storage impact of capturing email as Salesforce activities?",
+      "answer": "Multiply sellers × captured emails per seller per day × working days × retention years, then multiply by the storage per record (roughly 2 KB per record for Tasks, plus the size of EmailMessage bodies and any attachments as file storage) [verify current storage accounting]. Add events. Compare with data storage allocation and agree an archive or delete policy, for example keeping activities on open and recent opportunities and archiving the rest."
+    }
+  ]
+}

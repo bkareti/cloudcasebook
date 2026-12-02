@@ -1,0 +1,41 @@
+{
+  "slug": "sales-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 2,
+  "question": "What happens when a lead is converted, and what do you have to design around it?",
+  "summary": "Account and contact match or create, optional opportunity, field mapping, read-only converted lead, campaign and activity carry-over, and Apex conversion.",
+  "modelAnswer": "**Conversion turns an unqualified lead into the qualified customer model.**\n\n- The rep (or automation) chooses or creates an **Account** and a **Contact**. With person accounts enabled, a lead with no company can convert into a **person account**.\n- An **Opportunity** is created unless the rep ticks *don't create*. Decide whether that should ever be allowed in your process.\n- **Custom lead fields** are copied only if they're **mapped** to account, contact or opportunity fields of a compatible type. An unmapped field is lost on conversion.\n- **Activities** and **campaign memberships** move with the person, so campaign influence still works.\n- The lead keeps `ConvertedAccountId`, `ConvertedContactId`, `ConvertedOpportunityId` and `ConvertedDate`, and becomes **read-only**, hidden from most views.\n- The **converted status** is one designated lead status value.\n- In code, `Database.convertLead` with `LeadConvert` does the same work and respects the mappings.\n\n**What I design around it:** a **duplicate strategy** (match to an existing account and contact, don't create new ones); **mandatory mapping review** whenever someone adds a lead field; the **funnel definitions** (MQL, SQL, when an opportunity exists); and whether **conversion is automated** (for example when an agent or SDR books a meeting) or manual.",
+  "keyPointsToHit": [
+    "Account and contact: match or create",
+    "Opportunity optional: decide the policy",
+    "Custom field mapping, or the data is lost",
+    "Activities and campaign history carry over",
+    "Converted lead becomes read-only and keeps references",
+    "Database.convertLead for automation",
+    "Duplicate matching at conversion"
+  ],
+  "redFlagAnswers": [
+    "'The lead record becomes the contact'. It doesn't: new records are created or matched.",
+    "Forgetting field mapping",
+    "Creating a new account on every conversion",
+    "No defined point at which an opportunity should exist"
+  ],
+  "followUps": [
+    {
+      "followUp": "A team wants to skip leads entirely. When is that right?",
+      "answer": "In pure account-based selling with a small, known universe of accounts, creating contacts directly can be cleaner. You lose lead-stage funnel reporting and lead-specific tools (assignment rules, Web-to-Lead, lead-based agents). Decide it explicitly and document the funnel definitions."
+    },
+    {
+      "followUp": "How do you stop duplicates being created at conversion?",
+      "answer": "Use matching and duplicate rules that check leads against contacts and accounts. Show matches at conversion so the rep picks the existing account. Enrich at capture so company names are clean. For automated conversion, look up and pass the account and contact IDs instead of letting conversion create new ones."
+    }
+  ],
+  "tags": [
+    "leads",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "lead-management"
+}

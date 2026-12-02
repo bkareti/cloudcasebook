@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 2,
+  "question": "What is Revenue Management and how is it different from Salesforce CPQ?",
+  "summary": "A quote-to-cash platform on core with standard objects and APIs, covering catalog to collections; CPQ is an end-of-sale managed package focused on seller quoting.",
+  "modelAnswer": "**Revenue Management** (formerly Revenue Cloud / Revenue Cloud Advanced) covers catalog, configuration, pricing, quotes, contracts, orders, fulfilment (DRO), assets, usage and rating, and billing, on **core standard objects** with **business APIs** for every channel.\n\n**Salesforce CPQ** is a **managed package** (SBQQ objects) with product and price rules and a JavaScript quote calculator plugin, focused on seller-led quoting; it's **end of sale, not end of life**.\n\n**Key differences:** architecture (core vs package), configuration (constraints vs ordered rules), pricing (pricing procedures and context vs price rules and QCP), lifecycle (standard assets with actions and state periods), fulfilment and billing on core, and investment direction.",
+  "keyPointsToHit": [
+    "Scope catalog to collections",
+    "Core and API-first",
+    "Constraints and pricing procedures",
+    "Assets",
+    "CPQ status"
+  ],
+  "redFlagAnswers": [
+    "'It's CPQ renamed'",
+    "Saying CPQ is end of life"
+  ],
+  "followUps": [
+    {
+      "followUp": "Does a CPQ customer have to migrate?",
+      "answer": "No forced migration; they can stay supported, but new capabilities arrive in Revenue Management."
+    },
+    {
+      "followUp": "What's the current name?",
+      "answer": "Revenue Management; earlier names were Revenue Lifecycle Management, Revenue Cloud Advanced and Agentforce Revenue Management."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "migration"
+  ],
+  "implementation": null,
+  "concept": "revenue-management-fundamentals"
+}

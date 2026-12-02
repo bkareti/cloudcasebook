@@ -1,0 +1,35 @@
+{
+  "slug": "investigative-case-management",
+  "title": "Public complaints and investigative case management",
+  "summary": "From public complaint to investigation: intake and triage, linking complaints to cases, investigations with parties and evidence, chain of custody, proceedings and outcomes, and the strict access model investigations need.",
+  "theme": "Social programs, grants and investigations",
+  "order": 11,
+  "simpleExplanation": "**Complaint intake**\n- **PublicComplaint** captures complaints from the public (portal, phone, email, agent); **ComplaintCase** links complaints to cases.\n- Triage groups similar complaints and decides: inspect, investigate, refer or close.\n\n**Investigative case management (ICM)**\nA purpose-built app for civil and criminal investigations, appeals, mediation and arbitration:\n- **Parties and roles:** complainant, subject, witnesses, victims, counsel.\n- **Evidence and chain of custody:** custody items and custody chain entries record who held evidence and when.\n- **Case proceedings:** hearings and motions, outcomes and **penalties**.\n- **Regulatory framework:** the laws or codes allegedly breached.\n\n**Access model**\nInvestigations are **need-to-know**: restricted case teams, field-level security for sensitive data, audit trails (Field Audit Trail, Event Monitoring) and no portal exposure of investigation details.",
+  "analogy": "ICM is the **detective's case file and evidence locker**: every item bagged and logged, every hand that touched it signed, every hearing in the diary, and the door locked to anyone not on the case.",
+  "example": "A professional regulator receives five complaints about the same contractor. Agentforce groups them as similar; triage opens an investigation. The investigator logs photos and contracts as evidence with custody entries, interviews witnesses, and the case goes to a disciplinary hearing that results in a suspension recorded as a penalty.",
+  "diagramMermaid": "flowchart LR\n  PC[Public complaints] --> TRI[Triage and grouping]\n  TRI --> INV[Investigation case]\n  INV --> PAR[Parties and roles]\n  INV --> EV[Evidence and chain of custody]\n  INV --> PROC[Proceedings and hearings]\n  PROC --> OUT[Outcome and penalty]\n  OUT --> LIC[Licence status update]",
+  "keyPoints": [
+    "**Public complaints** linked to cases, with triage and grouping.",
+    "**Parties, evidence, chain of custody, proceedings, penalties.**",
+    "**Need-to-know** access with restricted teams and auditing.",
+    "Outcomes can update **licence status** in the licensing module.",
+    "Never expose investigation detail on portals by default."
+  ],
+  "limitsAndGotchas": "- Evidence files (video, forensic images) may be too large for Salesforce Files; store in a secure repository with references [verify file limits].\n- Chain of custody must be tamper-evident; restrict edits and audit every change.\n- Disclosure, legal hold and retention obligations differ by jurisdiction.\n- Complainant identity may need protection from the subject; design field visibility accordingly.",
+  "interviewAngle": "Lead with **access control and evidentiary integrity**, then the lifecycle. Mention legal hold and disclosure.",
+  "tags": [
+    "public-sector",
+    "security",
+    "compliance"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep the complainant's identity hidden from a staff member who is also a licensee?",
+      "answer": "Separate restricted fields and records for complainant identity, field-level security for most roles, and conflict checks that exclude staff with a relationship to the subject."
+    },
+    {
+      "followUp": "How would you implement legal hold?",
+      "answer": "A hold flag on the case and related records that blocks deletion and retention jobs, recorded with who set it and why, and checked by every archiving process."
+    }
+  ]
+}

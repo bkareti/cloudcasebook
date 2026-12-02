@@ -1,0 +1,167 @@
+{
+  "slug": "wealth-adviser-assistant",
+  "title": "Employee agent for wealth advisers",
+  "summary": "A wealth manager gives advisers an employee agent in Lightning and Slack for meeting preparation, portfolio summaries, compliant follow-up drafts and task creation, grounded in CRM and Data 360 and constrained by compliance rules.",
+  "industry": "Financial services",
+  "scale": "Illustrative design parameters: 1,200 advisers, 400,000 clients, about 20,000 client meetings a month.",
+  "isComposite": true,
+  "order": 2,
+  "problemStatement": "Advisers spent hours preparing for meetings by searching CRM, portfolio systems and research; follow-up emails needed compliance review and were often late.",
+  "businessContext": "A wealth management firm with Financial Services Cloud, Data 360, a portfolio management system, a research library, Slack and strict communications compliance.",
+  "solution": "- **Employee agent** in Lightning (Coworker experience) and Slack, acting with each adviser's own permissions.\n- **Subagents**: meeting preparation, client summary, follow-up drafting, task and note creation.\n- **Grounding**: client data graph (holdings, goals, recent interactions), research retriever limited to approved notes.\n- **Prompt templates** for meeting briefs and follow-up drafts with required compliance disclosures.\n- **Agent Script** blocks product recommendations and inserts approved wording.\n- **Actions**: create tasks, log notes, schedule follow-ups; drafts go to compliance review queues when they mention products.",
+  "landscapeDiagramMermaid": "flowchart LR\n  ADV[Adviser in Lightning or Slack] --> AG[Employee agent]\n  AG --> DG[Client data graph]\n  AG --> RES[Approved research retriever]\n  AG --> PT[Prompt templates]\n  AG --> TASK[Tasks and notes]\n  AG --> COMP[Compliance review queue]\n  PMS[(Portfolio system)] -->|zero copy or ingestion| DG",
+  "dataModelDiagramMermaid": "erDiagram\n  ACCOUNT ||--o{ FINANCIAL_ACCOUNT : holds\n  ACCOUNT ||--o{ FINANCIAL_GOAL : has\n  ACCOUNT ||--o{ INTERACTION_SUMMARY : discussed\n  ACCOUNT ||--o{ TASK : \"follow-up\"\n  EMAIL_DRAFT }o--|| ACCOUNT : \"about\"",
+  "securityAndSharing": "- Agent acts as the adviser: sharing limits clients to their book.\n- Research retriever restricted to approved internal notes; no external market data unless licensed.\n- Drafts never auto-send; product mentions route to compliance review.\n- Audit trail of prompts and outputs retained per communications rules.",
+  "ldvAndPerformance": "Data graph keeps briefs fast; research index refreshed nightly; heavy portfolio analytics stay in the portfolio system.",
+  "governanceAndDevOps": "Compliance signs off prompt templates and scripted wording; changes go through the same release pipeline with compliance test cases; monthly review of flagged drafts.",
+  "outcomesMetrics": "Measured: preparation time per meeting (sampled), follow-up sent within 24 hours, compliance rework rate, adviser adoption, and credits per adviser.",
+  "lessonsLearned": "Compliance involvement from the first workshop avoided rework. Advisers adopted faster in Slack than in Lightning for quick questions.",
+  "tags": [
+    "agentforce",
+    "regulated",
+    "agent-design"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "FinancialAccount",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Type",
+        "Balance",
+        "Performance"
+      ],
+      "relationships": "Related to account.",
+      "purpose": "Holdings in the brief."
+    },
+    {
+      "objectName": "FinancialGoal",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Type",
+        "TargetAmount",
+        "TargetDate"
+      ],
+      "relationships": "Related to account.",
+      "purpose": "Goals discussed."
+    },
+    {
+      "objectName": "InteractionSummary",
+      "kind": "STANDARD",
+      "keyFields": [
+        "MeetingDate",
+        "Summary",
+        "NextSteps"
+      ],
+      "relationships": "Related to account.",
+      "purpose": "Meeting notes created by the agent."
+    },
+    {
+      "objectName": "Compliance_Review__c",
+      "kind": "CUSTOM",
+      "keyFields": [
+        "Draft",
+        "Status",
+        "Reviewer"
+      ],
+      "relationships": "Related to account and adviser.",
+      "purpose": "Drafts needing review [use standard objects if available]."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Portfolio data",
+      "sourceSystem": "Portfolio management system",
+      "targetSystem": "Data 360",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Holdings are large and governed in the portfolio system.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Zero copy or daily ingestion",
+      "middleware": null,
+      "frequencyVolume": "Daily.",
+      "errorHandlingRetry": "Stale-data banner if refresh fails.",
+      "securityAuth": "Read-only connection."
+    },
+    {
+      "name": "Research library",
+      "sourceSystem": "Research system",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Approved research notes for retrieval.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Unstructured ingestion",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly.",
+      "errorHandlingRetry": "Failed documents reported.",
+      "securityAuth": "Read-only service account."
+    },
+    {
+      "name": "Slack surface",
+      "sourceSystem": "Slack",
+      "targetSystem": "Salesforce",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Advisers ask quick questions in Slack.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Agentforce in Slack",
+      "middleware": null,
+      "frequencyVolume": "Thousands a day.",
+      "errorHandlingRetry": "Errors returned in thread.",
+      "securityAuth": "Slack users mapped to Salesforce users."
+    },
+    {
+      "name": "Email drafts",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Email system",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Approved drafts are sent from the adviser's mailbox.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Email integration after approval",
+      "middleware": null,
+      "frequencyVolume": "Hundreds a day.",
+      "errorHandlingRetry": "Send failures notify the adviser.",
+      "securityAuth": "User-level email integration."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Agent identity",
+      "context": "Advisers must only see their clients.",
+      "decision": "Employee agent acting as the adviser.",
+      "optionsConsidered": [
+        "Shared service user",
+        "Adviser's own identity"
+      ],
+      "chosenOption": "Adviser's own identity",
+      "rationale": "Sharing and audit work naturally.",
+      "tradeoffs": "Behaviour differs by user permissions; tests need several personas."
+    },
+    {
+      "title": "Product recommendations",
+      "context": "Regulation restricts recommendations.",
+      "decision": "Agent Script blocks recommendations and routes product mentions to compliance review.",
+      "optionsConsidered": [
+        "Instructions only",
+        "Scripted controls and review"
+      ],
+      "chosenOption": "Scripted controls and review",
+      "rationale": "Enforced and auditable.",
+      "tradeoffs": "Some useful drafts need review time."
+    },
+    {
+      "title": "Channel priority",
+      "context": "Advisers live in email and Slack.",
+      "decision": "Launch in Slack and Lightning together.",
+      "optionsConsidered": [
+        "Lightning only",
+        "Slack and Lightning"
+      ],
+      "chosenOption": "Slack and Lightning",
+      "rationale": "Meets advisers where they work.",
+      "tradeoffs": "Two surfaces to support."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A wealth manager gave advisers an employee agent in Lightning and Slack for meeting prep, summaries, compliant follow-ups and tasks. It acts with each adviser's permissions, grounds on a client data graph and approved research, and uses scripted controls so product mentions go to compliance review.",
+    "starStory": "Situation: compliance worried about unapproved recommendations. Task: enable drafting safely. Action: scripted blocks, approved wording in templates, review routing and an audit trail, tested with compliance-written cases. Result: compliance signed off and rework fell over the first quarter.",
+    "whatIdDoDifferently": "Bring compliance into design from week one and test with several adviser personas."
+  }
+}

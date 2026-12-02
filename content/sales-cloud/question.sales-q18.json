@@ -1,0 +1,40 @@
+{
+  "slug": "sales-q18",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "Should AI agents update opportunity fields automatically, or only suggest changes?",
+  "summary": "Per-field policy, risk and reversibility, source context, accuracy evidence, audit, integration conflicts.",
+  "modelAnswer": "**Decide per field, not per agent.**\n\n| Field kind | Example | Default policy |\n|---|---|---|\n| Low risk, frequently stale | Next step, last-contact notes | **Autonomous** once acceptance in suggest mode is high |\n| Medium risk | Close date, contact roles | **Suggest**, with the source email or call shown; autonomous for small deals if proven |\n| High risk or money-relevant | Stage, amount, forecast category, splits | **Suggest only**: a human stays accountable |\n\n**Arguments for autonomy:** fresher data, less rep effort and better forecasts, *if* accuracy is proven.\n\n**Arguments for suggest mode:** accountability, fewer surprises in the forecast, and easier change management.\n\n**Controls either way**\n- **Source context** on every change (which email or call justified it).\n- Changes made **by the agent user** are visible in field history and reports.\n- **Validation rules** still apply. The agent can't skip required fields.\n- **Conflict rules** with integrations: if ERP or CPQ owns a field, agents don't write it.\n- **Measure** suggestion acceptance and edit rates per field. Promote fields to autonomy based on evidence, and demote them if quality drops.\n\nWatch release notes: defaults can change (for example automated updates switched on by default in a release) [verify], so the policy must be set explicitly, not left to defaults.",
+  "keyPointsToHit": [
+    "Per-field policy by risk",
+    "Suggest first, then autonomy on evidence",
+    "Source context and audit",
+    "Validation still applies",
+    "Don't fight integration-owned fields",
+    "Set policy explicitly; defaults change"
+  ],
+  "redFlagAnswers": [
+    "'Always autonomous, AI is accurate'",
+    "'Never, AI can't be trusted', with no evidence either way",
+    "Letting agents write commission-relevant fields"
+  ],
+  "followUps": [
+    {
+      "followUp": "How would you measure whether autonomy is working?",
+      "answer": "Track edit-backs (humans reverting agent changes), forecast accuracy in teams with and without autonomy, data freshness (days since last update), and rep time saved. Review monthly."
+    },
+    {
+      "followUp": "What if a rep disagrees with an autonomous change?",
+      "answer": "They can edit it, and the edit is captured. A high edit-back rate for a field is the signal to move it back to suggest mode."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "pipeline",
+    "governance"
+  ],
+  "implementation": "logistics-enterprise-deals",
+  "concept": null
+}

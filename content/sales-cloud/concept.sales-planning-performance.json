@@ -1,0 +1,35 @@
+{
+  "slug": "sales-planning-performance",
+  "title": "Sales planning, Maps and incentive compensation",
+  "summary": "The annual plan-to-pay cycle: capacity and territory planning, quotas, field routing with Salesforce Maps, and commission calculation with Spiff. Fiscal year settings that everything depends on.",
+  "theme": "Engagement and productivity",
+  "order": 11,
+  "simpleExplanation": "Behind every sales org is an annual cycle: **plan → assign → quota → sell → pay**.\n\n- **Sales Planning / Territory Planning** models capacity, territory design and quotas before the year starts, then publishes them into Sales Territories and forecasting quotas [verify current product names and licensing].\n- **Salesforce Maps** puts accounts, leads and opportunities on a map: plan visit routes, find nearby accounts, check territory balance and do field check-ins.\n- **Spiff** (acquired by Salesforce) is **incentive compensation management**: it calculates commissions from closed deals, splits and plans, and shows reps what they'll earn.\n- **Fiscal year** settings sit underneath everything: standard or **custom fiscal years** decide periods for forecasts, quotas and reports.\n\nRecent bundles (for example the top-tier Agentforce 1 Sales edition) include Sales Planning, Maps, Sales Programs and Spiff; in other editions they're add-ons [verify current edition contents].",
+  "analogy": "A **marathon training programme**.\n\n- Planning: decide the target time and how many training weeks you have (capacity and quota).\n- The route map for each long run (Maps).\n- Weekly targets per runner (quotas in forecasting).\n- The prize money paid out by the rules agreed at the start (incentive compensation).\n- The calendar the whole programme runs on (fiscal year).",
+  "example": "**A field sales organisation preparing FY28.**\n\n1. RevOps models FY28 capacity (hires, ramp time, attrition) and builds a territory design with balanced potential.\n2. The approved design is published as the **FY28 territory model** (Planning state) and quotas are loaded per territory and quarter.\n3. Reps use **Maps** to plan weekly routes to hospitals in their new territories and check in on visits.\n4. **Spiff** reads closed-won opportunities and revenue splits nightly and calculates commission under the FY28 plan, with a dispute process for exceptions.\n5. Finance reconciles Spiff payouts with booked revenue each month.",
+  "diagramMermaid": "flowchart LR\n  CAP[Capacity and<br/>territory planning] --> TM[Territory model<br/>Planning then Active]\n  CAP --> QU[Quotas<br/>per user or territory]\n  TM --> SELL[Selling<br/>accounts, opportunities]\n  MAPS[Salesforce Maps<br/>routes, check-ins] --> SELL\n  QU --> FC[Forecasts<br/>attainment]\n  SELL --> FC\n  SELL -->|closed won and splits| ICM[Spiff<br/>commission calculation]\n  ICM --> PAY[Payroll]\n  FY[Fiscal year settings] -.periods.-> QU\n  FY -.periods.-> FC",
+  "keyPoints": [
+    "Plan-to-pay: **capacity → territories → quotas → selling → commission**. Design the data flow end to end.",
+    "Territory and quota planning publishes into **Sales Territories** and **forecast quotas**.",
+    "**Maps** for field coverage, routing, check-ins and territory balance.",
+    "**Spiff** calculates commission from closed deals and splits. Split design affects pay.",
+    "**Fiscal year** (standard or custom) underpins forecasts, quotas and reports; custom fiscal years can't be turned off."
+  ],
+  "limitsAndGotchas": "- **Custom fiscal years** are permanent once enabled and must be defined in advance for each year. Missing a future year breaks forecasts and quotas for that period.\n- **Commission disputes** usually come from data: wrong splits, wrong close dates, late-booked deals. Lock key fields after close and keep an audit trail.\n- **Maps** relies on geocoded addresses. Bad address data makes routing wrong.\n- Planning tools, Maps and Spiff have their own licences, data models and admin skills. Confirm packaging and integration with Sales Territories before designing on them [verify].\n- Mid-year territory or plan changes have commission consequences. Agree a change policy with Finance and HR.",
+  "interviewAngle": "> \"I treat planning, territories, quotas, selling and commission as one data flow. If territory design, quota load and split rules aren't consistent, commission disputes follow. I decide the fiscal year model early, publish plans into the territory model and quotas through a controlled process, and make closed-won data immutable once it feeds compensation.\"",
+  "tags": [
+    "territories",
+    "forecasting",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why does the split model matter to incentive compensation?",
+      "answer": "Commission is usually calculated from revenue split amounts per person. If splits are missing, wrong or changed after close, payouts are wrong and disputes follow. Revenue splits must total 100% for the owner's number; overlay splits credit specialists separately. Lock splits after close (validation rules or approval for changes) and keep history, so the commission system and Salesforce agree."
+    },
+    {
+      "followUp": "The business wants to change the fiscal year to start in April. What do you check?",
+      "answer": "Whether a **standard** fiscal year with a different start month is enough (simpler) or a **custom** fiscal year (4-4-5 periods, 53-week years) is needed. Custom fiscal years can't be disabled. Check the impact on forecasting periods, quotas, reporting date filters, existing historical reports, integrations that assume calendar quarters, and incentive plans. Change at a year boundary and test forecasts in a full sandbox first."
+    }
+  ]
+}

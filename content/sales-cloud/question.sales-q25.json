@@ -1,0 +1,42 @@
+{
+  "slug": "sales-q25",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 25,
+  "question": "Board scenario: a SaaS company wants Agentforce across the funnel, covering inbound qualification, lead nurturing, prospecting, pipeline updates and coaching. Present the architecture, trust model, cost and rollout.",
+  "summary": "Jobs and agents per funnel stage, identity and permissions, grounding and data, Trust Layer and compliance, testing and monitoring, consumption cost, phased rollout.",
+  "modelAnswer": "**1. Map jobs to funnel stages** (names change; jobs don't)\n- **Inbound:** a lead generation agent on the website qualifies visitors and books meetings.\n- **Nurture:** the engagement agent works long-tail and after-hours leads assigned to its agent user.\n- **Prospecting:** an ICP-driven prospecting agent researches and ranks accounts and drafts outreach for SDRs. Longer-running outbound agents (for example Hunter) can carry work further [verify current availability].\n- **Pipeline:** Pipeline Management suggests opportunity updates with source context.\n- **Coaching:** role-play and call coaching for reps.\n\n**2. Identity and permissions:** agent users with least privilege for autonomous agents. Employee-context assistance for reps. Actions reviewed like code.\n\n**3. Data and grounding:** CRM, approved content (product, pricing policy, case studies), product-usage signals and enrichment. Data 360 where segmentation or retrieval needs it. Field ownership rules so agents don't fight integrations.\n\n**4. Trust and compliance:** Einstein Trust Layer; consent checks as deterministic steps before sends; recording and monitoring law for coaching; and data residency.\n\n**5. Quality:** test sets per agent before changes, monitoring dashboards (meetings booked, acceptance rates, escalations, edit-backs) and a named business owner per agent.\n\n**6. Cost:** consumption pricing per action or conversation [verify current pricing]. Model expected volumes, design actions to avoid unnecessary calls, and set budgets and alerts.\n\n**7. Rollout:** phase 1 meeting prep and nurture for one segment (high volume, low risk, measurable); phase 2 pipeline suggestions and prospecting; phase 3 autonomy for proven fields and coaching with HR agreement. Each phase has exit criteria.\n\n**Risks:** brand damage from wrong answers (grounding, tests, review mode); compliance (consent, recording); rep trust (source context, opt-in pilots); runaway cost (budgets, monitoring).",
+  "keyPointsToHit": [
+    "Jobs mapped to funnel stages",
+    "Agent users and least privilege",
+    "Grounding on approved content and signals",
+    "Deterministic consent and compliance controls",
+    "Testing, monitoring, ownership",
+    "Consumption cost model and phased rollout with exit criteria"
+  ],
+  "redFlagAnswers": [
+    "Turning everything on at once",
+    "No cost model",
+    "Agents with broad permissions",
+    "No measurement of business outcomes"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you justify the cost to the CFO?",
+      "answer": "Tie each phase to measurable outcomes: meetings booked from long-tail leads, SDR hours saved, forecast accuracy and pipeline freshness. Compare them with the consumption cost per outcome. Stop or redesign agents that don't pay back."
+    },
+    {
+      "followUp": "What do you build versus use out of the box?",
+      "answer": "Start with Salesforce's standard sales agents and templates, configured with your content and policies. Build custom actions only for company-specific steps (for example a product-usage lookup), and custom agents only where no standard job fits."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "ai",
+    "architecture",
+    "governance"
+  ],
+  "implementation": "saas-inbound-velocity",
+  "concept": null
+}

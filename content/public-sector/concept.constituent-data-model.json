@@ -1,0 +1,35 @@
+{
+  "slug": "constituent-data-model",
+  "title": "Constituent 360: people, households, businesses and interactions",
+  "summary": "Person accounts and business accounts, households and other party relationship groups, account–contact relationships, interaction summaries, and how to keep one trusted record per constituent.",
+  "theme": "Foundations",
+  "order": 2,
+  "simpleExplanation": "Government serves **people**, **households** and **businesses**, and the same person can be an applicant, a household member, a business owner and a complainant.\n\n**Core building blocks**\n| Need | Use |\n|---|---|\n| An individual constituent | **Person account** |\n| A business or organisation | **Business account** (with **Business Profile** details for licensing) |\n| A household or family | **Party relationship group** (household) with members [verify object naming for your release] |\n| Person ↔ business roles (owner, agent) | **Account Contact Relation** |\n| Person ↔ person relationships (guardian, spouse) | Contact or party relationships |\n| What was discussed and agreed | **Interaction Summary** on meetings and calls |\n| Who took part in an application | **Application participants** (applicant, co-applicant, representative) |\n\n**Identity and matching**\n- Decide the **matching keys** (government ID token, date of birth plus name, business registration number) and where matching happens (portal registration, middleware, Data 360).\n- Store sensitive identifiers **tokenised or encrypted**; show them only to roles that need them.\n\n**Why it matters**\nEligibility depends on **household** income and size; licensing depends on **who owns or manages** a business; investigations depend on **relationships**. Get the party model right first.",
+  "analogy": "Think of a **family tree pinned next to a company register**. Each person has one card; lines show who lives with whom, who owns which business and who acts for whom. Every department reads the same cards instead of keeping its own.",
+  "example": "A mother applies for energy assistance for her household of four. The household group holds four members; one teenager also holds a food-handler permit, and the father owns a food truck business with a mobile vendor licence. The caseworker, permit technician and inspector all see the same people and relationships, each through their own permissions.",
+  "diagramMermaid": "erDiagram\n  HOUSEHOLD ||--o{ PERSON_ACCOUNT : \"has members\"\n  PERSON_ACCOUNT ||--o{ ACCOUNT_CONTACT_RELATION : \"plays role at\"\n  BUSINESS_ACCOUNT ||--o{ ACCOUNT_CONTACT_RELATION : \"has\"\n  PERSON_ACCOUNT ||--o{ APPLICATION : submits\n  BUSINESS_ACCOUNT ||--o{ APPLICATION : \"applies for licence\"\n  PERSON_ACCOUNT ||--o{ INTERACTION_SUMMARY : \"discussed in\"",
+  "keyPoints": [
+    "**Person accounts** for individuals, **business accounts** for organisations.",
+    "**Households** and relationships drive eligibility and investigations.",
+    "**Account Contact Relation** models owners, agents and representatives.",
+    "Design **matching keys** and duplicate rules before migration.",
+    "Protect identifiers with **encryption, tokenisation and field-level security**."
+  ],
+  "limitsAndGotchas": "- Person accounts can't be switched off once enabled; decide early.\n- Very large numbers of person accounts under one owner can cause sharing and ownership skew; spread ownership or use integration-owned patterns carefully.\n- Household composition changes over time; keep **effective dates** on memberships or eligibility history becomes wrong.\n- Duplicate constituents are the most common data quality failure in government CRM programmes; budget for matching and merge processes.",
+  "interviewAngle": "Say how you'd **identify** a constituent (keys, matching, verification), how you'd model **households and roles**, and how you'd **protect** identifiers. Mention effective-dated relationships for eligibility history.",
+  "tags": [
+    "public-sector",
+    "data-model",
+    "security"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where would you do constituent matching: Salesforce duplicate rules, middleware or Data 360?",
+      "answer": "Simple, single-source matching can use duplicate and matching rules; matching across many agency systems with fuzzy logic fits Data 360 identity resolution or an MDM in middleware, with Salesforce holding the golden record or a reference to it."
+    },
+    {
+      "followUp": "How do you handle a person who appears in two departments' legacy systems with different addresses?",
+      "answer": "Match on stronger keys, keep both source records referenced, choose survivorship rules per field (most recent verified address wins), and let caseworkers see the source of each value."
+    }
+  ]
+}

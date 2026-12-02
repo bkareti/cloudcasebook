@@ -1,0 +1,41 @@
+{
+  "slug": "ps-q20",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 20,
+  "question": "A state wants one platform for licensing, inspections, benefits and grants across 12 agencies. Present your architecture.",
+  "summary": "Org strategy, shared constituent model, module-by-module standard objects, rules, portals and identity, integration layer, security and environment, governance and roadmap.",
+  "modelAnswer": "**Org strategy:** one org if agencies share constituents and data rules allow it, with strict sharing by agency; multiple orgs if legal separation or scale demands, with Data 360 or MDM for a shared view. Justify with data sharing law and governance capacity.\n\n**Data model:** person and business accounts, households; licensing, inspections, benefits and grantmaking standard objects; custom only for proven gaps.\n\n**Rules:** Business Rules Engine per program and fee schedule, effective-dated, owned by agency policy teams.\n\n**Channels:** one state portal (LWR) with state digital identity, agency sections, accessibility and languages; contact centre on Service Cloud; agents for status and information.\n\n**Integration:** MuleSoft system APIs for GIS, payments, finance, legacy eligibility and payments, registries; events for cross-agency updates.\n\n**Security and environment:** Government Cloud Plus if required, Shield, restricted access patterns, masked sandboxes, retention.\n\n**Governance:** design authority, shared component library (OmniScripts, LWCs), release train, agency onboarding playbook, metrics.\n\n**Roadmap:** start with one high-volume service per module, then expand.",
+  "keyPointsToHit": [
+    "Org strategy with justification",
+    "Shared constituent model",
+    "Standard objects per module",
+    "Rules ownership",
+    "Portal and identity",
+    "Integration layer",
+    "Security and environment",
+    "Governance and roadmap"
+  ],
+  "redFlagAnswers": [
+    "No org strategy discussion",
+    "Ignoring data sharing law between agencies"
+  ],
+  "followUps": [
+    {
+      "followUp": "What makes you choose multiple orgs?",
+      "answer": "Legal separation requirements, conflicting security tiers, very different release cadences, or scale limits; then plan cross-org identity and data sharing."
+    },
+    {
+      "followUp": "How do you stop 12 agencies building 12 versions of the same thing?",
+      "answer": "A design authority, shared components, a central backlog for common capabilities, and reuse metrics."
+    }
+  ],
+  "tags": [
+    "public-sector",
+    "architecture",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "public-sector-fundamentals"
+}

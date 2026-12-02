@@ -1,0 +1,38 @@
+{
+  "slug": "sc-q12",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 12,
+  "question": "An auto-reply loop created thousands of cases overnight. Contain it and prevent it recurring.",
+  "summary": "Deactivate the routing address or rule, identify the loop, clean up safely, and add layered prevention.",
+  "modelAnswer": "**Contain (minutes):**\n- Deactivate the affected routing address or auto-response rule entry.\n- Identify the looping sender and block them upstream at the mail gateway.\n\n**Assess (hours):**\n- Count the affected cases (by sender and time window).\n- Check routing and Omni-Channel impact.\n- Check whether customers received many auto-replies, and whether the loop pushed the org towards the daily email-processing limit.\n\n**Clean up:**\n- Mass-close with a 'Spam/Loop' reason, or hard-delete after review via Bulk API with an audit log.\n- Clear the queued Omni-Channel work.\n- Restore the routing address.\n\n**Prevent:**\n- Auto-response criteria exclude auto-submitted mail, no-reply senders and your own domains.\n- A Flow guard rate-limits case creation per sender (for example, more than N in M minutes → quarantine queue, no auto-response).\n- Monitoring alert on case-creation spikes per routing address.\n- A runbook so the on-call admin can act at 3 a.m.",
+  "keyPointsToHit": [
+    "Immediate containment",
+    "Root-cause identification",
+    "Safe clean-up with audit",
+    "Layered prevention",
+    "Monitoring and runbook"
+  ],
+  "redFlagAnswers": [
+    "Deleting cases immediately without review",
+    "No prevention after the fix",
+    "Not considering the customers who received auto-replies"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you tell a loop from a genuine surge?",
+      "answer": "Loops show the same sender or pair of senders, near-identical subjects with prefixes accumulating, and regular intervals. Genuine surges come from many distinct senders, often after an incident. A per-sender rate check distinguishes them automatically."
+    },
+    {
+      "followUp": "Would you hard-delete the loop cases?",
+      "answer": "After review, often yes, to keep reporting and storage clean, using a dedicated user and an audit log. In regulated contexts, close them with a spam reason instead and let retention policy decide."
+    }
+  ],
+  "tags": [
+    "email",
+    "intake"
+  ],
+  "implementation": null,
+  "concept": "email-web-to-case"
+}

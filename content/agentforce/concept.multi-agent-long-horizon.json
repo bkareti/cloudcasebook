@@ -1,0 +1,35 @@
+{
+  "slug": "multi-agent-long-horizon",
+  "title": "Multi-agent designs, long-horizon agents and AI Skills",
+  "summary": "When to split work across several agents, orchestrator and specialist patterns, hand-offs between agents, long-horizon agents that pursue goals over days or weeks, reusable AI Skills, and the governance these need.",
+  "theme": "Reach and scale",
+  "order": 12,
+  "simpleExplanation": "**Multi-agent patterns**\n| Pattern | Use when |\n|---|---|\n| **Single agent, several subagents** | One audience, related jobs (start here) |\n| **Orchestrator + specialists** | Distinct domains, teams or security boundaries |\n| **Peer hand-off** | One agent finishes and passes to another (sales → service) |\n| **Cross-platform (A2A)** | Specialist agents live elsewhere |\n\n**Long-horizon agents** (announced at Dreamforce 2026; pilot, GA planned November 2026 [verify]) pursue a **goal over days, weeks or months**: for example nurturing a lead or chasing overdue documents, with state, schedules and check-ins.\n\n**AI Skills** (Dreamforce 2026): reusable, governed instructions any agent can run, managed in Agentforce Studio [verify].\n\n**Design rules**\n- Prefer **one agent** until scope, ownership or security demands more.\n- Define **contracts** between agents: inputs, outputs, who owns the customer.\n- For long-running agents: **persistent state**, **schedules**, **human checkpoints**, **stop conditions** and **budgets**.\n- **Trace** across agents with correlation IDs.",
+  "analogy": "Multi-agent design is a **hospital**: a triage nurse (orchestrator) sends patients to specialists, notes travel with the patient, and long-term patients have a care plan with scheduled check-ups (long-horizon agents).",
+  "example": "A B2B company runs an orchestrator agent in the partner portal that routes to a quoting specialist and a support specialist. A long-horizon agent follows up on unsigned quotes over three weeks with reminders, answers questions, and escalates to the account manager if no response after two nudges.",
+  "diagramMermaid": "flowchart TB\n  U[User] --> ORC[Orchestrator agent]\n  ORC --> SP1[Quoting specialist]\n  ORC --> SP2[Support specialist]\n  SP1 --> LH[Long-horizon follow-up agent]\n  LH -->|checkpoint| HUM[Account manager]\n  SK[AI Skills library] -.-> SP1\n  SK -.-> SP2",
+  "keyPoints": [
+    "Start with **one agent and subagents**; split only for clear reasons.",
+    "**Orchestrator + specialists** for distinct domains or boundaries.",
+    "**Contracts** between agents and **traceability** across them.",
+    "**Long-horizon agents** need state, schedules, checkpoints and budgets.",
+    "**AI Skills** make behaviours reusable."
+  ],
+  "limitsAndGotchas": "- Every hop adds latency and cost.\n- Conflicting instructions across agents cause inconsistent experiences.\n- Long-running autonomy raises governance questions; require human checkpoints for consequential actions.\n- Several features here were new in late 2026; confirm availability [verify].",
+  "interviewAngle": "Explain **when not** to go multi-agent, then show a **clean orchestrator design** with contracts and tracing. Mention long-horizon safeguards.",
+  "tags": [
+    "agentforce",
+    "agent-design",
+    "architecture"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the main risk of many small agents?",
+      "answer": "Routing errors, duplicated logic, harder testing and higher latency and cost."
+    },
+    {
+      "followUp": "What stop conditions would you give a long-horizon collections agent?",
+      "answer": "Payment received, dispute raised, hardship indicated, maximum contacts reached, or time limit; each with a defined hand-off."
+    }
+  ]
+}

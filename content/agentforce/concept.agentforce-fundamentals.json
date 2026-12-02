@@ -1,0 +1,35 @@
+{
+  "slug": "agentforce-fundamentals",
+  "title": "Agentforce fundamentals: anatomy of an agent",
+  "summary": "What an agent is, how it differs from chatbots and automation, the parts of an Agentforce agent (role, subagents, instructions, actions, variables, channels), agent types, Agentforce Studio, and current naming.",
+  "theme": "Foundations",
+  "order": 1,
+  "simpleExplanation": "**An agent** understands a request, reasons about what to do, uses tools (actions) to get information or change things, and responds or hands over.\n\n| | Rule-based chatbot | Flow automation | Agent |\n|---|---|---|---|\n| Input | Menu choices or keywords | Record events | Natural language |\n| Logic | Fixed script | Fixed steps | **Reasoning + deterministic logic** |\n| Handles unexpected phrasing | Poorly | N/A | Well |\n| Takes actions | Limited | Yes | Yes, chosen per request |\n\n**Anatomy of an Agentforce agent**\n| Part | Purpose |\n|---|---|\n| **Role and description** | Who the agent is and for whom |\n| **Subagents** (formerly topics) | Areas of work, each with a scope description |\n| **Instructions** | How to behave within a subagent |\n| **Agent Script** | Deterministic logic: conditions, sequences, variable handling |\n| **Actions** | Tools: Flow, Apex, prompt templates, APIs, MCP tools |\n| **Variables** | State and context across the conversation |\n| **Channels** | Where it runs (web, app, Slack, voice, Lightning, API) |\n\n**Agent types**\n- **Customer-facing** (for example a service agent on a website).\n- **Employee-facing** (in Lightning, Slack; Agentforce Coworker).\n- **Headless** (called by Flow, Apex or the Agent API).\n\n**Agentforce Studio** brings together the **Builder**, **Testing** and **Observability**.",
+  "analogy": "An agent is a **capable new team member**: you give them a role, areas of responsibility, procedures, system access and a manager to escalate to. A chatbot is a **phone menu**; a flow is a **conveyor belt**.",
+  "example": "A utility's customer agent has subagents for billing questions, payment arrangements and outage reports. Billing uses a data graph and a knowledge retriever; payment arrangements run deterministic eligibility checks in Agent Script and a Flow action to create the plan; outages call an external API. Anything about disconnection disputes goes to a human.",
+  "diagramMermaid": "flowchart TB\n  AG[Agent: role and description] --> S1[Subagent: billing]\n  AG --> S2[Subagent: payment plans]\n  AG --> S3[Subagent: outages]\n  S1 --> A1[Actions: data graph, knowledge]\n  S2 --> A2[Actions: eligibility, create plan flow]\n  S3 --> A3[Actions: outage API]\n  AG --> ESC[Escalation to human]",
+  "keyPoints": [
+    "Agents **reason and act**; chatbots follow scripts; flows follow steps.",
+    "Anatomy: **role, subagents, instructions, Agent Script, actions, variables, channels**.",
+    "**Customer-facing, employee-facing and headless** agents.",
+    "**Agentforce Studio** = Builder + Testing + Observability.",
+    "Topics are now **subagents**; Einstein Trust Layer is now **Agentforce Trust Layer**."
+  ],
+  "limitsAndGotchas": "- Product names, limits and packaging change often; check current docs before quoting [verify].\n- The legacy Setup-based builder and the new Agentforce Builder differ; know which one an org uses.\n- Agents aren't a replacement for clean processes and data; they amplify both good and bad.",
+  "interviewAngle": "Define an agent crisply, contrast it with bots and flows, and walk through the **anatomy with a real example**. Use current terms (subagents, Agent Script).",
+  "tags": [
+    "agentforce",
+    "ai",
+    "architecture"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you build a flow instead of an agent?",
+      "answer": "When input is structured, steps are fixed and no natural language understanding is needed; a flow is cheaper, faster and easier to test."
+    },
+    {
+      "followUp": "What's the difference between a subagent and an action?",
+      "answer": "A subagent is an area of work with scope and instructions; actions are the tools it can use to get data or make changes."
+    }
+  ]
+}

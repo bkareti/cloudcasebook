@@ -1,0 +1,36 @@
+{
+  "slug": "d360-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 2,
+  "question": "Explain DLOs, DMOs and unified profiles.",
+  "summary": "DLOs hold source-shaped data, DMOs give one harmonised model, identity resolution produces unified objects with links back to sources.",
+  "modelAnswer": "- **DLO (data lake object):** where ingested or federated data lands, close to the source's shape.\n- **DMO (data model object):** a harmonised object on the Customer 360 data model (`Individual`, `ContactPointEmail`, `SalesOrder`), populated by **mapping** DLO fields.\n- **Unified objects:** identity resolution creates `UnifiedIndividual` (and unified accounts) plus **link objects** pointing to each source record.\n- Features such as segments, insights and data graphs work on **DMOs and unified objects**.",
+  "keyPointsToHit": [
+    "DLO purpose",
+    "DMO and mapping",
+    "Unified objects and links",
+    "What features use"
+  ],
+  "redFlagAnswers": [
+    "Calling DMOs custom objects",
+    "Saying identity resolution overwrites source records"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can one DLO map to several DMOs?",
+      "answer": "Yes; for example a customer file maps to Individual and several contact point DMOs."
+    },
+    {
+      "followUp": "Where do unified field values come from?",
+      "answer": "Reconciliation rules choose values from linked source records."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "data-360-fundamentals"
+}

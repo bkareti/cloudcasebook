@@ -1,0 +1,39 @@
+{
+  "slug": "af-q13",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "Design the DevOps process for an agent across sandboxes and production.",
+  "summary": "Source control for Agent Script and dependencies, pipeline with agent tests as a gate, Data 360 dependencies via data kits, versioned activation and rollback.",
+  "modelAnswer": "1. **Source control:** Agent Script, flows, Apex, prompt templates, permission sets.\n2. **Branching and reviews** of instruction and script diffs.\n3. **Pipeline:** deploy to a test org → Apex tests → **agent test suite** (CLI) → approval.\n4. **Data 360 dependencies** (graphs, retrievers, indexes) promoted with **DevOps data kits**.\n5. **Production:** deploy, **activate new agent version**, keep previous for rollback.\n6. **After release:** observability watch, compare metrics.\n7. **Retest** after model or knowledge changes.",
+  "keyPointsToHit": [
+    "Everything in source control",
+    "Agent tests as gate",
+    "Data 360 promotion",
+    "Versioned activation",
+    "Rollback",
+    "Retest triggers"
+  ],
+  "redFlagAnswers": [
+    "Editing agents directly in production",
+    "No rollback"
+  ],
+  "followUps": [
+    {
+      "followUp": "What changes behaviour without deployment?",
+      "answer": "Data, knowledge, index refreshes and model updates."
+    },
+    {
+      "followUp": "How do you handle environment-specific endpoints?",
+      "answer": "Named Credentials per environment, not hard-coded URLs."
+    }
+  ],
+  "tags": [
+    "agentforce",
+    "testing",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "agent-devops"
+}

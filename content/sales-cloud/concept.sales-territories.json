@@ -1,0 +1,37 @@
+{
+  "slug": "sales-territories",
+  "title": "Sales Territories (Enterprise Territory Management)",
+  "summary": "Territory types, models and hierarchies; account and lead assignment rules; user roles and access per territory; opportunity territory assignment; territory forecasts; and planning annual realignment safely.",
+  "theme": "Team selling and access",
+  "order": 6,
+  "simpleExplanation": "**Sales Territories** (long known as **Enterprise Territory Management**, ETM) models *who covers which accounts* separately from *who owns them*.\n\n- **Territory types** describe kinds of territory (*Geography*, *Named account*, *Industry vertical*) and have a **priority** used to pick a territory when several match.\n- A **territory model** is a complete hierarchy of territories. You can keep several models (for example *FY27 current* and *FY28 draft*), but only **one is active**. Others are in *Planning* or *Archived*.\n- **Assignment rules** on territories match accounts by criteria (country, industry, revenue band). Accounts can also be assigned manually. Leads can be assigned to territories too in recent releases [verify].\n- **Users are assigned to territories** with a territory role (AE, SE, overlay). Each territory sets **access levels** for the accounts it contains and their opportunities, contacts and cases.\n- An **opportunity** gets one territory. A standard or custom Apex **opportunity territory assignment filter** chooses it when the account sits in several territories.\n- **Territory forecasts** use the territory hierarchy instead of the role hierarchy.\n\nAnnual **realignment** is the reason ETM exists: build next year's model in *Planning*, run the rules, review the impact in reports, then activate it at the start of the year.",
+  "analogy": "A **national newspaper delivery network**.\n\n- Depots cover regions, and regions contain delivery rounds (territory hierarchy).\n- A house belongs to a round because of its postcode (assignment rule), not because a particular driver \"owns\" it.\n- Some streets are covered by both the general round and a specialist route for business deliveries (overlay territories).\n- Each year the routes are redrawn on a draft map, checked, and switched over on one date (model planning and activation).",
+  "example": "**A medical-device company realigning for the new fiscal year.**\n\n1. The *FY27* model is active: Region → Area → Territory, with an **overlay** branch for capital-equipment specialists.\n2. RevOps clones it into *FY28 draft* (Planning), splits two over-sized territories and moves three hospital groups to a named-account territory.\n3. **Assignment rules** run in the draft model. Reports compare account counts, pipeline and last year's revenue per territory to balance them.\n4. Leadership signs off. On the first day of FY28 the draft is **activated**; FY27 is archived. Sharing recalculates overnight.\n5. Opportunities on accounts in several territories are assigned by an **Apex filter** that prefers the territory of the opportunity owner.\n6. Forecasts roll up the **territory hierarchy**, so specialists forecast their overlay territory separately.",
+  "diagramMermaid": "flowchart TD\n  M[Territory model FY28<br/>Planning, then Active] --> R1[Region North]\n  M --> R2[Region South]\n  M --> OV[Overlay: Capital equipment]\n  R1 --> T1[Territory N1<br/>rule: postcodes A to F]\n  R1 --> T2[Territory N2<br/>named accounts]\n  R2 --> T3[Territory S1]\n  OV --> T4[Overlay North]\n  T1 --> ACC[(Accounts assigned<br/>by rules or manually)]\n  T4 --> ACC\n  ACC --> OPP[Opportunity territory<br/>chosen by assignment filter]",
+  "keyPoints": [
+    "**Coverage ≠ ownership**: territories give access and forecast roll-up independent of record owner.",
+    "Several **models** can exist, **one active** at a time. Build the next year's model in Planning.",
+    "**Territory types** with priorities resolve which territory wins when several match.",
+    "**Assignment rules** (criteria) plus manual assignment place accounts. Users join territories with territory roles.",
+    "**Access levels** per territory control account, opportunity, contact and case access.",
+    "One territory per **opportunity**, chosen by the **opportunity territory assignment filter** (Apex).",
+    "**Territory forecasts** roll up the territory hierarchy, not the role hierarchy."
+  ],
+  "limitsAndGotchas": "- Model and territory **limits are edition-dependent** (for example a maximum number of models in total and territories per model) [verify current limits for the edition].\n- **Activation and rule runs are asynchronous** and trigger sharing recalculation. In large orgs, schedule them out of hours and communicate a freeze.\n- Territory **metadata** (models, types, territories, rules) can be deployed, but **account assignments are data**. Plan both in release scripts.\n- Overlapping rules put accounts in several territories by design. Without a clear opportunity assignment filter, opportunities land in the wrong one and forecasts double-count.\n- Turning ETM off removes territory-based access. Users can lose visibility instantly.\n- Territory planning tools in newer releases (Territory Planning, Sales Planning) add capacity and quota modelling on top [verify licensing].",
+  "interviewAngle": "> \"I use territories when coverage is assignment-based and changes every year, which is most enterprise sales orgs. Ownership stays with the account owner, while territories give overlay and team access and drive the forecast hierarchy. I design territory types with priorities, put rules in place for 80% of accounts and manual assignment for named accounts, decide the opportunity assignment filter explicitly, and run realignment as a project: draft model, impact reports, sign-off, scheduled activation.\"",
+  "tags": [
+    "territories",
+    "sharing",
+    "forecasting"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not just use the role hierarchy and account ownership for coverage?",
+      "answer": "Because ownership is one-to-one and the role hierarchy is one tree. Real coverage is many-to-many: an account can be covered by a geographic AE, a vertical specialist and a capital-equipment overlay. Coverage also changes yearly. Re-owning thousands of accounts every year moves history and triggers huge sharing changes. Territories model coverage directly, support a draft model for next year, and give a separate forecast hierarchy."
+    },
+    {
+      "followUp": "How does an opportunity get its territory when its account is in three territories?",
+      "answer": "Through the **opportunity territory assignment filter**, an Apex class implementing the standard interface, which Salesforce calls to choose one territory. A typical rule: prefer the territory where the opportunity owner is assigned; otherwise the territory with the highest territory-type priority. Without a deliberate filter, results can be inconsistent and forecasts wrong."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "revenue-agents-devops",
+  "title": "Agents, DevOps and deploying configuration data",
+  "summary": "Agentforce for revenue (quoting, catalog, renewals, consumption, collections), why much Revenue Management configuration is data, deployment sequences across environments, testing pricing and configuration, and governing catalog and pricing changes.",
+  "theme": "Run it well",
+  "order": 15,
+  "simpleExplanation": "**Agents for revenue** (prebuilt and custom): generate quotes from natural language, recommend products, manage renewals, monitor consumption, explain invoices, prioritise collections [verify availability per agent].\n\n**Configuration is largely data**\nProducts, classifications, attributes, selling models, price books, pricing procedures, decision tables, billing policies and many other setup items are **records**. Deploying them means:\n- A defined **deployment sequence** (Salesforce documents object order and lookups, for example for billing objects).\n- **External IDs** for upserts across environments.\n- Tools: data deployment features, DevOps tools that handle data, or scripts.\n\n**Testing**\n- **Pricing regression**: known quotes with expected prices.\n- **Configuration tests**: valid and invalid combinations.\n- **End-to-end**: quote → order → assets → billing → invoice.\n- Winter '27 added preloaded environments and price and usage resets to speed up testing [verify].\n\n**Governance**\n- Catalog and pricing changes approved by product and finance owners; effective dates; audit.",
+  "analogy": "Deploying Revenue Management configuration is **moving a library**: books (records) must arrive with their catalogue numbers (external IDs) and in the right order, or the shelves (lookups) don't line up.",
+  "example": "A team keeps catalog and pricing records in version-controlled data files with external IDs, deploys them in the documented sequence through its pipeline, then runs 300 pricing regression quotes and 50 end-to-end order-to-invoice tests before release.",
+  "diagramMermaid": "flowchart LR\n  DEV[Dev sandbox] --> EXP[Export config records with external IDs]\n  EXP --> SEQ[Deploy in sequence]\n  SEQ --> TEST[Pricing, configuration, end-to-end tests]\n  TEST --> PROD[Production]",
+  "keyPoints": [
+    "**Agents** for quoting, renewals, consumption and collections.",
+    "Much configuration is **data**: deploy in **sequence** with **external IDs**.",
+    "**Pricing regression** and **end-to-end** tests.",
+    "**Govern** catalog and pricing changes with owners and effective dates."
+  ],
+  "limitsAndGotchas": "- Manual configuration in production causes drift that breaks later deployments.\n- Missing external IDs make environment-to-environment upserts unreliable.\n- Agents that create quotes must respect pricing and approval rules; use the same APIs.",
+  "interviewAngle": "Explain **data-driven configuration deployment** and **testing**, then one **agent use case** with guardrails.",
+  "tags": [
+    "revenue",
+    "testing",
+    "agentforce"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you deploy a new pricing procedure with new decision tables?",
+      "answer": "Deploy metadata and data in the documented order, refresh decision tables, then run pricing regression before activation."
+    },
+    {
+      "followUp": "What should a quoting agent never do?",
+      "answer": "Bypass approvals or apply discounts outside policy; it should use the same pricing and approval paths as people."
+    }
+  ]
+}

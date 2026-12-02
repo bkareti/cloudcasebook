@@ -1,0 +1,40 @@
+{
+  "slug": "d360-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through a Data 360 implementation you architected.",
+  "summary": "Two minutes: business outcome → sources and ingest-vs-federate → model and identity → insights → activation and AI → governance → consumption → results.",
+  "modelAnswer": "1. **Outcome:** what decision or experience improved, and for whom.\n2. **Sources:** what you ingested and what you federated, and **why**.\n3. **Model:** key DMOs and where identity fields were mapped.\n4. **Identity resolution:** match and reconciliation rules, how you tested them.\n5. **Insights and graphs:** the few that mattered.\n6. **Activation and AI:** segments, data actions, flows, agent grounding.\n7. **Governance:** data spaces, consent, access.\n8. **Consumption:** estimate, levers, monitoring.\n9. **Three decisions with trade-offs** and **measured results**.\n\n> Each Data 360 case study's *Interview Talk Track* tab is a worked example.",
+  "keyPointsToHit": [
+    "Business outcome first",
+    "Ingest vs federate reasoning",
+    "Identity rules and testing",
+    "Activation and AI use",
+    "Governance",
+    "Consumption awareness",
+    "Measured results"
+  ],
+  "redFlagAnswers": [
+    "Listing features without an outcome",
+    "No mention of cost",
+    "Ignoring identity quality"
+  ],
+  "followUps": [
+    {
+      "followUp": "What would you do differently?",
+      "answer": "Usually: start the consumption model and the federation network set-up earlier, or agree the customer definition before mapping."
+    },
+    {
+      "followUp": "How did you prove value?",
+      "answer": "Before-and-after metrics with a control group where possible, and credits per use case against outcomes."
+    }
+  ],
+  "tags": [
+    "data-360",
+    "storytelling"
+  ],
+  "implementation": "omnichannel-retailer-profiles",
+  "concept": null
+}

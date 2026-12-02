@@ -1,0 +1,37 @@
+{
+  "slug": "rm-q03",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "Design the catalog and pricing for a SaaS company selling seats, add-on modules and API usage.",
+  "summary": "Classifications and attributes, selling models per product, bundles, usage resources with entitlements, pricing procedures with tiers and contracted prices, approvals.",
+  "modelAnswer": "**Catalog**\n- Platform plan (term-defined, annual) with edition attribute; add-on modules (term-defined); API usage resource with included entitlement per plan; onboarding (one-time).\n- Bundle: plan + included modules; optional add-ons as components.\n\n**Pricing**\n- Price book entries per selling model (annual, multi-year).\n- Pricing procedure: list price → seat volume tiers → contracted price lookup (decision table) → partner margin → seller discount within limits → rounding.\n- Usage: rate plan with included calls and tiered overage.\n\n**Approvals:** discount depth and margin from the waterfall; ramps for multi-year deals.\n\n**Downstream:** assets for amendments and renewals with uplift caps; billing in advance for subscriptions, in arrears for usage.",
+  "keyPointsToHit": [
+    "Selling models",
+    "Bundles",
+    "Usage entitlements and overage",
+    "Pricing procedure steps",
+    "Approvals",
+    "Downstream impact"
+  ],
+  "redFlagAnswers": [
+    "SKU per edition and term",
+    "Usage modelled as a quantity on a quote line only"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you price a three-year ramp?",
+      "answer": "Ramp segments per year with quantities and prices, priced by the same procedure."
+    },
+    {
+      "followUp": "Where do contracted prices live?",
+      "answer": "A decision table or contracted price records referenced by a pricing element."
+    }
+  ],
+  "tags": [
+    "revenue"
+  ],
+  "implementation": "saas-hybrid-pricing",
+  "concept": "product-catalog-management"
+}

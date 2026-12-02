@@ -1,0 +1,39 @@
+{
+  "slug": "ec-q20",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": true,
+  "order": 20,
+  "question": "Board scenario: a health insurer's member portal must handle 1.5 million members, health data, dependants and an AI assistant. Present the security and identity design.",
+  "summary": "Identity and MFA, registration, sharing including dependants, encryption, guest limits, AI boundaries, monitoring and compliance.",
+  "modelAnswer": "**Identity:** members authenticate with MFA (passwordless options), registration by member ID plus a one-time code to contact details on file; high-assurance sessions for changing contact details.\n\n**Access:** external OWD Private; sharing sets on the member's person account; **dependant access** through Apex managed sharing driven by consent and age rules; clinical notes in an internal-only object.\n\n**Data protection:** Shield encryption (deterministic member ID, probabilistic clinical fields), claims fetched live rather than stored, Data Mask in sandboxes.\n\n**Guest:** public plan information and provider search only; no personal data reachable by guests; guest Apex reviewed.\n\n**AI assistant:** guests get general answers; authenticated members get answers about their own coverage through least-privilege actions; no clinical advice; hand-off to member services; Trust Layer and transcript retention policy.\n\n**Monitoring and compliance:** Event Monitoring to SIEM, Field Audit Trail on consent and contact changes, privacy impact assessments, breach response runbook.\n\n**Risks:** account takeover (MFA, anomaly detection), dependant data exposure (consent model tested per rule), AI disclosing data (scope tests before each release).",
+  "keyPointsToHit": [
+    "Identity with MFA and verified registration",
+    "Sharing incl. dependants and consent",
+    "Encryption and data minimisation",
+    "Guest limits",
+    "AI boundaries",
+    "Monitoring, compliance, risks"
+  ],
+  "redFlagAnswers": [
+    "Sharing all household data automatically",
+    "AI with unrestricted record access"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you test the dependant rules?",
+      "answer": "A test matrix per rule (ages, consent states, relationships) with users for each case, automated in Apex tests and repeated in UAT."
+    },
+    {
+      "followUp": "Where should clinical decisions be visible?",
+      "answer": "Only outcomes members need (approved or not, with reason) on the site; clinical review notes stay internal."
+    }
+  ],
+  "tags": [
+    "experience-cloud",
+    "security",
+    "regulated"
+  ],
+  "implementation": "health-plan-member-portal",
+  "concept": null
+}

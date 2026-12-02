@@ -1,0 +1,38 @@
+{
+  "slug": "sc-q20",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 20,
+  "question": "Agentforce agent vs scripted bot vs no bot for a given use case.",
+  "summary": "Determinism, risk, data readiness, cost model, measurable deflection and handoff quality.",
+  "modelAnswer": "Decide **per intent**, not per channel.\n\n| Consider | Agentforce service agent | Scripted bot (Einstein Bots / flow) | No bot |\n|---|---|---|---|\n| Intent variety | Open-ended language, many phrasings | Narrow, predictable menus | Low volume or high complexity |\n| Determinism and compliance | Reasoning within instructions and guardrails | Exact wording and order | Human judgement required |\n| Actions | Flow, Apex and API actions with least privilege | Same actions, scripted path | n/a |\n| Data readiness | Needs governed knowledge and clean data | Less dependent on knowledge | n/a |\n| Cost | Consumption-based [verify current model] | Lower per conversation | Agent time |\n\n**Approach:**\n- Start the AI agent on **one high-volume, low-risk intent** with clean actions, such as order status.\n- Keep deterministic steps (verification, disclosures, payments) scripted or in Flow.\n- Measure true deflection and CSAT, then expand.\n- Don't put a bot in front of rare, emotional or complex journeys (bereavement, complaints): route to humans fast.",
+  "keyPointsToHit": [
+    "Per-intent decision",
+    "Determinism vs flexibility",
+    "Actions and least privilege",
+    "Knowledge and data readiness",
+    "Cost model",
+    "Measured rollout"
+  ],
+  "redFlagAnswers": [
+    "'AI for everything'",
+    "Bot in front of complaints or vulnerable customers by default",
+    "No measurement plan"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep an AI agent compliant in a regulated journey?",
+      "answer": "Narrow topics, explicit instructions, and deterministic Flow actions for regulated steps (disclosures, verification). Least-privilege permissions, Trust Layer masking and audit, adversarial testing before launch, and transcript review with Compliance."
+    },
+    {
+      "followUp": "What's the migration path from Einstein Bots?",
+      "answer": "Treat it as a rebuild: map dialogs to topics and actions, reuse flows and Apex as actions, re-create the knowledge grounding, and run the two in parallel on a subset of traffic. A guided migration tool is in beta [verify], but expect to redesign rather than convert."
+    }
+  ],
+  "tags": [
+    "ai"
+  ],
+  "implementation": "d2c-retail-omnichannel",
+  "concept": "ai-for-service"
+}

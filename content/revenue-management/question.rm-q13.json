@@ -1,0 +1,38 @@
+{
+  "slug": "rm-q13",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "Why is deploying Revenue Management configuration different from deploying most Salesforce metadata?",
+  "summary": "Much configuration is data records with lookups, requiring external IDs and a deployment sequence, plus regression testing.",
+  "modelAnswer": "- Products, classifications, attributes, selling models, price books, pricing setup, billing policies and more are **records**.\n- They have **lookups** that require a **deployment sequence** (Salesforce documents the order for objects such as billing configuration).\n- Use **external IDs** to upsert consistently across environments.\n- Include **metadata** (context definitions, flows) and **data** in one pipeline.\n- Run **pricing and end-to-end regression** after deployment.",
+  "keyPointsToHit": [
+    "Config as data",
+    "Sequence",
+    "External IDs",
+    "Combined pipeline",
+    "Regression tests"
+  ],
+  "redFlagAnswers": [
+    "Manual configuration in each org",
+    "Change sets only"
+  ],
+  "followUps": [
+    {
+      "followUp": "What happens without external IDs?",
+      "answer": "Duplicates or broken lookups when re-deploying."
+    },
+    {
+      "followUp": "Who approves catalog changes?",
+      "answer": "Product and finance owners with effective dates."
+    }
+  ],
+  "tags": [
+    "revenue",
+    "testing",
+    "governance"
+  ],
+  "implementation": null,
+  "concept": "revenue-agents-devops"
+}

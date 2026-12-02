@@ -1,0 +1,36 @@
+{
+  "slug": "oauth-flows",
+  "title": "OAuth 2.0 flows on Salesforce",
+  "summary": "Which OAuth flow fits which client: web server with PKCE, JWT bearer, client credentials, device, refresh token, SAML bearer and token exchange, and why the username-password flow is being phased out.",
+  "theme": "OAuth and apps",
+  "order": 2,
+  "simpleExplanation": "OAuth lets a **client application** get an **access token** to call Salesforce APIs **without handling the user's password**. The flow depends on the kind of client.\n\n| Flow | Use it for | Key points |\n|---|---|---|\n| **Web server (authorization code) + PKCE** | Web and mobile apps acting **for a signed-in user** | User logs in at Salesforce and consents; app exchanges the code (with PKCE verifier) for tokens |\n| **Refresh token** | Keeping a user's session without re-login | Policy controls lifetime and rotation |\n| **JWT bearer** | **Server-to-server**, acting as a pre-authorised user | App signs a JWT with its private key; certificate uploaded to the app; no interactive login |\n| **Client credentials** | **Server-to-server** with a configured **run-as user** | Client ID + secret; simple, but secret management matters |\n| **Device** | Devices with limited input (TVs, CLI tools) | User approves on another device |\n| **SAML bearer assertion** | Reusing an existing SAML assertion to get a token | Enterprise SSO landscapes |\n| **Token exchange** | Exchanging a token from a trusted identity provider for a Salesforce token | Modern SSO and headless scenarios [verify availability] |\n| **User-agent (implicit)** | Older browser-only apps | Tokens in the URL; prefer web server + PKCE |\n| **Username-password** | Legacy only | **Blocked by default** in orgs created from Summer '23; **not supported by External Client Apps**; migrate away |\n\n**For integrations** choose **JWT bearer** (no shared secret over the wire, certificate rotation) or **client credentials** (simpler), both with a dedicated **integration user** and minimal scopes.",
+  "analogy": "OAuth is a **hotel key card system**. You show ID at reception once (login and consent), and reception gives you a key card (access token) that opens only certain doors (scopes) and expires (token lifetime). A refresh token is the right to get a new key card without queuing again. JWT bearer is a **trusted supplier** with a signed letter from management who gets a staff card without coming to the desk.",
+  "example": "**JWT bearer flow** for a middleware integration (no user interaction):\n\n1. Create an **External Client App** with OAuth enabled, upload the integration's **X.509 certificate**, enable the JWT bearer flow, and **pre-authorise** the integration user through a permission set (admin-approved users).\n2. The middleware builds and signs a JWT with its **private key**:\n\n```json\n{\n  \"iss\": \"<ECA consumer key>\",\n  \"sub\": \"integration.erp@acme.example\",\n  \"aud\": \"https://login.salesforce.com\",\n  \"exp\": 1796140800\n}\n```\n\n3. It posts the signed assertion to the token endpoint:\n\n```http\nPOST https://acme.my.salesforce.com/services/oauth2/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=<signed JWT>\n```\n\n4. Salesforce validates the signature and user, and returns an `access_token` (no refresh token for this flow). The middleware caches it until it expires.\n\nUse `https://test.salesforce.com` as the audience for sandboxes, keep `exp` short (a few minutes), and rotate the certificate before it expires.",
+  "diagramMermaid": "sequenceDiagram\n  participant U as User\n  participant A as Web app\n  participant SF as Salesforce authorization server\n  participant API as Salesforce APIs\n  U->>A: Open app\n  A->>SF: Redirect to /authorize (client_id, scope, PKCE challenge)\n  U->>SF: Log in (SSO or password + MFA) and consent\n  SF->>A: Authorization code (redirect)\n  A->>SF: Exchange code + PKCE verifier for tokens\n  SF-->>A: Access token + refresh token\n  A->>API: Call API with Bearer token",
+  "keyPoints": [
+    "**User-facing apps:** web server flow **with PKCE**, plus refresh tokens.",
+    "**System-to-system:** **JWT bearer** (certificate) or **client credentials** (run-as user).",
+    "**Device flow** for limited-input devices; **SAML bearer** and **token exchange** for SSO landscapes.",
+    "**Username-password flow:** blocked by default in newer orgs and not in External Client Apps. Migrate.",
+    "**Scopes** limit what the token can do; permissions and sharing still apply.",
+    "Token policies: lifetimes, refresh token rotation, IP restrictions."
+  ],
+  "limitsAndGotchas": "- The **JWT bearer** flow needs the user **pre-authorised** for the app, or token requests fail with `user hasn't approved this consumer`.\n- **Client credentials** tokens act as the configured run-as user; protect the secret and rotate it.\n- Implicit (user-agent) tokens appear in URLs and browser history. Avoid for new apps.\n- Login URLs differ between production, sandboxes and My Domain; misconfigured audiences or hosts are a frequent cause of failures.\n- Tokens are bearer credentials: anyone holding one can use it until it expires or is revoked.",
+  "interviewAngle": "\"Which OAuth flow would you use for X?\" is guaranteed. Classify the client first (user present? confidential server? device?), then pick the flow, then mention scopes, integration user and token policies. Bring up the username-password retirement to show you're current.",
+  "tags": [
+    "identity",
+    "oauth",
+    "integration"
+  ],
+  "followUps": [
+    {
+      "followUp": "JWT bearer or client credentials for middleware?",
+      "answer": "JWT bearer when you can manage certificates: no shared secret is transmitted and rotation is controlled. Client credentials when the client can't sign JWTs easily, accepting the need to protect and rotate a secret. Both use a dedicated, least-privilege integration user."
+    },
+    {
+      "followUp": "Why is PKCE important?",
+      "answer": "It binds the authorization code to the client that requested it, so an intercepted code can't be exchanged by someone else. It's essential for public clients (mobile, single-page apps) and good practice for all."
+    }
+  ]
+}
