@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q16",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 16,
+  "question": "Design a patient access contact centre for a health system.",
+  "summary": "Service console with patient, coverage, appointments and referrals; eligibility checks; EHR scheduling write-back; referral tracking; document reading; Omni-Channel and voice; agent self-service; authentication.",
+  "modelAnswer": "- **Console:** patient summary (demographics, identifiers, coverage, upcoming appointments, open referrals, care team).\n- **Coverage:** `MemberPlan`, `CoverageBenefit`; real-time eligibility via clearinghouse.\n- **Scheduling:** EHR calendars with write-back; slot rules; reminders with consent.\n- **Referrals:** track to completion; leakage reporting.\n- **Intake:** faxed referrals via document reader with verification.\n- **Channels:** Omni-Channel, voice, messaging, portal; **agents** for routine requests.\n- **Security:** authentication steps before PHI, call recording rules, minimum necessary access.\n- **Metrics:** abandonment, handle time, first contact resolution, referral conversion.",
+  "keyPointsToHit": [
+    "Patient summary",
+    "Eligibility",
+    "EHR scheduling",
+    "Referral tracking",
+    "Authentication"
+  ],
+  "redFlagAnswers": [
+    "Booking appointments only in Salesforce",
+    "No identity verification"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you avoid double-booking?",
+      "answer": "Read live slots at booking time and write back immediately; handle conflicts gracefully."
+    },
+    {
+      "followUp": "What's the first agent use case?",
+      "answer": "Appointment rescheduling and preparation questions, after authentication."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "omni-channel",
+    "intake"
+  ],
+  "implementation": null,
+  "concept": "patient-member-services"
+}

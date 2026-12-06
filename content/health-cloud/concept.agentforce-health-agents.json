@@ -1,0 +1,35 @@
+{
+  "slug": "agentforce-health-agents",
+  "title": "Agentforce Health agents",
+  "summary": "Healthcare agent templates and the March 2026 agents (referrals and assessments, EHR read-write, claims and coverage, rural health, epidemiology analysis, hospital operations), grounding on clinical and coverage data, guardrails, human review and safe design.",
+  "theme": "Trust and AI",
+  "order": 15,
+  "simpleExplanation": "**Agentforce Health** includes prebuilt agent templates and actions for healthcare tasks. In **March 2026** Salesforce announced six agents:\n\n| Agent | What it does (as announced) |\n|---|---|\n| **Referrals & Assessments** | Triage and route referrals, book follow-ups, suggest and prefill assessments |\n| **EHR Read-Write** | Read and write EHR data (for example athenahealth) through MuleSoft connectors: register patients, update demographics, request refills |\n| **Claims & Coverage** | Explain deductibles and costs, claim status, coverage questions |\n| **Rural Health** | Video visits, provider recruitment, offline records for remote caregivers |\n| **Epidemiology Analysis** | Lab intake, deduplication, root cause analysis for public health |\n| **Hospital Operations** | Command centre for beds, equipment and staffing |\n\n**Availability**: some templates (Home & Rural Health, Patient & Member Contact Center, Disease Surveillance) were generally available at announcement; others were planned for **June and October 2026** [verify current availability].\n\n**Safe design**\n- **Administrative, not diagnostic**: agents help with access, coverage and coordination; clinical judgement stays with clinicians.\n- **Authenticate** the person before disclosing PHI.\n- **Ground** answers on records the user is allowed to see; use the **Trust Layer** and BAA-covered features only [verify AI BAA coverage].\n- **Human in the loop** for anything clinical or adverse (denials, urgent symptoms).\n- **Escalate** on emergency or crisis keywords with a clear handoff.\n- **Test** with realistic, de-identified conversations and monitor in production.",
+  "analogy": "An Agentforce Health agent is a **well-trained front-desk assistant**: books, checks coverage, finds forms and explains bills, but always calls the nurse for anything clinical.",
+  "example": "A health plan deploys a member agent for claims status and benefits questions. It authenticates the member, reads claims via FHIR APIs, explains the deductible in plain language, and hands off to a nurse line if the member mentions chest pain. Containment and escalation rates are reviewed weekly.",
+  "diagramMermaid": "flowchart LR\n  USER[Patient or member] --> AUTH[Authenticate]\n  AUTH --> AGENT[Agentforce Health agent]\n  AGENT -->|grounded actions| DATA[(Coverage, claims, schedules, EHR)]\n  AGENT -->|clinical or urgent| HUMAN[Nurse or clinician]\n  AGENT --> TRUST[Trust Layer and audit]",
+  "keyPoints": [
+    "Templates for **referrals, EHR read-write, claims, rural health, epidemiology, hospital ops**.",
+    "**Administrative** tasks; clinical judgement stays with clinicians.",
+    "**Authenticate**, **ground**, and **escalate** safely.",
+    "Use **BAA-covered** AI features only.",
+    "Some agents GA, others rolling out during 2026."
+  ],
+  "limitsAndGotchas": "- Agent features and their BAA coverage change quickly; confirm before PHI is involved [verify].\n- Consumption pricing (Flex Credits) applies; estimate volumes.\n- Regulators increasingly scrutinise AI in coverage decisions; keep humans accountable for adverse decisions.",
+  "interviewAngle": "Pick **one agent use case**, show **authentication, grounding, guardrails and escalation**, and say what stays **human**.",
+  "tags": [
+    "healthcare",
+    "agentforce",
+    "agent-design"
+  ],
+  "followUps": [
+    {
+      "followUp": "What would you never let a healthcare agent do?",
+      "answer": "Diagnose, change treatment, make adverse coverage decisions, or disclose PHI to an unauthenticated person."
+    },
+    {
+      "followUp": "How do you measure a member service agent?",
+      "answer": "Containment and resolution rate, escalation accuracy, member satisfaction, average handle time saved, and audit of sampled conversations."
+    }
+  ]
+}

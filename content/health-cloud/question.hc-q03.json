@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q03",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 3,
+  "question": "Design the integration between Epic (or another EHR) and Agentforce Health for a care coordination program.",
+  "summary": "Pattern per data type: ADT events for admissions and discharges, batch for conditions and medications of enrolled patients, on-demand FHIR reads for labs, write-back for appointments; MuleSoft; patient matching; error handling; ownership.",
+  "modelAnswer": "**Data and patterns**\n| Data | Pattern | Mechanism |\n|---|---|---|\n| Admissions, discharges, transfers | Event (fire and forget) | HL7 v2 ADT → MuleSoft → upsert encounters |\n| Conditions, medications, allergies for enrolled patients | Batch | Bulk FHIR or nightly FHIR queries |\n| Latest labs and vitals | On-demand read | FHIR Observation via MuleSoft, not stored |\n| Appointments | Write-back | EHR scheduling API |\n\n**Identity:** enterprise MRN first, probabilistic match with a human review queue; never auto-create on a weak match.\n\n**Reliability:** idempotent upserts with external IDs, dead-letter queues, replay, monitoring dashboards, reconciliation counts.\n\n**Security:** integration user with least privilege, Named Credentials, TLS, PHI fields encrypted.\n\n**Governance:** agreed ownership per data type with the EHR team; vendor API programme and fees [verify]; change control for interface specs.",
+  "keyPointsToHit": [
+    "Pattern per data type",
+    "HL7 v2 vs FHIR",
+    "Patient matching",
+    "Idempotency and replay",
+    "Ownership agreement"
+  ],
+  "redFlagAnswers": [
+    "One nightly batch for everything",
+    "Live FHIR for list views and reports"
+  ],
+  "followUps": [
+    {
+      "followUp": "The EHR API is down. What does a coordinator see?",
+      "answer": "Stored context still works; detail panels show a clear message with a link to open the EHR; nothing blocks the workflow."
+    },
+    {
+      "followUp": "How do you test with real-looking data?",
+      "answer": "Replay de-identified ADT and FHIR samples in a masked sandbox, including edge cases like merges and corrections."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "integration",
+    "interoperability"
+  ],
+  "implementation": null,
+  "concept": "ehr-integration-fhir"
+}

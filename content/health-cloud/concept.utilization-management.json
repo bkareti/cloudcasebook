@@ -1,0 +1,35 @@
+{
+  "slug": "utilization-management",
+  "title": "Utilization management and prior authorisation",
+  "summary": "The UM lifecycle (need assessment, submission, intake, clinical review, decision and communication), care request objects, OmniStudio processes and business rules, provider-side submission, the CMS Interoperability and Prior Authorization rule, FHIR prior authorisation APIs, and SLA management.",
+  "theme": "Patient, member and provider operations",
+  "order": 11,
+  "simpleExplanation": "**Utilization management (UM)** checks that requested care is appropriate and covered before or during delivery. **Prior authorisation** is the best-known part.\n\n**Lifecycle**: need assessment → authorisation submission → intake → clinical review → decision and communication.\n\n**In Agentforce Health**\n| Area | Tools |\n|---|---|\n| Requests | **Care requests** with items for services, admissions, drugs; case-based work [verify object names for your release] |\n| Guided processes | **OmniStudio** components for intake and review |\n| Automation | **Business rules engine**, routing with Omni-Channel, timelines, peer-to-peer scheduling |\n| Payer inbound | **Prior Authorization API** (MuleSoft healthcare APIs SKU) |\n| Provider side | EMR retrieval and submission APIs (MuleSoft Direct for Health Cloud), ePA tracking |\n| Analytics | CRM Analytics template predicting **SLA breach** likelihood |\n\n**Regulation (US)**: the **CMS Interoperability and Prior Authorization final rule (CMS-0057-F)** requires impacted payers (Medicare Advantage, Medicaid and CHIP, QHP issuers on federal exchanges) to:\n- Meet operational provisions such as decision timeframes from **January 1, 2026** (72 hours expedited, 7 calendar days standard) [verify].\n- Implement **FHIR APIs**, including a **Prior Authorization API**, mostly by **January 1, 2027**.\n\nThe relevant implementation guides are HL7 **Da Vinci** (CRD, DTR, PAS).\n\n**Design points**: auto-approve clear cases with rules, route complex ones to nurses and medical directors, track **every clock**, and send decisions with reasons.",
+  "analogy": "Prior authorisation is **airport security for expensive care**: most travellers pass the scanner automatically (rules), some go to a manual check (nurse review), and a few see the supervisor (medical director), each with a strict time limit.",
+  "example": "A health plan receives authorisation requests from the provider portal, fax and the FHIR API. Rules auto-approve 40% (for example, in-network physical therapy within limits); the rest route by specialty and urgency. Nurses review against licensed clinical criteria, medical directors decide denials, and providers and members are notified within the CMS timeframes.",
+  "diagramMermaid": "flowchart LR\n  PROV[Provider: portal, fax, FHIR API] --> INTAKE[Intake and validation]\n  INTAKE --> RULES{Rules: auto-decision?}\n  RULES -->|yes| DEC[Decision]\n  RULES -->|no| NURSE[Nurse clinical review]\n  NURSE -->|approve| DEC\n  NURSE -->|possible denial| MD[Medical director]\n  MD --> DEC\n  DEC --> NOTIFY[Notify provider and member]",
+  "keyPoints": [
+    "Lifecycle: **need → submission → intake → review → decision**.",
+    "**OmniStudio**, **rules engine** and **routing** drive the process.",
+    "**FHIR Prior Authorization API** for CMS-0057-F by 2027.",
+    "Track **SLA clocks** and predict breaches.",
+    "Only qualified clinicians make **adverse decisions**."
+  ],
+  "limitsAndGotchas": "- UM features need specific permission sets and MuleSoft SKUs for APIs [verify].\n- Clinical criteria content (for example from licensed vendors) is usually integrated, not stored freely.\n- Regulatory timeframes differ by line of business and state; configure clocks per program [verify].",
+  "interviewAngle": "Walk the **lifecycle**, show **auto-decision vs human review**, and mention **CMS-0057-F** timelines and **FHIR APIs**.",
+  "tags": [
+    "healthcare",
+    "compliance",
+    "business-rules"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can an AI agent deny a prior authorisation?",
+      "answer": "No: agents and rules can approve clear cases or prepare reviews, but adverse determinations need qualified clinical reviewers, and many states and CMS rules require that."
+    },
+    {
+      "followUp": "What does CMS-0057-F require by 2027?",
+      "answer": "FHIR APIs for patient access, provider access, payer-to-payer exchange and prior authorisation for impacted payers, plus reporting of prior authorisation metrics."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q22",
+  "type": "CTA_BOARD",
+  "difficulty": "CTA",
+  "mustPrepare": false,
+  "order": 22,
+  "question": "CTA board: a merged health system and health plan (payvider) wants one Salesforce platform for patients and members. Present your architecture.",
+  "summary": "Org strategy, identity across MRNs and member IDs, EHR and claims integration, care management shared across both sides, UM and PNM for the plan, PHI and sensitive data segregation, Data 360, agents, governance, roadmap.",
+  "modelAnswer": "**1. Org strategy:** one org if processes and data sharing are intended, with strong segregation; separate orgs if legal entities, regulators or data-use restrictions require it [justify].\n\n**2. Identity:** person accounts with MRNs and member IDs as identifiers; enterprise MPI or Data 360 identity resolution; HIM-governed matching.\n\n**3. Integration:** EHR via MuleSoft (ADT events, FHIR reads, write-back); claims and enrolment via batch and APIs; FHIR APIs for CMS-0057-F on the plan side.\n\n**4. Processes:** shared care management (programs, ICM, assessments, care gaps); plan-only UM and Provider Network Management; patient access and member services consoles.\n\n**5. Trust:** BAA scope; Shield; sharing that separates plan and provider uses where required (minimum necessary, data-use agreements); sensitive categories restricted; consent.\n\n**6. Data and AI:** Data 360 unified profiles, risk and gaps; agents for access and coverage with human escalation.\n\n**7. Governance:** clinical governance for templates and assessments, UM policy committee, release management, masked sandboxes, monitoring.\n\n**8. Roadmap:** member services and care coordination → UM and FHIR APIs (regulatory date) → PNM → agents.\n\n**Risks:** patient matching, EHR API limits, regulatory change, consent complexity.",
+  "keyPointsToHit": [
+    "Org strategy with justification",
+    "Identity across MRN and member ID",
+    "Integration patterns",
+    "Segregation and minimum necessary",
+    "Roadmap tied to regulatory dates"
+  ],
+  "redFlagAnswers": [
+    "One org with everyone seeing everything",
+    "No mention of CMS deadlines or BAA"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you choose two orgs?",
+      "answer": "When legal entities, regulators or data-use agreements forbid shared access, or when release cadences and admins conflict badly."
+    },
+    {
+      "followUp": "How do provider staff avoid seeing plan-only data?",
+      "answer": "Separate record types or objects, restriction rules, permission set groups by role, and audit monitoring."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "architecture",
+    "compliance"
+  ],
+  "implementation": null,
+  "concept": null
+}

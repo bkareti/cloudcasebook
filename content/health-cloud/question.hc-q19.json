@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q19",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 19,
+  "question": "Design a member engagement platform for a Medicare Advantage plan using Data 360 and Agentforce Health.",
+  "summary": "Unified member profiles in Data 360 with zero-copy claims; console for member services; claims and coverage agent; care gaps and risk for care managers; HRAs; consent; metrics tied to star ratings.",
+  "modelAnswer": "- **Data 360:** enrolment, claims (zero copy), pharmacy, portal and contact centre data; identity resolution; calculated insights for risk and gaps.\n- **Member services:** console with coverage, benefits, claims status, PCP, care team.\n- **Agent:** authenticated claims and coverage self-service; handoff to humans and nurse line.\n- **Care management:** daily work lists, HRAs, care plans, social needs.\n- **Outreach:** consent-aware campaigns for gap closure.\n- **Trust:** BAA scope for Data 360 and agent features, minimum necessary ingestion [verify].\n- **Metrics:** containment, handle time, HRA completion, gap closure, member satisfaction and quality measures.",
+  "keyPointsToHit": [
+    "Unified profile",
+    "Zero copy for claims",
+    "Agent with handoff",
+    "Work lists from gaps and risk",
+    "Consent and BAA"
+  ],
+  "redFlagAnswers": [
+    "Copying all claims into CRM objects",
+    "Unauthenticated agent"
+  ],
+  "followUps": [
+    {
+      "followUp": "What's the first release?",
+      "answer": "Unified console for member services, then the agent for claim status, then care manager work lists."
+    },
+    {
+      "followUp": "How do you prove value?",
+      "answer": "Before-and-after handle time, containment, gap closure and satisfaction trends."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "data-360",
+    "agentforce"
+  ],
+  "implementation": "payer-member-engagement",
+  "concept": null
+}

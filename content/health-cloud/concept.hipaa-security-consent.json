@@ -1,0 +1,35 @@
+{
+  "slug": "hipaa-security-consent",
+  "title": "HIPAA, security and consent",
+  "summary": "Using Salesforce with PHI: the Business Associate Addendum and covered services, Shield Platform Encryption, Event Monitoring and Field Audit Trail, minimum necessary access and sharing, consent objects, sandboxes and data masking, and portals.",
+  "theme": "Trust and AI",
+  "order": 14,
+  "simpleExplanation": "**HIPAA basics**: covered entities (providers, plans, clearinghouses) and their business associates must protect **PHI**. Salesforce signs a **Business Associate Addendum (BAA)** for listed **HIPAA covered services**.\n\n**Rules of thumb**\n- **Only covered services** may store or process PHI; check the BAA restrictions page, because coverage varies by product and feature [verify].\n- The BAA requires customers to use **encryption** for PHI in storage, processing and transmission.\n\n**Controls**\n| Control | Use |\n|---|---|\n| **Shield Platform Encryption** | Encrypt PHI fields and files at rest |\n| **Event Monitoring** | Who viewed or exported what; detect unusual access |\n| **Field Audit Trail** | Keep field history for years |\n| **Sharing** | Private OWD, role, team and program-based access; **minimum necessary** |\n| **Restriction rules**, permission sets, field-level security | Limit sensitive data (for example behavioural health or substance use records) |\n| **Data Mask** | Masked data in sandboxes |\n| **Consent objects** | `AuthorizationFormConsent`, `ContactPointTypeConsent` and related records for permissions and preferences |\n\n**Sensitive categories**: some data has extra rules (for example US 42 CFR Part 2 for substance use disorder records, behavioural health, HIV, reproductive health) [verify jurisdiction].\n\n**Portals**: Experience Cloud users don't see patient data unless you explicitly share it; design patient, caregiver and provider portal access carefully.",
+  "analogy": "PHI on Salesforce is **medicine in a hospital pharmacy**: locked cabinets (encryption), a log of every key used (Event Monitoring), only the right staff for each drawer (sharing), and a signed contract with the pharmacy supplier (BAA).",
+  "example": "A health system encrypts diagnosis, medication and notes fields with Shield, restricts behavioural health records to a separate team with restriction rules, monitors bulk exports with Event Monitoring alerts, masks data in sandboxes, and records patient consent for text messages and caregiver access.",
+  "diagramMermaid": "flowchart TB\n  BAA[BAA: covered services only] --> PLAT[Agentforce Health org]\n  PLAT --> ENC[Shield encryption]\n  PLAT --> MON[Event Monitoring and Field Audit Trail]\n  PLAT --> SHARE[Minimum necessary sharing]\n  PLAT --> CONSENT[Consent records]\n  PLAT --> SBX[Masked sandboxes]\n  SHARE --> SENS[Extra rules for sensitive categories]",
+  "keyPoints": [
+    "Store PHI only in **BAA-covered services**.",
+    "**Shield**: encryption, monitoring, field audit trail.",
+    "**Minimum necessary** sharing; restrict sensitive categories.",
+    "Record **consent** for communications and access.",
+    "**Mask** data in sandboxes; design portals carefully."
+  ],
+  "limitsAndGotchas": "- Encryption affects search, filters, formulas and some features; test with deterministic vs probabilistic schemes [verify].\n- Integrations and AppExchange apps can move PHI outside the BAA boundary; review each one.\n- HIPAA is US law; other countries have their own health data rules (for example GDPR special category data).",
+  "interviewAngle": "Lead with the **BAA boundary**, then **encryption, monitoring, sharing and consent**, and mention **sensitive categories**.",
+  "tags": [
+    "healthcare",
+    "security",
+    "compliance"
+  ],
+  "followUps": [
+    {
+      "followUp": "A team wants to send appointment reminders through a marketing tool. What do you check?",
+      "answer": "Whether that tool is a BAA-covered service, what PHI the message contains, consent for the channel, and whether the purpose counts as treatment or marketing [verify]."
+    },
+    {
+      "followUp": "How do you limit access to substance use treatment records?",
+      "answer": "Separate record types or objects, restriction rules and permission sets for an authorised team, consent tracking for disclosures, and audit monitoring."
+    }
+  ]
+}

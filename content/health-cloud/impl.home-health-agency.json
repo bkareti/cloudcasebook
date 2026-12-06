@@ -1,0 +1,176 @@
+{
+  "slug": "home-health-agency",
+  "title": "Referral-to-visit operations for a home health agency",
+  "summary": "A home health agency automates referral intake with document reading and eligibility checks, admits patients with assessments and care plans, schedules visits with Field Service, works offline in rural areas, and monitors patients with connected devices.",
+  "industry": "Home health",
+  "scale": "Illustrative design parameters: 12 branches, 2,000 active patients, 600 clinicians, about 25,000 visits a month.",
+  "isComposite": true,
+  "order": 5,
+  "problemStatement": "Referrals arrived by fax and sat in inboxes; intake took days; scheduling was done on whiteboards; clinicians lost connectivity in rural areas.",
+  "businessContext": "A home health agency with a home health EHR for clinical documentation and billing, referral partners at several hospitals, and remote patient monitoring devices.",
+  "solution": "- **Referral intake**: faxed referrals read by Intelligent Document Reader, verified by intake staff; electronic referrals via API from hospital partners.\n- **Eligibility and benefits** checks before admission.\n- **Admission**: OmniStudio assessments, consent, care plan from templates.\n- **Scheduling** with **Field Service** by skill, territory and caregiver continuity.\n- **Mobile offline** visits with assessments and medication management; data synced to the home health EHR.\n- **Remote monitoring** devices send daily summaries; out-of-range readings create tasks for clinical managers.",
+  "landscapeDiagramMermaid": "flowchart LR\n  HOSP[Hospital referral partners] -->|e-referrals| AH[Agentforce Health]\n  FAX[Fax referrals] -->|document reader| AH\n  AH -->|eligibility| CH[(Clearinghouse)]\n  AH --> FS[Field Service scheduling]\n  FS --> MOB[Offline mobile visits]\n  MOB --> AH\n  AH -->|visit data| HHEHR[(Home health EHR)]\n  DEV[Monitoring devices] -->|daily summaries| AH",
+  "dataModelDiagramMermaid": "erDiagram\n  PERSON_ACCOUNT ||--o{ CLINICAL_SERVICE_REQUEST : referred\n  PERSON_ACCOUNT ||--o{ CARE_PLAN : has\n  WORK_ORDER ||--o{ SERVICE_APPOINTMENT : schedules\n  SERVICE_APPOINTMENT }o--|| PERSON_ACCOUNT : \"visit for\"\n  PERSON_ACCOUNT ||--o{ CARE_OBSERVATION : \"device readings\"",
+  "securityAndSharing": "- Clinicians see patients on their schedules and branch; branch managers see their branch.\n- Mobile devices managed with MDM; offline data encrypted and wiped on loss.\n- Referral partners see referral status only, not clinical details.",
+  "ldvAndPerformance": "- Device data stored as daily summaries and alerts, not raw readings.\n- Offline briefcase priming limited to each clinician's next three days of visits.\n- Completed visit records archived after transfer to the home health EHR.",
+  "governanceAndDevOps": "Clinical content (assessments, templates) governed by the clinical director; scheduling policies by operations; releases piloted at one branch before rollout.",
+  "outcomesMetrics": "Measured: referral-to-admission time, referral acceptance rate, visits per clinician per day, missed visits, travel time, hospitalisation rate for monitored patients.",
+  "lessonsLearned": "Offline priming rules needed tuning per region; caregiver continuity mattered more to patients than optimal travel time.",
+  "tags": [
+    "healthcare",
+    "field-service",
+    "intake"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "ClinicalServiceRequest",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "Priority",
+        "RequestedDate"
+      ],
+      "relationships": "Referral linked to patient and referring provider [verify object usage].",
+      "purpose": "Incoming referrals."
+    },
+    {
+      "objectName": "CarePlan",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "StartDate"
+      ],
+      "relationships": "Goals and tasks.",
+      "purpose": "Home health plan of care."
+    },
+    {
+      "objectName": "ServiceAppointment",
+      "kind": "STANDARD",
+      "keyFields": [
+        "SchedStartTime",
+        "Status",
+        "ArrivalWindowStart"
+      ],
+      "relationships": "Work order and assigned resource.",
+      "purpose": "Scheduled visits."
+    },
+    {
+      "objectName": "CareObservation",
+      "kind": "STANDARD",
+      "keyFields": [
+        "ObservedValue",
+        "ObservationStartTime"
+      ],
+      "relationships": "Linked to patient and device [verify].",
+      "purpose": "Device summaries and alerts."
+    },
+    {
+      "objectName": "Account (person account)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "PersonBirthdate",
+        "Address"
+      ],
+      "relationships": "Coverage, relationships, care plan.",
+      "purpose": "Patients and caregivers."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Electronic referrals",
+      "sourceSystem": "Hospital partners",
+      "targetSystem": "Salesforce",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Referrals should arrive without fax.",
+      "direction": "INBOUND",
+      "protocolOrApi": "REST API via MuleSoft (FHIR ServiceRequest where partners support it)",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 1,500 a month.",
+      "errorHandlingRetry": "Validation errors returned; unmatched patients to review queue.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Eligibility checks",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Clearinghouse",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Confirm coverage before admission.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "X12 270/271 via clearinghouse API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Per referral.",
+      "errorHandlingRetry": "Manual verification task on failure.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials); PHI over TLS only."
+    },
+    {
+      "name": "Visit data to home health EHR",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Home health EHR",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "The EHR documents visits and bills.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "EHR API via MuleSoft",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 25,000 visits a month.",
+      "errorHandlingRetry": "Queue and retry; daily reconciliation of visits.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials); PHI over TLS only."
+    },
+    {
+      "name": "Device summaries",
+      "sourceSystem": "Device platform",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Daily trends and alerts for clinicians.",
+      "direction": "INBOUND",
+      "protocolOrApi": "REST API via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 2,000 patients daily.",
+      "errorHandlingRetry": "Missing data creates a check-in task.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Clinical documentation",
+      "context": "Agency wanted one app for clinicians.",
+      "decision": "Visit assessments in the mobile app, synced to the home health EHR which stays the record.",
+      "optionsConsidered": [
+        "Document fully in Salesforce",
+        "Mobile capture synced to EHR"
+      ],
+      "chosenOption": "Mobile capture synced to EHR",
+      "rationale": "EHR handles regulatory documentation and billing.",
+      "tradeoffs": "Two systems to keep in sync."
+    },
+    {
+      "title": "Scheduling engine",
+      "context": "Scheduling was manual.",
+      "decision": "Field Service optimisation with continuity rules.",
+      "optionsConsidered": [
+        "Manual scheduling in calendars",
+        "Field Service optimisation"
+      ],
+      "chosenOption": "Field Service optimisation",
+      "rationale": "Handles skills, territories and travel at scale.",
+      "tradeoffs": "Tuning effort and licence cost."
+    },
+    {
+      "title": "Device data",
+      "context": "Devices send readings every few minutes.",
+      "decision": "Store daily summaries and alerts only.",
+      "optionsConsidered": [
+        "Store all readings",
+        "Summaries and alerts"
+      ],
+      "chosenOption": "Summaries and alerts",
+      "rationale": "Lower storage and less noise for clinicians.",
+      "tradeoffs": "Detailed trends viewed in the device platform."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A home health agency moved referral-to-visit operations onto Agentforce Health and Field Service: document reading and e-referrals for intake, eligibility checks, admission assessments and care plans, optimised scheduling with continuity, offline mobile visits synced to the home health EHR, and device monitoring alerts.",
+    "starStory": "Situation: referral-to-admission averaged four days and partners sent patients elsewhere. Task: get to same-day acceptance. Action: document reading with verification, automated eligibility, and an intake dashboard by branch. Result: median time to acceptance fell to six hours and referral acceptance rose 18%.",
+    "whatIdDoDifferently": "Pilot offline mobile in the most remote branch first; it exposed sync and priming issues early."
+  }
+}

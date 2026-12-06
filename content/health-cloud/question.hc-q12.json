@@ -1,0 +1,37 @@
+{
+  "slug": "hc-q12",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 12,
+  "question": "Design provider credentialing and directory management for a health plan.",
+  "summary": "Portal applications with NPI prefill, evidence records, vendor primary source verification, committee, re-credentialing cycle, networks and contracts, sync to claims, directory with attestation.",
+  "modelAnswer": "1. **Application:** portal OmniScript; NPI registry prefill; completeness checks.\n2. **Evidence:** education, licences, certifications, adverse actions, malpractice history; restricted access.\n3. **Verification:** credentialing vendor via API; results stored as evidence.\n4. **Committee:** review, decision history; re-credentialing on the required cycle [verify NCQA timelines].\n5. **Networks and contracts:** activation into networks and tiers; fee agreements.\n6. **Sync:** provider data to claims configuration with field ownership.\n7. **Directory:** search for members and agents; quarterly attestation; member-reported errors routed to provider relations.",
+  "keyPointsToHit": [
+    "Application and prefill",
+    "Primary source verification",
+    "Committee and re-credentialing",
+    "Field ownership",
+    "Directory accuracy"
+  ],
+  "redFlagAnswers": [
+    "Manual email-based applications",
+    "No re-credentialing cycle"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which system owns provider addresses?",
+      "answer": "Define per field: often the portal and PNM for practice details, claims system for payment configuration, with sync rules."
+    },
+    {
+      "followUp": "How do you measure directory accuracy?",
+      "answer": "Regular audits of samples, attestation rates and complaint trends."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "compliance"
+  ],
+  "implementation": "provider-network-credentialing",
+  "concept": null
+}

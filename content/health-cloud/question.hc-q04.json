@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q04",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 4,
+  "question": "Explain the Agentforce Health clinical data model and how it maps to FHIR.",
+  "summary": "Standard objects aligned to FHIR R4: HealthCondition, ClinicalEncounter and children, PatientImmunization, MedicationStatement, AllergyIntolerance, CodeSet and CodeSetBundle, Identifier; repeating values as child objects.",
+  "modelAnswer": "- **Aligned to FHIR R4 (v4.0.1)** with some differences.\n- **Patient** → person account (Account and Contact).\n- **Condition** → `HealthCondition`; **Encounter** → `ClinicalEncounter` plus children (diagnosis, facility, provider, reason).\n- **Immunization** → `PatientImmunization`; **AllergyIntolerance** → `AllergyIntolerance` and `PatientHealthReaction`.\n- **Coding / CodeableConcept** → `CodeSet` / `CodeSetBundle`; **Identifier** → `Identifier`.\n- FHIR's many-valued attributes become **child objects**.\n- It replaced the older **packaged EHR data model** (FHIR R1, custom objects).\n- Store the **minimum** engagement needs; EHR remains the record.",
+  "keyPointsToHit": [
+    "FHIR R4 alignment",
+    "Key objects",
+    "Child objects for repeats",
+    "Code sets",
+    "Minimum necessary"
+  ],
+  "redFlagAnswers": [
+    "Building custom objects for conditions on a new implementation",
+    "Copying the whole chart"
+  ],
+  "followUps": [
+    {
+      "followUp": "When would you still use custom objects?",
+      "answer": "For data with no standard equivalent, after checking the latest object reference."
+    },
+    {
+      "followUp": "How do you keep codes consistent?",
+      "answer": "Load standard code systems as code sets and map source codes in integration."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "data-model",
+    "interoperability"
+  ],
+  "implementation": null,
+  "concept": "clinical-data-model"
+}

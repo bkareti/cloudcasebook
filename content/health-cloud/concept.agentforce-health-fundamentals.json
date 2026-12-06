@@ -1,0 +1,34 @@
+{
+  "slug": "agentforce-health-fundamentals",
+  "title": "Agentforce Health fundamentals: healthcare CRM around the EHR",
+  "summary": "What Agentforce Health (formerly Health Cloud) is, the segments it serves (providers, payers, public health), its capabilities, how it relates to the EHR, Service Cloud and Life Sciences Cloud, and the naming change.",
+  "theme": "Foundations",
+  "order": 1,
+  "simpleExplanation": "**Agentforce Health** (formerly **Health Cloud**) is Salesforce's healthcare industry cloud. It's the **system of engagement** that runs patient and member relationships, care coordination and administrative processes. The **EHR stays the clinical system of record**.\n\n**Segments and typical use**\n| Segment | Typical use |\n|---|---|\n| **Providers** (health systems, clinics, home health) | Patient access, referrals, care coordination, care plans, outreach, contact centre |\n| **Payers** (health plans) | Member services, care management, **utilization management** (prior authorisation), **provider network management** |\n| **Public health** | Disease surveillance, case investigation, outreach |\n\n**Capabilities**\n- Person accounts for patients and members, with relationships and households.\n- **FHIR R4-aligned clinical data model** for conditions, encounters, medications and more.\n- **Integrated Care Management**: care plan templates, problems, goals, interventions, assessments, care gaps.\n- **Care programs**, benefits and coverage, scheduling, referrals.\n- **Utilization Management** and **Provider Network Management** (add-on licences for some features [verify]).\n- **Agentforce Health** agents and templates for healthcare tasks.\n\n**Built on** Service Cloud and the core platform, with OmniStudio for guided processes and MuleSoft for EHR and payer integration.\n\n**Names**: Health Cloud → **Agentforce Health**. Objects, permission sets and many Setup pages still say Health Cloud. **Life Sciences Cloud** is a separate product for pharma and medtech.",
+  "analogy": "The EHR is the **doctor's chart**; Agentforce Health is the **front office and care coordination desk** that knows the patient, their insurer, their appointments, their care plan and who needs to call them next.",
+  "example": "A regional health system uses Agentforce Health for its contact centre and care coordinators. When a patient is discharged, an EHR event creates a follow-up task and enrols them in a heart-failure care program; coordinators see conditions and medications from the EHR, run assessments and track goals; the EHR still holds the clinical notes and orders.",
+  "diagramMermaid": "flowchart LR\n  EHR[(EHR: system of record)] -->|events and FHIR| AH[Agentforce Health]\n  PAYER[(Claims and eligibility)] --> AH\n  AH --> PROV[Provider use: access, referrals, care plans]\n  AH --> PLAN[Payer use: member services, UM, networks]\n  AH --> PH[Public health: surveillance, outreach]\n  AH --> AG[Agentforce Health agents]",
+  "keyPoints": [
+    "**System of engagement** around the EHR, not an EHR.",
+    "Serves **providers, payers and public health**.",
+    "**FHIR R4-aligned** clinical data model on standard objects.",
+    "Care management, UM, provider networks, member services, agents.",
+    "Now named **Agentforce Health**; Health Cloud still appears in Setup and objects."
+  ],
+  "limitsAndGotchas": "- Some capabilities need **add-on licences** or permission set licences (for example Provider Network Management, Utilization Management) [verify].\n- It doesn't replace clinical documentation, orders, results or clinical billing in the EHR.\n- Feature names and packaging change often; confirm current licences before you design [verify].",
+  "interviewAngle": "Open with **system of engagement vs system of record**, then name the **segment** (provider or payer) and the two or three capabilities that matter for that customer.",
+  "tags": [
+    "healthcare",
+    "architecture"
+  ],
+  "followUps": [
+    {
+      "followUp": "A CIO asks whether Agentforce Health can replace Epic. What do you say?",
+      "answer": "No. It complements the EHR: the EHR keeps clinical documentation, orders and results; Agentforce Health runs engagement, coordination and administrative processes using a governed copy of clinical context."
+    },
+    {
+      "followUp": "Provider or payer: which capabilities change?",
+      "answer": "Providers focus on access, referrals and care coordination; payers add utilization management, provider network management and member services tied to coverage and claims."
+    }
+  ]
+}

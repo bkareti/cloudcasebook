@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q14",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 14,
+  "question": "Utilization management nurses keep missing expedited deadlines at weekends. How do you fix it?",
+  "summary": "Separate expedited queues, staffing coverage, clocks per line of business, early alerts and breach predictions, escalation paths, reporting.",
+  "modelAnswer": "1. **Measure:** breaches by day, line of business, request type and step.\n2. **Queues:** separate expedited queue with skills-based routing and weekend staffing.\n3. **Clocks:** correct start times (receipt, not data entry) and timeframes per line of business [verify].\n4. **Alerts:** warnings at, say, 48 of 72 hours; SLA breach predictions.\n5. **Escalation:** on-call medical director path.\n6. **Automation:** auto-approve eligible requests so nurses focus on complex ones.\n7. **Report:** weekly compliance by queue.",
+  "keyPointsToHit": [
+    "Measure first",
+    "Expedited queue",
+    "Correct clocks",
+    "Early alerts",
+    "Escalation"
+  ],
+  "redFlagAnswers": [
+    "Asking nurses to work harder",
+    "One global SLA"
+  ],
+  "followUps": [
+    {
+      "followUp": "When does the clock start?",
+      "answer": "When the request is received, including fax arrival, so intake delays count."
+    },
+    {
+      "followUp": "What evidence do regulators want?",
+      "answer": "Timestamps for receipt, decision and notification for each request."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "sla",
+    "compliance"
+  ],
+  "implementation": "payer-prior-authorization",
+  "concept": null
+}

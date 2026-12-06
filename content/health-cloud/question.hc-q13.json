@@ -1,0 +1,36 @@
+{
+  "slug": "hc-q13",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 13,
+  "question": "A customer is still on the Health Cloud managed package. Migrate now or later?",
+  "summary": "Migrate feature by feature when new capabilities, the clinical data model or ICM are needed; weigh rework cost; avoid big bang.",
+  "modelAnswer": "**Reasons to migrate**\n- New features build only on **core standard objects** (clinical data model, ICM).\n- FHIR R4 alignment eases integration.\n- Package objects lag one API version.\n\n**Reasons to wait**\n- Stable, heavily customised processes with no new needs.\n- Large rework of reports, integrations and automation.\n\n**Approach:** inventory, map with Salesforce's package-to-platform mapping, migrate **by feature** (for example care plans first), run old and new in parallel briefly, retire package pieces when unused.",
+  "keyPointsToHit": [
+    "Feature-by-feature",
+    "Mapping",
+    "Rework cost",
+    "New features only on core"
+  ],
+  "redFlagAnswers": [
+    "Big-bang migration",
+    "'Never migrate'"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which feature would you migrate first?",
+      "answer": "The one blocking new requirements, often care plans to ICM or EHR data to the clinical data model."
+    },
+    {
+      "followUp": "How do you avoid double maintenance?",
+      "answer": "Short parallel periods with clear ownership and a cut-over date per feature."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "migration"
+  ],
+  "implementation": null,
+  "concept": "managed-package-to-platform"
+}

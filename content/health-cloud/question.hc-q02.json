@@ -1,0 +1,37 @@
+{
+  "slug": "hc-q02",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 2,
+  "question": "What is Agentforce Health, and how does it relate to the EHR?",
+  "summary": "Salesforce's healthcare CRM (formerly Health Cloud): a system of engagement for patients, members, care coordination and administrative processes; the EHR remains the clinical system of record.",
+  "modelAnswer": "**Agentforce Health** (formerly Health Cloud) adds healthcare data models and processes to Service Cloud and the core platform: person accounts for patients and members, a **FHIR R4-aligned clinical data model**, **Integrated Care Management**, care programs, coverage and benefits, **Utilization Management**, **Provider Network Management** and healthcare **agents**.\n\n**Relationship to the EHR**\n- The EHR owns clinical documentation, orders, results and clinical billing.\n- Agentforce Health holds a **governed subset** of clinical context, integrated through HL7 v2 and FHIR (usually via MuleSoft), to run engagement, coordination and administration.\n- Some processes write back (for example appointments).\n\n**Segments:** providers, payers and public health; **Life Sciences Cloud** is separate.",
+  "keyPointsToHit": [
+    "Formerly Health Cloud",
+    "System of engagement vs record",
+    "FHIR R4-aligned model",
+    "Key capabilities",
+    "Segments"
+  ],
+  "redFlagAnswers": [
+    "'It replaces Epic'",
+    "Ignoring the EHR"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why do health systems buy it if they have an EHR?",
+      "answer": "EHRs are clinician-centred; engagement, contact centres, outreach, referrals and non-clinical staff workflows are easier and cheaper on a CRM."
+    },
+    {
+      "followUp": "Is it still a managed package?",
+      "answer": "No: since Summer '24 new customers get it on the core platform without the package."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "agentforce-health-fundamentals"
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "people-and-relationships",
+  "title": "Patients, members and relationships",
+  "summary": "Person accounts for patients and members, the types of people in Agentforce Health (patients, caregivers, practitioners), relationships and households, care teams, identifiers such as MRN and member ID, and duplicate management.",
+  "theme": "Foundations",
+  "order": 2,
+  "simpleExplanation": "**Patients and members are person accounts.** The FHIR **Patient** resource maps to Account and Contact, and patients are modelled as **person accounts**.\n\n**Types of people**\n| Person | How it's usually modelled |\n|---|---|\n| Patient or member | Person account |\n| Caregiver, family member | Person account or contact, linked with a **contact-contact relationship** |\n| Practitioner | Person account or contact with a `HealthcareProvider` record |\n| Facility, clinic, health plan | Business account |\n| Internal care team member | User |\n\n**Relationships**\n- **Contact-contact relationships**: caregiver, guardian, emergency contact.\n- **Account-contact relationships**: patient to clinic, member to employer group.\n- **Households** for family coverage and social context.\n- **Care team**: the people working on a patient's care. Implementations use case teams on the care plan case (older model) or care program team members [verify the current care team objects for your release].\n\n**Identifiers**\n- Store **MRN**, **member ID** and external EHR IDs as identifiers (the `Identifier` object in the clinical data model) and as **external ID fields** for upserts.\n- Several EHRs or facilities mean several MRNs per patient: plan a **master patient identity** strategy.\n\n**Duplicates**: matching rules on name, date of birth, identifiers; Data 360 identity resolution for cross-system matching.",
+  "analogy": "A patient record is the **centre of a family tree**: the patient in the middle, caregivers and family on one side, doctors and clinics on the other, and ID cards from each hospital and insurer in their wallet.",
+  "example": "An elderly patient has an MRN at two hospitals and a member ID with her health plan. Her daughter is her caregiver with permission to discuss appointments. The coordinator sees both MRNs as identifiers, the daughter as a related contact with a caregiver role, and the cardiology practice as the patient's care provider.",
+  "diagramMermaid": "flowchart TB\n  PAT[Patient person account] -->|caregiver| CG[Daughter]\n  PAT -->|member of| HH[Household]\n  PAT -->|identifiers| IDS[MRN A, MRN B, member ID]\n  PAT -->|care team| TEAM[Coordinator, PCP, cardiologist]\n  TEAM --> PRAC[Practitioner with HealthcareProvider]\n  PAT -->|seen at| CLINIC[Clinic business account]",
+  "keyPoints": [
+    "Patients and members are **person accounts**.",
+    "**Contact-contact** and **account-contact** relationships model caregivers and providers.",
+    "Store **MRN and member IDs** as identifiers and external IDs.",
+    "Plan **master patient identity** across several EHRs.",
+    "Care team design depends on the care management model you use [verify]."
+  ],
+  "limitsAndGotchas": "- Person accounts are hard to turn off once enabled; confirm the decision early.\n- Caregiver access to a portal needs explicit consent and sharing design, not just a relationship record.\n- Duplicate patients are a **patient safety** issue as well as a data quality one; involve the HIM team in matching rules.",
+  "interviewAngle": "Show **person accounts**, **relationships with roles**, and a credible **identity strategy** across several MRNs.",
+  "tags": [
+    "healthcare",
+    "data-model"
+  ],
+  "followUps": [
+    {
+      "followUp": "A patient has records in three EHRs. How do you avoid three Salesforce patients?",
+      "answer": "Match on strong identifiers and demographics, keep each MRN as an identifier on one person account, and use Data 360 identity resolution or an enterprise master patient index as the source of truth for linking."
+    },
+    {
+      "followUp": "How would you give a caregiver portal access?",
+      "answer": "A caregiver user linked by a contact-contact relationship, with recorded consent and sharing limited to what the patient authorised."
+    }
+  ]
+}

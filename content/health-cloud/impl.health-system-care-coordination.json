@@ -1,0 +1,179 @@
+{
+  "slug": "health-system-care-coordination",
+  "title": "Post-discharge care coordination for a regional health system",
+  "summary": "A health system uses Agentforce Health with its EHR to enrol discharged high-risk patients into transition-of-care programs, run care plans and assessments, track referrals and reduce readmissions, with ADT events, FHIR reads and EHR scheduling write-back.",
+  "industry": "Healthcare provider",
+  "scale": "Illustrative design parameters: 6 hospitals and 90 clinics, 1.2 million patients, about 9,000 discharges a month, 150 care coordinators.",
+  "isComposite": true,
+  "order": 1,
+  "problemStatement": "Follow-up calls after discharge depended on spreadsheets; referrals to specialists were lost; readmission penalties were rising; coordinators re-typed EHR data.",
+  "businessContext": "A regional health system with one enterprise EHR, a contact centre on Service Cloud, a population health team, and an HIE feed for outside encounters.",
+  "solution": "- **Patients** as person accounts with MRNs as identifiers; caregivers as related contacts with consent.\n- **ADT discharge events** via MuleSoft create encounters and trigger eligibility checks for **transition-of-care programs** (heart failure, COPD, pneumonia).\n- **Integrated Care Management** templates with problems, goals and interventions; tasks for calls on days 2, 7 and 30.\n- **Assessments** (readmission risk, social needs) built with OmniStudio; social needs referred to community partners.\n- **Referral tracking** until the specialist appointment; scheduling written back to the EHR.\n- Coordinators see conditions and medications from the clinical data model; latest labs via on-demand **FHIR reads**.\n- **Shield** encryption on clinical fields; Event Monitoring alerts on exports.",
+  "landscapeDiagramMermaid": "flowchart LR\n  EHR[(EHR)] -->|HL7 v2 ADT| MULE[MuleSoft]\n  MULE -->|encounters, patients| AH[Agentforce Health]\n  AH -->|FHIR read: labs| MULE\n  AH -->|book appointments| MULE\n  MULE --> EHR\n  HIE[(HIE)] -->|outside encounters| MULE\n  AH --> CC[Care coordinators and contact centre]\n  AH --> COMM[Community partner referrals]",
+  "dataModelDiagramMermaid": "erDiagram\n  PERSON_ACCOUNT ||--o{ CLINICAL_ENCOUNTER : has\n  PERSON_ACCOUNT ||--o{ HEALTH_CONDITION : has\n  CARE_PROGRAM ||--o{ CARE_PROGRAM_ENROLLEE : enrols\n  CARE_PROGRAM_ENROLLEE }o--|| PERSON_ACCOUNT : is\n  PERSON_ACCOUNT ||--o{ CARE_PLAN : has\n  CARE_PLAN ||--o{ GOAL_ASSIGNMENT : tracks\n  PERSON_ACCOUNT ||--o{ IDENTIFIER : \"MRNs\"",
+  "securityAndSharing": "- Private OWD on patients; coordinators see patients in their programs and service areas through sharing rules on program enrolment.\n- Behavioural health conditions restricted to the behavioural health team with restriction rules.\n- Clinical fields encrypted with Shield; Event Monitoring alerts on report exports over a threshold.\n- Caregiver portal access only with recorded patient consent.",
+  "ldvAndPerformance": "- Only enrolled and recently discharged patients get clinical data loaded; others keep demographics and identifiers only.\n- Encounters older than 24 months archived; labs never stored, read on demand.\n- ADT feed processed with idempotent upserts on encounter external IDs.",
+  "governanceAndDevOps": "Clinical governance board owns care plan templates and assessment content; integration changes tested with de-identified ADT replay; sandboxes masked with Data Mask.",
+  "outcomesMetrics": "Measured: share of discharges contacted within 48 hours, 30-day readmission rate for enrolled patients, referral completion rate, coordinator time spent re-typing data.",
+  "lessonsLearned": "Patient matching rules took longer than any feature; involving health information management staff early avoided duplicate patients. Coordinators adopted the tool once EHR data appeared without re-typing.",
+  "tags": [
+    "healthcare",
+    "care-management",
+    "interoperability"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "Account (person account)",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "PersonBirthdate",
+        "MRN external ID"
+      ],
+      "relationships": "Identifiers, relationships, program enrolments.",
+      "purpose": "Patients and caregivers."
+    },
+    {
+      "objectName": "ClinicalEncounter",
+      "kind": "STANDARD",
+      "keyFields": [
+        "StartDate",
+        "EndDate",
+        "Status",
+        "Category"
+      ],
+      "relationships": "Child diagnosis, facility and provider records.",
+      "purpose": "Admissions and discharges from ADT."
+    },
+    {
+      "objectName": "HealthCondition",
+      "kind": "STANDARD",
+      "keyFields": [
+        "ConditionCode",
+        "ConditionStatus",
+        "OnsetDate"
+      ],
+      "relationships": "Code set bundle for ICD-10 and SNOMED codes.",
+      "purpose": "Active problems for eligibility and care plans."
+    },
+    {
+      "objectName": "CareProgramEnrollee",
+      "kind": "STANDARD",
+      "keyFields": [
+        "CareProgramId",
+        "AccountId",
+        "Status"
+      ],
+      "relationships": "Links patient to transition-of-care program.",
+      "purpose": "Program enrolment and tracking."
+    },
+    {
+      "objectName": "CarePlan",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "StartDate",
+        "CarePlanTemplateId"
+      ],
+      "relationships": "Goal assignments and tasks.",
+      "purpose": "Each patient's transition plan."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "ADT events",
+      "sourceSystem": "EHR",
+      "targetSystem": "Salesforce",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Discharges must trigger follow-up within minutes.",
+      "direction": "INBOUND",
+      "protocolOrApi": "HL7 v2 ADT over MLLP into MuleSoft, upsert via REST",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 9,000 discharges and 40,000 ADT messages a month.",
+      "errorHandlingRetry": "Unmatched patients to an identity review queue; dead-letter queue and replay.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Latest labs and vitals",
+      "sourceSystem": "EHR",
+      "targetSystem": "Salesforce",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Coordinators need current values without storing every result.",
+      "direction": "INBOUND",
+      "protocolOrApi": "FHIR R4 Observation reads via MuleSoft API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "On demand, about 3,000 reads a day.",
+      "errorHandlingRetry": "Timeout shows 'open in EHR' link; no retry storm.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials); PHI over TLS only."
+    },
+    {
+      "name": "Appointment booking",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "EHR",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Follow-up appointments must exist in the EHR scheduling system.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "EHR scheduling API via MuleSoft",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 6,000 bookings a month.",
+      "errorHandlingRetry": "Slot conflicts returned to the user to choose again; failures logged with alert.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials); PHI over TLS only."
+    },
+    {
+      "name": "Conditions and medications",
+      "sourceSystem": "EHR",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Eligibility and care plans need active problems and medications for enrolled patients.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk FHIR export, loaded with Bulk API 2.0",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Nightly, about 150,000 rows.",
+      "errorHandlingRetry": "Row-level error file reprocessed; reconciliation counts.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Which clinical data to store",
+      "context": "Coordinators asked for 'everything in the chart'.",
+      "decision": "Store active conditions, medications, allergies and recent encounters for enrolled patients; read labs on demand.",
+      "optionsConsidered": [
+        "Store full clinical history",
+        "Store minimum context, read details on demand"
+      ],
+      "chosenOption": "Store minimum context, read details on demand",
+      "rationale": "Less PHI exposure, lower storage and simpler sync.",
+      "tradeoffs": "Detail views depend on EHR API availability."
+    },
+    {
+      "title": "Care plan system of record",
+      "context": "The EHR also has care plan features.",
+      "decision": "Transition-of-care plans run in Agentforce Health; a summary goes to the EHR as a document.",
+      "optionsConsidered": [
+        "Care plans in the EHR",
+        "Care plans in Agentforce Health"
+      ],
+      "chosenOption": "Care plans in Agentforce Health",
+      "rationale": "Non-clinical staff and community partners need to work the plan.",
+      "tradeoffs": "Clinicians see a summary in the EHR rather than the live plan."
+    },
+    {
+      "title": "Patient matching",
+      "context": "Several MRNs and an HIE feed.",
+      "decision": "Deterministic matching on enterprise MRN, then probabilistic rules with manual review queue.",
+      "optionsConsidered": [
+        "Auto-create on no match",
+        "Review queue for uncertain matches"
+      ],
+      "chosenOption": "Review queue for uncertain matches",
+      "rationale": "Duplicates are a patient safety risk.",
+      "tradeoffs": "Some events wait for human review."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A health system used Agentforce Health around its EHR to coordinate care after discharge: ADT events enrol high-risk patients into transition programs, coordinators work FHIR-aligned care plans and assessments, referrals are tracked to completion, appointments are written back to the EHR, and PHI is protected with Shield and least-privilege sharing.",
+    "starStory": "Situation: in testing, 6% of ADT messages created duplicate patients. Task: fix before go-live. Action: worked with health information management to use the enterprise MRN first, added a probabilistic match with a review queue, and replayed three months of de-identified ADT data. Result: duplicates fell below 0.1% and every uncertain match had a human decision.",
+    "whatIdDoDifferently": "Agree data ownership and matching rules with the EHR and HIM teams in week one, not after the first integration test."
+  }
+}

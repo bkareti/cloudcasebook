@@ -1,0 +1,177 @@
+{
+  "slug": "payer-member-engagement",
+  "title": "Member services and care management for a Medicare Advantage plan",
+  "summary": "A Medicare Advantage plan unifies member data in Data 360, runs a member contact centre with an Agentforce Health claims and coverage agent, and gives care managers prioritised work lists from care gaps and risk, with assessments and care plans.",
+  "industry": "Health insurance",
+  "scale": "Illustrative design parameters: 400,000 members, 2.5 million contacts a year, 180 care managers, claims warehouse with 10 years of history.",
+  "isComposite": true,
+  "order": 3,
+  "problemStatement": "Agents switched between five systems; members waited to ask simple claims questions; care managers worked from monthly spreadsheets of gaps; health risk assessments were on paper.",
+  "businessContext": "A Medicare Advantage plan with a claims platform, a cloud data warehouse, a pharmacy benefit manager, a member portal, and quality star ratings tied to revenue.",
+  "solution": "- **Data 360** unifies members from enrolment, claims (zero copy from the warehouse), portal and contact centre; identity resolution on member ID and demographics.\n- **Service console** with coverage, benefits, claims status, PCP and care team on one page.\n- **Claims & Coverage agent** for portal and voice self-service: authenticated members ask about deductibles, claim status and covered services; escalates to agents or the nurse line.\n- **Care gaps** and risk scores calculated in Data 360 from claims; care managers get daily prioritised lists.\n- **Health risk assessments** and social needs screening with OmniStudio; results drive care plan templates.\n- **Consent and preferences** respected for outreach channels.",
+  "landscapeDiagramMermaid": "flowchart LR\n  ENROL[(Enrolment)] --> D360[(Data 360)]\n  DW[(Claims warehouse)] -->|zero copy| D360\n  D360 --> AH[Agentforce Health]\n  AH --> CONSOLE[Member services console]\n  AH --> AGENT[Claims and coverage agent]\n  AH --> CM[Care manager work lists]\n  PBM[(Pharmacy benefit manager)] -->|pharmacy claims| D360\n  PORTAL[Member portal] --> AGENT",
+  "dataModelDiagramMermaid": "erDiagram\n  PERSON_ACCOUNT ||--o{ MEMBER_PLAN : enrolled_in\n  MEMBER_PLAN }o--|| PURCHASER_PLAN : product\n  PURCHASER_PLAN ||--o{ COVERAGE_BENEFIT : covers\n  PERSON_ACCOUNT ||--o{ CARE_GAP : has\n  PERSON_ACCOUNT ||--o{ CARE_PLAN : has",
+  "securityAndSharing": "- Member services see members they serve; care managers see their assigned panels.\n- Agent answers grounded only on the authenticated member's records.\n- PHI fields encrypted; Data 360 ingestion limited to BAA-covered features and minimum necessary fields [verify].",
+  "ldvAndPerformance": "- Claims stay in the warehouse and are queried via zero copy; only summaries and open gaps land in CRM objects.\n- Calculated insights refreshed nightly; work lists generated before the morning shift.",
+  "governanceAndDevOps": "Agent conversations tested with a de-identified evaluation set before each release; star-rating measure logic owned by the quality team; consent rules reviewed by compliance.",
+  "outcomesMetrics": "Measured: self-service containment, average handle time, first contact resolution, care gap closure rate, HRA completion rate, member satisfaction.",
+  "lessonsLearned": "Grounding the agent on claims needed clean claim status codes; the plan built a plain-language status mapping before the agent could explain claims well.",
+  "tags": [
+    "healthcare",
+    "data-360",
+    "agentforce"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "MemberPlan",
+      "kind": "STANDARD",
+      "keyFields": [
+        "MemberNumber",
+        "Status",
+        "EffectiveFrom"
+      ],
+      "relationships": "Links member to purchaser plan.",
+      "purpose": "Enrolment and coverage."
+    },
+    {
+      "objectName": "PurchaserPlan",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Name",
+        "PlanType"
+      ],
+      "relationships": "Coverage benefits.",
+      "purpose": "Plan products."
+    },
+    {
+      "objectName": "CoverageBenefit",
+      "kind": "STANDARD",
+      "keyFields": [
+        "BenefitType",
+        "CopayAmount",
+        "CoinsurancePercentage"
+      ],
+      "relationships": "Child of member plan or purchaser plan [verify].",
+      "purpose": "Benefits for member questions."
+    },
+    {
+      "objectName": "CareGap",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "DueDate"
+      ],
+      "relationships": "Linked to clinical measure criteria.",
+      "purpose": "Open gaps for outreach."
+    },
+    {
+      "objectName": "Assessment",
+      "kind": "STANDARD",
+      "keyFields": [
+        "AssessmentStatus",
+        "Score"
+      ],
+      "relationships": "Questions and responses.",
+      "purpose": "Health risk assessments [verify object name]."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Claims via zero copy",
+      "sourceSystem": "Claims warehouse",
+      "targetSystem": "Data 360",
+      "pattern": "DATA_VIRTUALIZATION",
+      "patternRationale": "Ten years of claims are too large to copy.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Data 360 zero-copy federation",
+      "middleware": null,
+      "frequencyVolume": "Queried nightly for insights.",
+      "errorHandlingRetry": "Query failures alert data engineering; previous day's lists kept.",
+      "securityAuth": "Warehouse service account with least privilege."
+    },
+    {
+      "name": "Enrolment updates",
+      "sourceSystem": "Enrolment system",
+      "targetSystem": "Salesforce",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Coverage must be current for service and eligibility.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Bulk API 2.0 via middleware",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Daily changes, about 5,000.",
+      "errorHandlingRetry": "Error file reprocessed; reconciliation counts.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Claim status for agent",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Claims platform",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Members need real-time claim status.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "FHIR ExplanationOfBenefit read via MuleSoft",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 8,000 a day.",
+      "errorHandlingRetry": "Agent apologises and offers handoff on timeout.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials); PHI over TLS only."
+    },
+    {
+      "name": "Pharmacy claims",
+      "sourceSystem": "Pharmacy benefit manager",
+      "targetSystem": "Data 360",
+      "pattern": "BATCH_DATA_SYNC",
+      "patternRationale": "Medication adherence measures need pharmacy data.",
+      "direction": "INBOUND",
+      "protocolOrApi": "Secure file transfer into Data 360",
+      "middleware": null,
+      "frequencyVolume": "Daily file.",
+      "errorHandlingRetry": "File validation; rejects reported to the PBM.",
+      "securityAuth": "SFTP with key-based auth; encrypted files."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Where to compute care gaps",
+      "context": "Gap logic is complex and measure-specific.",
+      "decision": "Compute in Data 360 from claims, write open gaps to CRM.",
+      "optionsConsidered": [
+        "Flow in Salesforce",
+        "Data 360 calculated insights",
+        "External quality engine"
+      ],
+      "chosenOption": "Data 360 calculated insights",
+      "rationale": "Uses claims at scale and feeds activation directly.",
+      "tradeoffs": "Data engineering skills needed; measure logic must be validated by quality team."
+    },
+    {
+      "title": "Agent scope",
+      "context": "Business wanted the agent to handle prior authorisation questions too.",
+      "decision": "Start with claims status, deductibles and covered services; add others later.",
+      "optionsConsidered": [
+        "Broad scope at launch",
+        "Narrow scope, then expand"
+      ],
+      "chosenOption": "Narrow scope, then expand",
+      "rationale": "Clean data and lower risk at launch.",
+      "tradeoffs": "Some questions still go to human agents."
+    },
+    {
+      "title": "HRA channel",
+      "context": "Paper HRAs had low completion.",
+      "decision": "Digital HRA in the portal plus agent-assisted phone completion.",
+      "optionsConsidered": [
+        "Paper only",
+        "Portal only",
+        "Portal plus assisted phone"
+      ],
+      "chosenOption": "Portal plus assisted phone",
+      "rationale": "Reaches members who don't use the portal.",
+      "tradeoffs": "More staff time for assisted calls."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A Medicare Advantage plan unified members in Data 360, gave member services one console, launched an authenticated claims and coverage agent, and gave care managers daily work lists from claims-based care gaps and risk, with digital health risk assessments feeding care plans.",
+    "starStory": "Situation: the agent gave confusing answers about pended claims. Task: fix within the pilot. Action: mapped 140 claim status codes to 12 plain-language explanations and grounded the agent on them, with handoff for ambiguous cases. Result: containment for claims questions rose from 38% to 61% and complaints dropped.",
+    "whatIdDoDifferently": "Fix data semantics (status codes, benefit descriptions) before building the agent, not after."
+  }
+}

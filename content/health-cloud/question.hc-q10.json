@@ -1,0 +1,36 @@
+{
+  "slug": "hc-q10",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 10,
+  "question": "Explain Integrated Care Management.",
+  "summary": "Care plans on core standard objects aligned to FHIR R4: PGI library, care plan templates, care plans, goal assignments, action plan templates for tasks, care episodes; replaces the packaged care plan model.",
+  "modelAnswer": "- **PGI library**: reusable problems, goals and interventions.\n- **CarePlanTemplate** (Draft, Published, Inactive) defines standard plans.\n- **CarePlan** instantiated per patient; **GoalAssignment** tracks goals.\n- **Action plan templates** create intervention tasks linked to condition, goal or plan.\n- **CareEpisode** for episodes of care; medication management objects for reconciliation and therapy review.\n- Built on **core**, no package dependency; new features only here.",
+  "keyPointsToHit": [
+    "PGI",
+    "Template → plan",
+    "Goals and tasks",
+    "Core, FHIR R4",
+    "Replaces packaged model"
+  ],
+  "redFlagAnswers": [
+    "Care plan as a Case record type on a new build"
+  ],
+  "followUps": [
+    {
+      "followUp": "Who should own templates?",
+      "answer": "A clinical governance group, with versioning and publishing."
+    },
+    {
+      "followUp": "How do you report outcomes?",
+      "answer": "Goal status and task completion by program and template, combined with clinical measures."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "care-management"
+  ],
+  "implementation": null,
+  "concept": "integrated-care-management"
+}

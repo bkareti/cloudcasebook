@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q11",
+  "type": "SCENARIO",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 11,
+  "question": "Your health system wants an AI agent to answer patients 24/7. How do you scope and design it safely?",
+  "summary": "Start with administrative use cases; authenticate; ground on allowed records; guardrails and escalation for clinical or urgent topics; BAA coverage; testing and monitoring; humans accountable.",
+  "modelAnswer": "**Scope (start narrow):** appointment booking and rescheduling, directions and preparation instructions, bill and coverage questions, refill requests routed to staff.\n\n**Out of scope:** diagnosis, triage decisions, medication changes.\n\n**Design**\n1. **Authenticate** before any PHI.\n2. **Ground** on the patient's own records through actions (scheduling, coverage, EHR read via MuleSoft).\n3. **Guardrails**: detect urgent symptoms and crisis language → immediate handoff with clear instructions (for example to call emergency services).\n4. **Trust Layer**, BAA-covered AI features only [verify].\n5. **Test** with de-identified conversation sets, red-team prompts, clinical review of responses.\n6. **Monitor** containment, escalations, sampled transcripts; clinical safety committee owns changes.",
+  "keyPointsToHit": [
+    "Administrative scope",
+    "Authentication",
+    "Grounding",
+    "Escalation guardrails",
+    "Testing and monitoring"
+  ],
+  "redFlagAnswers": [
+    "Letting the agent give medical advice",
+    "No authentication"
+  ],
+  "followUps": [
+    {
+      "followUp": "Which March 2026 agents would you look at?",
+      "answer": "Referrals & Assessments and EHR Read-Write for providers; Claims & Coverage for payers [verify availability]."
+    },
+    {
+      "followUp": "How do you handle a patient describing chest pain?",
+      "answer": "Stop, give emergency guidance per protocol, hand off to a nurse line, and log it."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "agentforce",
+    "agent-design"
+  ],
+  "implementation": null,
+  "concept": "agentforce-health-agents"
+}

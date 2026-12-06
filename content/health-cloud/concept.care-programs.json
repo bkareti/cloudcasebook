@@ -1,0 +1,34 @@
+{
+  "slug": "care-programs",
+  "title": "Care programs and enrolment",
+  "summary": "The care program data model: programs, enrollees, eligibility rules and criteria, products, providers, team members, goals and campaigns, and how providers, payers and patient support programs use it.",
+  "theme": "Care management",
+  "order": 9,
+  "simpleExplanation": "A **care program** is an organised service for a group of people: a heart-failure transition program, a maternity program, a diabetes coaching program, or a patient support program for a therapy.\n\n**Data model**\n| Object | Purpose |\n|---|---|\n| `CareProgram` | The program itself, with dates and status |\n| `CareProgramEnrollee` | A person enrolled, linked to their person account |\n| `CareProgramEligibilityRule` + enrolment eligibility criteria | Who can enrol |\n| `CareProgramProduct`, `CareProgramEnrolleeProduct` | Products or services in the program (for example a medication) |\n| `CareProgramProvider` | Providers delivering the program |\n| `CareProgramTeamMember` | Internal team on the program |\n| `CareProgramGoal` | Program-level goals |\n| `CareProgramCampaign` | Links campaigns for recruitment |\n\n**Lifecycle**: identify eligible people (often from Data 360 segments) → invite → consent and enrol → care plan and tasks → track goals → graduate or disenrol.\n\n**Program vs care plan**: the **program** is the service and population; the **care plan** is one person's plan within it.",
+  "analogy": "A care program is a **school course**: it has a syllabus, entry requirements, teachers and enrolled students; each student's **care plan** is their personal study plan within the course.",
+  "example": "A health system runs a 30-day post-discharge heart-failure program. ADT discharges with a heart-failure diagnosis are checked against eligibility rules, enrolled with consent, given a care plan from the program's template, and called by program nurses on days 2, 7 and 14.",
+  "diagramMermaid": "erDiagram\n  CARE_PROGRAM ||--o{ CARE_PROGRAM_ENROLLEE : enrols\n  CARE_PROGRAM ||--o{ CARE_PROGRAM_ELIGIBILITY_RULE : \"eligibility\"\n  CARE_PROGRAM ||--o{ CARE_PROGRAM_PROVIDER : \"delivered by\"\n  CARE_PROGRAM ||--o{ CARE_PROGRAM_TEAM_MEMBER : staffed_by\n  CARE_PROGRAM_ENROLLEE }o--|| PERSON_ACCOUNT : is\n  CARE_PROGRAM_ENROLLEE ||--o{ CARE_PLAN : \"personal plan\"",
+  "keyPoints": [
+    "**Program** = service for a population; **care plan** = one person's plan.",
+    "**Eligibility rules** and criteria decide enrolment.",
+    "Programs link **products, providers, team members and goals**.",
+    "Recruit with **segments and campaigns**; record **consent**.",
+    "Track enrolment, engagement and outcomes per program."
+  ],
+  "limitsAndGotchas": "- Eligibility often depends on clinical or claims data that must be current; schedule refreshes.\n- Patient support programs funded by manufacturers have strict **privacy and anti-kickback** constraints; involve compliance [verify].\n- Avoid one program per clinic; use program sites or providers instead.",
+  "interviewAngle": "Separate **program vs plan**, show **eligibility → enrolment → plan**, and how you'd **measure outcomes**.",
+  "tags": [
+    "healthcare",
+    "care-management"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you find eligible patients?",
+      "answer": "Segments from Data 360 or clinical rules on conditions and encounters, checked against eligibility criteria before inviting."
+    },
+    {
+      "followUp": "What do you report for a program?",
+      "answer": "Enrolment rate, engagement, goal attainment, and outcome measures such as readmissions, compared with a baseline."
+    }
+  ]
+}

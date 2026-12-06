@@ -1,0 +1,37 @@
+{
+  "slug": "hc-q08",
+  "type": "DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 8,
+  "question": "Design a chronic care management program for diabetes on Agentforce Health.",
+  "summary": "Care program with eligibility, recruitment from segments, consent, assessments, care plan template with PGI, tasks, goals, care gaps, outreach, outcome reporting.",
+  "modelAnswer": "**Program:** `CareProgram` with eligibility rules (diagnosis codes, HbA1c threshold), team members and goals.\n\n**Recruitment:** Data 360 segment of eligible members → outreach with consent → `CareProgramEnrollee`.\n\n**Assessment:** HRA and diabetes self-management assessment (OmniStudio); social needs screening.\n\n**Care plan:** template with problems (uncontrolled glucose), goals (HbA1c target, eye exam, foot exam), interventions (education calls, nutrition referral, medication review) → tasks from action plan templates.\n\n**Care gaps:** eye exam and HbA1c test gaps from claims and EHR; outreach and evidence to close them.\n\n**Monitoring:** HbA1c results via EHR or lab feeds; device glucose summaries if available.\n\n**Reporting:** enrolment, engagement, goal attainment, gap closure, outcomes vs baseline.",
+  "keyPointsToHit": [
+    "Program and eligibility",
+    "Recruitment with consent",
+    "Assessment to care plan",
+    "Care gaps",
+    "Outcomes"
+  ],
+  "redFlagAnswers": [
+    "One care plan template per nurse",
+    "No outcome measures"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where do HbA1c values come from?",
+      "answer": "EHR or lab feeds into the clinical data model for enrolled patients, or claims-based evidence of testing."
+    },
+    {
+      "followUp": "How do you prioritise who to call?",
+      "answer": "Risk scores and open gaps calculated in Data 360, refreshed daily."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "care-management"
+  ],
+  "implementation": null,
+  "concept": "integrated-care-management"
+}

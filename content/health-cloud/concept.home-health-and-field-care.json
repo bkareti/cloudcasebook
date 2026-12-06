@@ -1,0 +1,34 @@
+{
+  "slug": "home-health-and-field-care",
+  "title": "Home health and care in the field",
+  "summary": "Home health intake, eligibility and scheduling visits with Field Service, mobile offline assessments, medication management at home, remote monitoring devices, and the home and rural health agents.",
+  "theme": "Patient, member and provider operations",
+  "order": 13,
+  "simpleExplanation": "**Home health** delivers care where the patient lives: nursing visits, therapy, infusion, hospice support.\n\n**Process**\n| Step | Tools |\n|---|---|\n| **Referral intake** | Faxed or electronic referrals, document reader, eligibility check |\n| **Admission** | Assessments, consent, care plan |\n| **Scheduling** | **Field Service** for visits by skill, territory and continuity of caregiver |\n| **Visit** | **Mobile app with offline** assessments and notes; medication management |\n| **Monitoring** | Remote devices (for example blood pressure cuffs) registered to the patient |\n| **Hand-off** | Clinical documentation to the home health EHR; billing in the agency's system |\n\n**Agents**: Salesforce's home and rural health agent templates help with scheduling, video visits and service suggestions; quotes for services can be shared for patient approval [verify current template names].\n\n**Design considerations**: visits in areas without signal (offline priming), caregiver continuity, travel time, visit verification rules (for example electronic visit verification for Medicaid services) [verify].",
+  "analogy": "Home health scheduling is a **delivery route** where the parcels are nurses: the right skills to the right homes, in a sensible order, with the same nurse as last time where possible.",
+  "example": "A home health agency receives a hospital referral, checks eligibility, admits the patient with an assessment, and schedules three nursing visits a week with Field Service. Nurses complete assessments offline in rural areas; a blood pressure cuff sends readings; out-of-range readings create a task for the clinical manager.",
+  "diagramMermaid": "flowchart LR\n  REF[Hospital referral] --> ELIG[Eligibility and intake]\n  ELIG --> ADM[Admission assessment and care plan]\n  ADM --> FS[Field Service scheduling]\n  FS --> VISIT[Offline mobile visit]\n  DEV[Remote monitoring device] --> ALERT[Out-of-range task]\n  VISIT --> EHR[(Home health EHR)]\n  ALERT --> ADM",
+  "keyPoints": [
+    "Home health = **intake, admission, scheduling, visits, monitoring**.",
+    "**Field Service** schedules visits by skill and territory.",
+    "**Offline mobile** assessments for low-connectivity areas.",
+    "**Remote devices** create tasks for out-of-range readings.",
+    "Clinical documentation and billing often stay in the agency's EHR."
+  ],
+  "limitsAndGotchas": "- Offline data on devices is PHI; use mobile device management and app security policies.\n- Device data volume can be large; store summaries and alerts, not every reading.\n- Visit verification and billing rules vary by payer and state [verify].",
+  "interviewAngle": "Cover **intake to visit**, **offline** and **device alerts**, and where the **EHR boundary** sits.",
+  "tags": [
+    "healthcare",
+    "field-service"
+  ],
+  "followUps": [
+    {
+      "followUp": "A nurse loses signal during a visit. What happens?",
+      "answer": "The mobile app works offline with primed records; data syncs when signal returns, with conflict handling for anything edited centrally."
+    },
+    {
+      "followUp": "Would you store every device reading?",
+      "answer": "No: aggregate or store readings that matter (alerts, daily summaries) and keep raw streams in the device platform."
+    }
+  ]
+}

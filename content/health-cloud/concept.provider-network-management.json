@@ -1,0 +1,35 @@
+{
+  "slug": "provider-network-management",
+  "title": "Provider network management: recruiting, credentialing and contracting",
+  "summary": "Provider data model (HealthcareProvider, NPI, specialties, taxonomies, facilities), provider applications and credentialing, primary source verification, networks and tiers, contracts and fee agreements, provider search and directory accuracy.",
+  "theme": "Patient, member and provider operations",
+  "order": 12,
+  "simpleExplanation": "**Provider Network Management** helps payers (and provider groups) bring providers into networks and keep their data accurate. It's an **add-on licence** [verify].\n\n**Provider data**\n| Object | Purpose |\n|---|---|\n| `HealthcareProvider` | Business details of a practitioner or organisation |\n| `HealthcareProviderNpi` | NPI numbers |\n| `HealthcareProviderSpecialty`, `HealthcareProviderTaxonomy` | Specialties and taxonomy codes |\n| `HealthcarePractitionerFacility` | Where a practitioner works |\n| `HealthcarePayerNetwork`, `HealthcareFacilityNetwork` | Networks and participation |\n\n**Recruiting and credentialing**\n- `IndividualApplication` and `ApplicationCase` for applications.\n- `PersonEducation`, `BusinessLicense`, `CareProviderAdverseAction`, board certifications for evidence.\n- **Primary source verification** through credentialing vendors; NPI registry look-ups reduce manual entry.\n- Credentialing committee decision, then network activation.\n\n**Contracting**: contract payment agreements and fee schedules (for example fee-for-service, capitation, bundled care) [verify object names].\n\n**Directory**: provider search for members and agents; directory accuracy is a regulatory requirement in many markets (for example the US No Surprises Act) [verify].",
+  "analogy": "It's a **hotel chain's partner programme**: hotels apply, inspectors check their licences and reviews (credentialing), they sign a rate agreement (contract), and they appear in the booking app (directory) only while their details are correct.",
+  "example": "A health plan replaces spreadsheet credentialing. Providers apply on a portal; NPI data prefills the application; a credentialing vendor verifies licences and sanctions; the committee approves; network management activates the provider in the right networks and tiers; the directory updates, and a quarterly attestation campaign keeps data current.",
+  "diagramMermaid": "flowchart LR\n  APP[Provider applies on portal] --> NPI[NPI registry prefill]\n  NPI --> CRED[Credentialing and primary source verification]\n  CRED --> COMM[Credentialing committee]\n  COMM --> NET[Network and tier activation]\n  NET --> CONTRACT[Contract and fee schedule]\n  NET --> DIR[Provider directory and search]\n  DIR -->|attestation| APP",
+  "keyPoints": [
+    "`HealthcareProvider` plus NPI, specialty, taxonomy and facility objects.",
+    "**Applications, evidence and primary source verification** for credentialing.",
+    "**Networks, tiers, contracts** and fee agreements.",
+    "**Directory accuracy** with regular attestation.",
+    "Usually an **add-on licence**."
+  ],
+  "limitsAndGotchas": "- Credentialing standards (for example NCQA) set timelines and re-credentialing cycles; model them explicitly [verify].\n- Provider data comes from many sources; define the **golden record** and survivorship rules.\n- Older implementations use Vlocity Health and Insurance package objects; check which model an org uses.",
+  "interviewAngle": "Show the **application → credentialing → network → contract → directory** chain, and how you'd keep **directory data accurate**.",
+  "tags": [
+    "healthcare",
+    "data-model",
+    "compliance"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you keep the directory accurate?",
+      "answer": "Quarterly attestation campaigns through the provider portal, automated checks against NPI and licence data, and member-reported inaccuracies routed to provider relations."
+    },
+    {
+      "followUp": "Where does primary source verification happen?",
+      "answer": "Usually in a credentialing verification organisation or vendor integrated through APIs, with results stored as evidence on the application."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "slug": "hc-q21",
+  "type": "TRADE_OFF",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 21,
+  "question": "Care plans in the EHR or in Agentforce Health?",
+  "summary": "Depends on who works the plan: clinician-only plans in the EHR; multidisciplinary, non-clinical and community work in Agentforce Health with a summary back to the EHR.",
+  "modelAnswer": "| Factor | EHR care plan | Agentforce Health care plan |\n|---|---|---|\n| Users | Clinicians | Coordinators, social workers, community partners, payers |\n| Tasks and outreach | Limited | ✔ Tasks, programs, campaigns, agents |\n| Clinical documentation | ✔ | Summary only |\n| Cross-organisation work | Hard | ✔ Portals and sharing |\n\n**Typical choice:** coordination plans (transitions, chronic care management, social needs) in Agentforce Health; **summary written back** to the EHR so clinicians see it.",
+  "keyPointsToHit": [
+    "Who works the plan",
+    "Clinical vs coordination",
+    "Summary back to EHR",
+    "Avoid two live copies"
+  ],
+  "redFlagAnswers": [
+    "Two live editable copies with no owner"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do clinicians see the Salesforce plan?",
+      "answer": "A summary document or embedded view in the EHR, refreshed on change."
+    },
+    {
+      "followUp": "What about payer care plans?",
+      "answer": "Payers typically run them in Agentforce Health since they don't have an EHR."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "care-management",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "integrated-care-management"
+}

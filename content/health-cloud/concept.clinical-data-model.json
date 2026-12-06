@@ -1,0 +1,35 @@
+{
+  "slug": "clinical-data-model",
+  "title": "The FHIR R4-aligned clinical data model",
+  "summary": "Standard objects for conditions, encounters, medications, immunizations, observations and procedures, how they map to FHIR R4 resources, code sets and identifiers, child objects for repeating values, and keeping the EHR as the system of record.",
+  "theme": "Clinical data and interoperability",
+  "order": 4,
+  "simpleExplanation": "**The clinical data model** is a set of **standard objects** that store clinical context, aligned to **FHIR R4 (v4.0.1)**, with some Salesforce-specific differences.\n\n**Examples of mappings**\n| FHIR resource | Salesforce object(s) |\n|---|---|\n| Patient | Account and Contact (person account) |\n| Condition | `HealthCondition` |\n| Encounter | `ClinicalEncounter` plus children such as diagnosis, facility, provider and reason |\n| AllergyIntolerance | `AllergyIntolerance` and `PatientHealthReaction` |\n| Immunization | `PatientImmunization` |\n| Medication statements and requests | `MedicationStatement`, `MedicationRequest` |\n| Coding / CodeableConcept | `CodeSet` / `CodeSetBundle` |\n| Identifier | `Identifier` |\n| CarePlan | `CarePlan` and related objects |\n\n**How it differs from FHIR**\n- FHIR allows **many values** for an attribute; Salesforce uses **child objects** with a lookup to the parent.\n- `Identifier` and code set objects have **extra fields** for platform features.\n\n**Principles**\n- **Bring only what engagement needs**: active conditions, recent encounters, medications, allergies. Not every note and lab.\n- Clinical data from the EHR is usually **read-only** in Salesforce; the EHR stays the source of truth.\n- Load **code sets** (ICD-10, SNOMED CT, LOINC, RxNorm, CPT) so records reference standard codes [verify licensing for code systems].",
+  "analogy": "The clinical data model is a **summary sheet stapled to the front of the chart**: the same headings as the full chart (FHIR), only the facts the coordinator needs, and the full chart stays in medical records.",
+  "example": "A health system loads active problems (`HealthCondition`), the last 12 months of encounters, current medications and allergies for patients in care programs. Care coordinators filter by condition codes for outreach, and a risk model uses encounter counts. Notes and imaging stay in the EHR, reachable through a link.",
+  "diagramMermaid": "erDiagram\n  PERSON_ACCOUNT ||--o{ HEALTH_CONDITION : has\n  PERSON_ACCOUNT ||--o{ CLINICAL_ENCOUNTER : has\n  CLINICAL_ENCOUNTER ||--o{ CLINICAL_ENCOUNTER_DIAGNOSIS : records\n  PERSON_ACCOUNT ||--o{ MEDICATION_STATEMENT : takes\n  PERSON_ACCOUNT ||--o{ PATIENT_IMMUNIZATION : received\n  HEALTH_CONDITION }o--|| CODE_SET_BUNDLE : coded_by\n  PERSON_ACCOUNT ||--o{ IDENTIFIER : identified_by",
+  "keyPoints": [
+    "**Standard objects** aligned to **FHIR R4**.",
+    "Repeating FHIR values become **child objects**.",
+    "**Code sets** hold standard terminologies.",
+    "Load the **minimum clinical context** engagement needs.",
+    "EHR remains the **system of record**; Salesforce copies are usually read-only."
+  ],
+  "limitsAndGotchas": "- Clinical data volumes grow fast (encounters, observations): plan **LDV**, retention and archiving.\n- Storing clinical data increases **PHI exposure**; encrypt and restrict fields.\n- Mapping is never perfectly 1:1; document transformations and what you drop.",
+  "interviewAngle": "Name a few **objects and their FHIR resources**, explain **child objects**, and state **what you'd store and why**.",
+  "tags": [
+    "healthcare",
+    "data-model",
+    "interoperability"
+  ],
+  "followUps": [
+    {
+      "followUp": "Would you load all lab results into Salesforce?",
+      "answer": "Usually not: load summaries or the results that drive engagement (for example HbA1c for a diabetes program), and link to the EHR for the rest."
+    },
+    {
+      "followUp": "How do you represent a condition coded in both ICD-10 and SNOMED?",
+      "answer": "Through a code set bundle that groups several code set entries for the same concept."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "integrated-care-management",
+  "title": "Integrated Care Management: care plans, goals and interventions",
+  "summary": "Care plan templates with problems, goals and interventions (PGI), instantiating care plans, goal tracking, action plan templates for tasks, care episodes, medication management, and building care management on standard objects.",
+  "theme": "Care management",
+  "order": 7,
+  "simpleExplanation": "**Integrated Care Management (ICM)** is the care plan solution on **core standard objects**, aligned to FHIR R4. Salesforce builds new care management features only on ICM, not on the older packaged care plan model.\n\n**Building blocks**\n| Object or tool | Purpose |\n|---|---|\n| **PGI library** | Reusable **problems, goals and interventions** |\n| `CarePlanTemplate` (Draft, Published, Inactive) | Standard plan for a condition or program |\n| `CarePlan` | A patient's instantiated plan |\n| `GoalAssignment` | Goals in the plan, with progress |\n| **Action plan templates** | Generate intervention **tasks** linked to the condition, goal or plan |\n| `CareEpisode` | An episode of care, such as a post-surgery period |\n| Medication management objects | Medication reconciliation and therapy review |\n\n**Flow**\n1. Clinical lead designs templates from the PGI library.\n2. Coordinator assesses the patient and **instantiates** a care plan from a template.\n3. Tasks are created from action plan templates and assigned to the care team.\n4. Goals are tracked; the plan is revised as conditions change.\n\n**Design tips**\n- Keep templates **standard and few**; personalise per patient, not per template.\n- Link plans to **conditions** from the clinical data model.\n- Use **reports on goals and tasks** for program outcomes.",
+  "analogy": "A care plan template is a **recipe card**; the care plan is the **meal cooked for one person**, adjusted for their allergies; the tasks are the **cooking steps** handed to each cook in the kitchen.",
+  "example": "A payer's diabetes management template has problems (uncontrolled HbA1c), goals (HbA1c under 8% in six months, daily glucose checks) and interventions (education calls, nutrition referral, medication review). A nurse instantiates it for a member; tasks go to the nurse and a dietitian; goal progress feeds program reports.",
+  "diagramMermaid": "flowchart LR\n  PGI[PGI library] --> TPL[Care plan template]\n  TPL -->|instantiate| CP[Patient care plan]\n  CP --> GOAL[Goal assignments]\n  CP --> TASK[Tasks from action plan templates]\n  COND[Health conditions] --> CP\n  GOAL -->|progress| REV[Review and revise]\n  REV --> CP",
+  "keyPoints": [
+    "ICM runs on **core standard objects**; the packaged model gets no new features.",
+    "**PGI library** → **templates** → **patient care plans**.",
+    "**Action plan templates** create intervention tasks.",
+    "Track **goals**, link to **conditions**.",
+    "Keep templates **few and standard**."
+  ],
+  "limitsAndGotchas": "- Template sprawl (one per clinician) kills reporting; govern templates centrally.\n- Care plans in Salesforce and in the EHR can diverge; decide which is authoritative for each part.\n- Task volumes grow quickly; plan queues, assignment and archiving.",
+  "interviewAngle": "Walk through **PGI → template → plan → tasks → goals**, and say **who owns the care plan** relative to the EHR.",
+  "tags": [
+    "healthcare",
+    "care-management"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you stop every nurse creating their own template?",
+      "answer": "A clinical governance group owns templates, publishes them with versioning, and nurses personalise individual plans instead."
+    },
+    {
+      "followUp": "Where do medication reviews fit?",
+      "answer": "Medication management objects support reconciliation and therapy review, and their resulting tasks attach to the care plan."
+    }
+  ]
+}

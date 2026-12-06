@@ -1,0 +1,36 @@
+{
+  "slug": "hc-q15",
+  "type": "CONCEPTUAL",
+  "difficulty": "FOUNDATION",
+  "mustPrepare": false,
+  "order": 15,
+  "question": "How are patients, caregivers and practitioners modelled?",
+  "summary": "Patients and members as person accounts; caregivers via contact-contact relationships; practitioners as person accounts or contacts with HealthcareProvider; facilities and plans as business accounts; identifiers for MRNs and member IDs.",
+  "modelAnswer": "- **Patients and members:** person accounts (FHIR Patient → Account and Contact).\n- **Caregivers and family:** related contacts with roles (contact-contact relationships).\n- **Practitioners:** person account or contact plus `HealthcareProvider`, NPI, specialties.\n- **Facilities, clinics, plans, employers:** business accounts.\n- **Identifiers:** MRN, member ID and source IDs as identifiers and external IDs.\n- **Households** for family coverage.",
+  "keyPointsToHit": [
+    "Person accounts",
+    "Relationships with roles",
+    "HealthcareProvider",
+    "Identifiers"
+  ],
+  "redFlagAnswers": [
+    "Patients as leads",
+    "No identifier strategy"
+  ],
+  "followUps": [
+    {
+      "followUp": "Can a caregiver see the patient's portal?",
+      "answer": "Only with consent and explicit sharing design."
+    },
+    {
+      "followUp": "Where do several MRNs go?",
+      "answer": "As identifiers on one person account, matched carefully."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "people-and-relationships"
+}

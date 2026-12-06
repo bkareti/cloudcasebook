@@ -1,0 +1,37 @@
+{
+  "slug": "hc-q18",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 18,
+  "question": "A business team wants to send appointment reminders and health tips by SMS to all patients. What do you check?",
+  "summary": "Purpose (treatment vs marketing), PHI in the message, BAA coverage of the channel, consent and opt-out (including TCPA in the US), sensitive categories, minimum necessary content.",
+  "modelAnswer": "1. **Purpose:** appointment reminders are usually treatment communications; health tips might be marketing depending on content and funding [verify].\n2. **Content:** minimum necessary; avoid sensitive details (for example \"your oncology appointment\").\n3. **Channel coverage:** is the messaging tool a BAA-covered service? [verify]\n4. **Consent:** channel consent and opt-out recorded (`ContactPointTypeConsent`); telemarketing and SMS rules (for example TCPA in the US) [verify].\n5. **Sensitive categories:** exclude or adapt for behavioural health, substance use and similar records.\n6. **Audit:** log what was sent to whom.",
+  "keyPointsToHit": [
+    "Purpose",
+    "Minimum necessary content",
+    "BAA coverage",
+    "Consent and opt-out",
+    "Sensitive categories"
+  ],
+  "redFlagAnswers": [
+    "Sending diagnosis details by SMS",
+    "Ignoring consent"
+  ],
+  "followUps": [
+    {
+      "followUp": "Who decides treatment vs marketing?",
+      "answer": "Privacy and compliance officers, with documented rules."
+    },
+    {
+      "followUp": "How do you store channel consent?",
+      "answer": "Consent records per contact point and purpose, checked before every send."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "compliance"
+  ],
+  "implementation": null,
+  "concept": "hipaa-security-consent"
+}

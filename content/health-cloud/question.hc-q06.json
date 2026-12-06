@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q06",
+  "type": "CONCEPTUAL",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 6,
+  "question": "How would you use Salesforce to store PHI in a HIPAA-compliant way?",
+  "summary": "BAA covering the services used; only covered services hold PHI; Shield encryption, Event Monitoring, Field Audit Trail; minimum necessary sharing; consent; masked sandboxes; review integrations and apps.",
+  "modelAnswer": "1. **BAA**: sign it and confirm **which services and features are covered**; keep PHI out of anything else [verify].\n2. **Encryption**: Shield Platform Encryption for PHI fields and files; TLS in transit.\n3. **Access**: private OWD, minimum necessary sharing, restriction rules for sensitive categories, field-level security.\n4. **Monitoring**: Event Monitoring for views, exports and API use; Field Audit Trail for long history.\n5. **Consent**: record communication preferences and authorisations.\n6. **Non-production**: masked sandboxes.\n7. **Ecosystem**: review AppExchange apps, integrations and AI features for BAA coverage.\n8. **People and process**: training, access reviews, incident response.",
+  "keyPointsToHit": [
+    "BAA scope",
+    "Encryption",
+    "Minimum necessary",
+    "Monitoring and audit",
+    "Sandboxes and integrations"
+  ],
+  "redFlagAnswers": [
+    "'Salesforce is HIPAA compliant, so we're fine'",
+    "Production data in developer sandboxes"
+  ],
+  "followUps": [
+    {
+      "followUp": "Does encryption break anything?",
+      "answer": "Some search, filtering, sorting and formula behaviour changes; choose deterministic encryption where filtering is needed and test [verify]."
+    },
+    {
+      "followUp": "Who is responsible for compliance?",
+      "answer": "Shared: Salesforce secures the platform under the BAA; the customer configures, governs and uses it compliantly."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "security",
+    "compliance"
+  ],
+  "implementation": null,
+  "concept": "hipaa-security-consent"
+}

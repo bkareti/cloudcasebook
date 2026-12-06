@@ -1,0 +1,35 @@
+{
+  "slug": "ehr-integration-fhir",
+  "title": "EHR integration: HL7 v2, FHIR and MuleSoft",
+  "summary": "Integration patterns between EHRs and Agentforce Health: ADT event feeds, FHIR APIs for on-demand reads, bulk loads, write-back, MuleSoft accelerators and connectors, Health Cloud FHIR APIs, identity matching and error handling.",
+  "theme": "Clinical data and interoperability",
+  "order": 5,
+  "simpleExplanation": "**Sources**: Epic, Oracle Health (Cerner), athenahealth, MEDITECH and others, plus labs, HIEs and payer systems.\n\n**Standards**\n| Standard | Typical use |\n|---|---|\n| **HL7 v2** messages (for example ADT for admits, discharges, transfers) | Real-time **events** from the EHR |\n| **FHIR R4 REST APIs** | On-demand **reads**, some writes, patient-facing apps |\n| **Bulk FHIR** | Population exports and backfills |\n| **CCD / C-CDA documents** | Summaries from HIEs and transitions of care |\n\n**Patterns**\n| Pattern | Example |\n|---|---|\n| Event-driven (fire and forget) | ADT discharge → follow-up task and program enrolment |\n| On-demand read (data virtualisation) | Coordinator opens a patient → latest labs via FHIR, not stored |\n| Batch sync | Nightly conditions and medications for enrolled patients |\n| Write-back (request-reply) | Book an appointment or register a patient in the EHR |\n\n**Tools**\n- **MuleSoft** with healthcare accelerators and connectors; **MuleSoft Direct for Health Cloud** for some prebuilt integrations [verify current names].\n- **Health Cloud FHIR APIs** to read and write the clinical data model in FHIR format.\n- In March 2026 Salesforce announced an **EHR Read-Write Agent** that uses MuleSoft connectors to EHRs such as athenahealth.\n\n**Essentials**: patient matching before writing, idempotent upserts with external IDs, dead-letter queues, monitoring, and agreements with the EHR team about **which system owns which data**.",
+  "analogy": "EHR integration is a **hospital pneumatic tube system**: urgent notes fly instantly (ADT events), you can request a specific file when you need it (FHIR read), and the nightly cart moves bulk records (batch).",
+  "example": "A health system subscribes to ADT discharges through MuleSoft: within minutes, discharged heart-failure patients get a follow-up call task. When a coordinator opens a patient, a FHIR call shows the latest weight and BNP results without storing them. Appointments booked by the contact centre are written back to the EHR scheduling API.",
+  "diagramMermaid": "flowchart LR\n  EHR[(EHR)] -->|HL7 v2 ADT events| MULE[MuleSoft]\n  MULE -->|upsert patient and encounter| AH[Agentforce Health]\n  AH -->|FHIR read on demand| MULE\n  MULE -->|FHIR API| EHR\n  AH -->|book appointment| MULE\n  EHR -->|bulk FHIR nightly| MULE",
+  "keyPoints": [
+    "**HL7 v2** for events, **FHIR** for reads and writes, **bulk FHIR** for backfill.",
+    "Choose **event, on-demand, batch or write-back** per data type.",
+    "**MuleSoft** is the usual integration layer.",
+    "Match patients **before** creating or updating.",
+    "Agree **ownership** of every data type with the EHR team."
+  ],
+  "limitsAndGotchas": "- EHR API access often needs vendor programmes, contracts and per-call fees [verify per vendor].\n- Write-back is the hardest part: clinical safety review, validation and error handling.\n- On-demand reads depend on EHR availability; design a fallback message.",
+  "interviewAngle": "Pick the **pattern per data type**, mention **HL7 v2 vs FHIR**, and show **identity matching and error handling**.",
+  "tags": [
+    "healthcare",
+    "integration",
+    "interoperability"
+  ],
+  "followUps": [
+    {
+      "followUp": "Why not read everything live from the EHR via FHIR?",
+      "answer": "Lists, reports, segmentation and automation need data in Salesforce; live reads suit detail views but not population work or triggers."
+    },
+    {
+      "followUp": "An ADT message arrives for a patient that doesn't match. What happens?",
+      "answer": "Route it to a work queue for identity review, never auto-create a duplicate from a weak match, and log it for monitoring."
+    }
+  ]
+}

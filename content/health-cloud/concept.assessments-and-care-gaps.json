@@ -1,0 +1,35 @@
+{
+  "slug": "assessments-and-care-gaps",
+  "title": "Assessments, social needs and care gaps",
+  "summary": "Health assessments built with OmniStudio and Discovery Framework, scoring and recommendations from answers, social determinants of health, care gaps from clinical measures, and turning gaps into outreach and care plan actions.",
+  "theme": "Care management",
+  "order": 8,
+  "simpleExplanation": "**Assessments** collect structured answers: health risk assessments, PHQ-9 depression screening, fall risk, social needs.\n\n**How they're built**\n- **OmniStudio** OmniScripts and the **Discovery Framework** provide the questions, logic and storage of answers [verify the current assessment tooling name].\n- Answers can drive **recommendations** (for example, a high score suggests a care plan problem or a referral).\n- Agentforce Health can **suggest assessments and prefill likely answers** for a care manager to review.\n\n**Social determinants of health (SDOH)**: housing, food, transport. Capture needs, refer to community services and track outcomes.\n\n**Care gaps**\n- A **care gap** is a recommended service the patient hasn't had (for example, an overdue mammogram or diabetic eye exam).\n- Agentforce Health has standard objects for **care gaps** and **clinical measure criteria** (API version 59.0 and later).\n- Gaps often come from **claims and quality measures** (for example HEDIS-style measures) calculated in Data 360 or a quality engine [verify].\n\n**Closing the loop**: gap → outreach (call, message, portal) → appointment → evidence from claims or EHR → gap closed.",
+  "analogy": "An assessment is a **check-up questionnaire**; a care gap is the **missing stamp on a vaccination card**, and the outreach is the reminder letter that gets the stamp added.",
+  "example": "A Medicare Advantage plan screens new members with a health risk assessment and an SDOH questionnaire. Food insecurity creates a referral to a partner food bank; a fall-risk score adds a care plan problem. Monthly, claims-based measures identify open care gaps, and care managers get prioritised call lists.",
+  "diagramMermaid": "flowchart LR\n  ASSESS[Assessment with OmniStudio] --> SCORE[Score and recommendations]\n  SCORE --> CP[Care plan problems and goals]\n  SCORE --> REF[Community referral for social needs]\n  MEAS[Clinical measures from claims and EHR] --> GAP[Care gaps]\n  GAP --> OUT[Outreach]\n  OUT --> APPT[Appointment]\n  APPT -->|evidence| GAP",
+  "keyPoints": [
+    "Assessments built with **OmniStudio** and stored as structured answers.",
+    "Scores drive **recommendations** into care plans and referrals.",
+    "Capture and act on **social needs**.",
+    "**Care gaps** from clinical measures; close the loop with evidence.",
+    "Agents can **suggest and prefill** assessments for human review."
+  ],
+  "limitsAndGotchas": "- Validated clinical instruments (for example PHQ-9) may have **licensing and wording rules**; don't edit them freely [verify].\n- Care gap logic must match the **measure specification**; usually calculate it in a quality engine or Data 360, not in Flow.\n- Prefilled answers need **human confirmation**.",
+  "interviewAngle": "Show the loop **assessment → recommendation → plan**, and **gap → outreach → evidence → closure**.",
+  "tags": [
+    "healthcare",
+    "care-management",
+    "omnistudio"
+  ],
+  "followUps": [
+    {
+      "followUp": "Where would you calculate care gaps?",
+      "answer": "In a quality engine or Data 360 from claims and clinical data, then write open gaps to Salesforce for outreach."
+    },
+    {
+      "followUp": "How do you handle a high suicide-risk answer in a depression screening?",
+      "answer": "Immediate escalation to a clinician following the organisation's protocol, with the assessment designed to trigger it; never leave it to a queue."
+    }
+  ]
+}

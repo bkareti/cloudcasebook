@@ -1,0 +1,35 @@
+{
+  "slug": "patient-member-services",
+  "title": "Patient and member services: coverage, benefits, scheduling and referrals",
+  "summary": "Running a healthcare contact centre on Agentforce Health: coverage and benefits objects, benefits verification, appointment scheduling with EHR calendars, referral management, intake documents, and self-service with agents.",
+  "theme": "Patient, member and provider operations",
+  "order": 10,
+  "simpleExplanation": "**Patient and Member Services** gives contact centre and access teams one view of a patient or member and the tools to act.\n\n**Coverage and benefits**\n| Object | Purpose |\n|---|---|\n| `PurchaserPlan` | The insurance plan product |\n| `MemberPlan` | A person's enrolment in a plan |\n| `CoverageBenefit` and items | What the plan covers, with limits and cost share |\n| Benefits verification | Real-time check with the payer or a clearinghouse (X12 270/271 eligibility) [verify the current API] |\n\n**Scheduling**: book appointments against **EHR provider calendars** (on-demand reads and write-back) or with Salesforce Scheduler for non-EHR services [verify current scheduling options].\n\n**Referrals**: capture, route and track referrals to specialists until the appointment happens, so patients don't **leak** out of network.\n\n**Intake documents**: faxed referrals and forms extracted with **Intelligent Document Reader / Intelligent Form Reader** into records for review.\n\n**Contact centre**: Service Cloud consoles, Omni-Channel, voice, knowledge; **Agentforce Health** agents for self-service (for example benefits questions, claim status, appointment booking).",
+  "analogy": "It's a **hotel concierge desk** for health: knows your booking (coverage), what's included (benefits), can reserve a table (appointment) and arrange a taxi to another hotel (referral).",
+  "example": "A caller asks whether an MRI is covered and books it. The agent sees the member plan, runs a real-time eligibility check, confirms prior authorisation is needed, books the MRI on the imaging centre's EHR calendar pending authorisation, and creates an authorisation request linked to the referral.",
+  "diagramMermaid": "flowchart LR\n  CALL[Patient or member contact] --> CON[Service console]\n  CON --> COV[Coverage and benefits]\n  COV -->|eligibility check| PAYER[(Payer or clearinghouse)]\n  CON --> SCHED[Scheduling]\n  SCHED -->|book| EHR[(EHR calendars)]\n  CON --> REF[Referral tracking]\n  FAX[Faxed referral] -->|document reader| REF\n  AG[Agentforce self-service] --> CON",
+  "keyPoints": [
+    "`MemberPlan`, `PurchaserPlan`, `CoverageBenefit` model **coverage**.",
+    "**Real-time eligibility** checks via payer or clearinghouse.",
+    "Scheduling against **EHR calendars** with write-back.",
+    "**Referral tracking** prevents leakage.",
+    "**Document readers** and **agents** reduce manual work."
+  ],
+  "limitsAndGotchas": "- Scheduling with EHR calendars needs reliable APIs and slot rules; double-booking risk if you cache slots too long.\n- Benefits data from payers can be incomplete; show the source and timestamp.\n- Self-service agents must authenticate the caller before disclosing PHI.",
+  "interviewAngle": "Walk a **call end to end**: identify, verify coverage, book, refer, follow up, with **authentication and EHR write-back**.",
+  "tags": [
+    "healthcare",
+    "intake",
+    "omni-channel"
+  ],
+  "followUps": [
+    {
+      "followUp": "How does an agent verify identity before discussing results?",
+      "answer": "Authenticate in the portal or with a verification step (for example date of birth plus a one-time code) before any PHI is disclosed, and log it."
+    },
+    {
+      "followUp": "Why track referrals in Salesforce if the EHR has orders?",
+      "answer": "The EHR records the order; Salesforce tracks the access process (calls, scheduling, barriers) until the patient is seen, and reports on leakage."
+    }
+  ]
+}

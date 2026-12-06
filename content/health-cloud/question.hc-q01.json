@@ -1,0 +1,37 @@
+{
+  "slug": "hc-q01",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": true,
+  "order": 1,
+  "question": "Walk me through an Agentforce Health (Health Cloud) implementation you architected.",
+  "summary": "Two minutes: organisation and problem → system of record boundary with the EHR → data model and integration → core processes → security and compliance → decisions → results.",
+  "modelAnswer": "1. **Organisation and problem:** provider, payer or public health; the pain (readmissions, prior auth delays, credentialing time).\n2. **Boundary:** the EHR (or claims platform) stays the system of record; what Agentforce Health owns.\n3. **Data:** person accounts, identifiers, the clinical data model subset you stored and why.\n4. **Integration:** ADT events, FHIR reads, batch loads, write-back; MuleSoft; patient matching.\n5. **Processes:** care programs and plans, assessments, UM, provider network, member services.\n6. **Trust:** BAA scope, Shield encryption, minimum necessary sharing, consent, sensitive categories.\n7. **Three decisions with trade-offs**, then **measured results**.\n\n> Each Agentforce Health case study's *Interview Talk Track* tab is a worked example.",
+  "keyPointsToHit": [
+    "System of record boundary first",
+    "Minimum clinical data",
+    "Integration patterns and patient matching",
+    "PHI protection",
+    "Decisions and results"
+  ],
+  "redFlagAnswers": [
+    "Describing Health Cloud as an EHR",
+    "No mention of PHI or the BAA"
+  ],
+  "followUps": [
+    {
+      "followUp": "What was hardest?",
+      "answer": "Usually patient matching or EHR write-back; explain how you solved it with the HIM and EHR teams."
+    },
+    {
+      "followUp": "How did clinicians react?",
+      "answer": "Adoption came when they stopped re-typing EHR data and saw only the tasks relevant to them."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "storytelling"
+  ],
+  "implementation": "health-system-care-coordination",
+  "concept": null
+}

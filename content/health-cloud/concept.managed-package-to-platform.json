@@ -1,0 +1,34 @@
+{
+  "slug": "managed-package-to-platform",
+  "title": "From the managed package to the core platform",
+  "summary": "Health Cloud's history as the HealthCloudGA managed package, the move to standard objects on core, the older packaged EHR data model vs the clinical data model, what Summer '24 changed for new customers, and how existing orgs plan migration.",
+  "theme": "Foundations",
+  "order": 3,
+  "simpleExplanation": "**History**: Health Cloud started as a **managed package** (custom objects with the `HealthCloudGA` namespace, Aura components, triggers). Over time Salesforce rebuilt the capabilities as **standard objects on core**.\n\n**What changed**\n| Area | Managed package (older) | Core platform (current) |\n|---|---|---|\n| Clinical data | Packaged **EHR data model**, custom objects based on FHIR R1 | **Clinical data model**: standard objects aligned to FHIR R4 |\n| Care plans | Packaged care plan model (care plan as a case record type) | **Integrated Care Management** standard objects |\n| Components | Aura components | Lightning web components and OmniStudio |\n| API versions | Package objects one API version behind core | Same API version as core |\n\n**Summer '24**: new customers **no longer get the managed package**; all relevant features have core counterparts. Existing customers may still run package features.\n\n**For existing orgs**\n1. Inventory which package objects, components and triggers you use.\n2. Map them to standard objects (Salesforce publishes a package-to-platform mapping).\n3. Migrate data and rebuild automation on standard objects, feature by feature.\n4. Retire package features only when nothing depends on them.",
+  "analogy": "It's like a **hospital wing built as a temporary extension** that's now being rebuilt into the main building: the services are the same, but the plumbing, doors and room numbers change, so you move departments one at a time.",
+  "example": "A payer built care management on the packaged care plan model in 2019. In 2026 it moves to Integrated Care Management: templates are rebuilt with problems, goals and interventions, active care plans are migrated with their tasks, and package triggers are switched off once reports and integrations point to the new objects.",
+  "diagramMermaid": "flowchart LR\n  PKG[Managed package: HealthCloudGA objects] --> INV[Inventory usage]\n  INV --> MAP[Map to standard objects]\n  MAP --> MIG[Migrate data feature by feature]\n  MIG --> CORE[Core platform: clinical data model, ICM]\n  PKG -.new customers since Summer 24.-> NONE[No package installed]",
+  "keyPoints": [
+    "Health Cloud began as the **HealthCloudGA managed package**.",
+    "New development uses **standard objects on core**.",
+    "Packaged **EHR data model** (FHIR R1) → **clinical data model** (FHIR R4).",
+    "Since **Summer '24**, new customers don't get the package.",
+    "Existing orgs migrate **feature by feature** using the published mapping."
+  ],
+  "limitsAndGotchas": "- Migration is a project: reports, integrations, permission sets and automation built on package objects all change.\n- Some package features may not have identical core behaviour; test each one [verify].\n- Don't mix old and new models for the same process without clear ownership.",
+  "interviewAngle": "Show you know **which model a customer is on**, and that you'd migrate **by feature with a mapping**, not big bang.",
+  "tags": [
+    "healthcare",
+    "migration"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you tell whether an org uses the package?",
+      "answer": "Look for HealthCloudGA namespace objects and components, installed packages in Setup, and whether care plans are case record types or standard CarePlan records."
+    },
+    {
+      "followUp": "Why move off the package if it still works?",
+      "answer": "New features are built only on standard objects, the clinical model is FHIR R4-aligned, and package objects lag an API version behind."
+    }
+  ]
+}

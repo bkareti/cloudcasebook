@@ -1,0 +1,36 @@
+{
+  "slug": "hc-q17",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 17,
+  "question": "Calculate care gaps in Salesforce Flow, Data 360, or an external quality engine?",
+  "summary": "Flow for trivial rules only; Data 360 for claims-scale insights tied to activation; an external quality engine for certified measure logic; store open gaps in CRM for action.",
+  "modelAnswer": "| Option | Good for | Watch out |\n|---|---|---|\n| **Flow / Apex** | Simple, record-level rules | Doesn't scale to claims history; measure logic gets complex |\n| **Data 360 calculated insights** | Claims-scale, refresh and activation in one place | Needs data skills; validate logic against measure specs |\n| **External quality engine** | Certified measure logic for regulatory reporting [verify] | Integration and licence cost |\n\n**Common pattern:** official measures in a quality engine or Data 360; **open gaps written to Salesforce** (`CareGap`) for outreach and care plans.",
+  "keyPointsToHit": [
+    "Scale",
+    "Measure accuracy",
+    "Activation",
+    "Store open gaps for action"
+  ],
+  "redFlagAnswers": [
+    "Complex HEDIS-style logic in Flow"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do gaps close?",
+      "answer": "Evidence from claims or EHR data recalculated in the next run, or documented by care managers with proof."
+    },
+    {
+      "followUp": "What refresh frequency?",
+      "answer": "Daily or weekly depending on data latency and outreach cadence."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "data-360",
+    "care-management"
+  ],
+  "implementation": null,
+  "concept": "assessments-and-care-gaps"
+}

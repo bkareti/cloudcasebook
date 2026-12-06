@@ -1,0 +1,37 @@
+{
+  "slug": "hc-q07",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 7,
+  "question": "A patient appears three times in Salesforce after go-live. What do you do?",
+  "summary": "Stop the source, assess safety impact, merge with HIM oversight, fix matching rules, add a review queue, monitor duplicates.",
+  "modelAnswer": "1. **Contain:** find which integration or channel created duplicates; pause auto-create.\n2. **Assess safety:** are tasks, care plans or messages split across records? Notify clinical leads if care could be affected.\n3. **Merge** with health information management (HIM) oversight, keeping all identifiers on the survivor.\n4. **Fix root cause:** deterministic match on enterprise MRN or member ID first, then probabilistic rules with a **review queue**.\n5. **Prevent:** duplicate rules in Salesforce, Data 360 identity resolution or an enterprise MPI as source of truth.\n6. **Monitor:** daily duplicate report and alerts.",
+  "keyPointsToHit": [
+    "Contain",
+    "Patient safety",
+    "HIM-led merge",
+    "Matching rules with review queue",
+    "Monitoring"
+  ],
+  "redFlagAnswers": [
+    "Mass merge without review",
+    "Treating it as data quality only"
+  ],
+  "followUps": [
+    {
+      "followUp": "Who decides whether two records are the same person?",
+      "answer": "HIM staff with defined rules, not integration code alone."
+    },
+    {
+      "followUp": "What do you keep after a merge?",
+      "answer": "All identifiers, encounters, plans and consent records on the surviving patient, with an audit trail."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "data-model"
+  ],
+  "implementation": null,
+  "concept": "people-and-relationships"
+}

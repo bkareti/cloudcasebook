@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q05",
+  "type": "DESIGN",
+  "difficulty": "ADVANCED",
+  "mustPrepare": true,
+  "order": 5,
+  "question": "Design a prior authorisation solution for a health plan that must comply with CMS-0057-F.",
+  "summary": "Intake from portal, FHIR API and fax; eligibility; rules auto-approve; routed clinical review; medical director for adverse decisions; regulatory clocks; notifications; FHIR Prior Authorization API by 2027; metrics.",
+  "modelAnswer": "**Intake**\n- Provider portal (OmniScript), **FHIR Prior Authorization API** (Da Vinci PAS via MuleSoft), fax with document reading and verification.\n\n**Processing**\n- Care requests and items; automatic eligibility and benefits check.\n- **Rules** auto-approve clear cases; **never auto-deny**.\n- Omni-Channel routing by line of business, specialty, urgency; skills-based queues.\n- Clinical review with licensed criteria; peer-to-peer; **medical director** for potential denials.\n\n**Compliance**\n- Decision timeframes from January 2026 (72 hours expedited, 7 calendar days standard for impacted payers) [verify]; clocks per line of business.\n- Denial reasons communicated; public reporting of prior authorisation metrics.\n- FHIR APIs (Prior Authorization, Provider Access, Payer-to-Payer, Patient Access) by **January 1, 2027**.\n\n**Downstream:** decisions to claims; audit with Field Audit Trail; SLA breach predictions.",
+  "keyPointsToHit": [
+    "Multi-channel intake",
+    "Auto-approve only",
+    "Clinical review and MD",
+    "Clocks per line of business",
+    "FHIR APIs by 2027"
+  ],
+  "redFlagAnswers": [
+    "Auto-denials by AI",
+    "One SLA for all requests"
+  ],
+  "followUps": [
+    {
+      "followUp": "How do you measure success?",
+      "answer": "Auto-decision rate, median and 95th percentile decision time, timeframe compliance, appeal overturn rate."
+    },
+    {
+      "followUp": "What about pharmacy prior authorisation?",
+      "answer": "Often handled by the pharmacy benefit manager with different standards; integrate status rather than duplicating it [verify]."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "compliance",
+    "business-rules"
+  ],
+  "implementation": "payer-prior-authorization",
+  "concept": null
+}

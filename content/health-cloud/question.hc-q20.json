@@ -1,0 +1,37 @@
+{
+  "slug": "hc-q20",
+  "type": "SCENARIO",
+  "difficulty": "INTERMEDIATE",
+  "mustPrepare": false,
+  "order": 20,
+  "question": "Design home health visit scheduling and mobile work for clinicians in rural areas.",
+  "summary": "Field Service scheduling with skills, territories and continuity; offline priming; mobile assessments; device alerts; sync to home health EHR; MDM.",
+  "modelAnswer": "- **Scheduling:** Field Service with skills (RN, PT, OT), territories, travel time and caregiver continuity.\n- **Offline:** prime each clinician's next few days of visits; conflict handling on sync.\n- **Visit:** mobile assessments, medication review, signatures; photos encrypted.\n- **Devices:** daily summaries and alerts create tasks.\n- **EHR:** visit data synced to the home health EHR, which handles documentation rules and billing.\n- **Security:** MDM, encrypted device storage, remote wipe.",
+  "keyPointsToHit": [
+    "Skills and continuity",
+    "Offline priming",
+    "Device alerts",
+    "EHR sync",
+    "Device security"
+  ],
+  "redFlagAnswers": [
+    "Assuming constant connectivity",
+    "Storing raw device streams"
+  ],
+  "followUps": [
+    {
+      "followUp": "What if two people edit the same record offline?",
+      "answer": "Defined conflict rules and a review queue for clinical fields."
+    },
+    {
+      "followUp": "How do you measure scheduling quality?",
+      "answer": "Missed visits, travel time, visits per day, continuity rate."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "field-service"
+  ],
+  "implementation": "home-health-agency",
+  "concept": null
+}

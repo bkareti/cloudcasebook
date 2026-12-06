@@ -1,0 +1,35 @@
+{
+  "slug": "data-360-for-health",
+  "title": "Data 360 and analytics for health",
+  "summary": "Using Data 360 for unified patient and member profiles, identity resolution across EHRs, claims and engagement data, population segments and outreach, calculated insights such as risk scores, zero-copy access to warehouses, and BAA coverage checks.",
+  "theme": "Clinical data and interoperability",
+  "order": 6,
+  "simpleExplanation": "**Why Data 360 in healthcare**: patient and member data lives in many places (EHRs, claims, scheduling, call centre, portal, devices). **Data 360** brings it together without loading everything into CRM objects.\n\n**Uses**\n| Use | Example |\n|---|---|\n| **Unified profile** | One profile from several MRNs, member ID and portal account |\n| **Identity resolution** | Match rules on identifiers, name, date of birth, address |\n| **Segments** | Diabetic members with no HbA1c test in 12 months |\n| **Calculated insights** | Readmission risk, no-show likelihood, engagement score |\n| **Activation** | Outreach journeys, call lists for care managers, agent grounding |\n| **Zero copy** | Query claims in the warehouse without copying them |\n\n**Healthcare cautions**\n- Confirm **which Data 360 features are BAA-covered** before ingesting PHI [verify current BAA restrictions].\n- Apply **minimum necessary**: ingest only the fields a use case needs.\n- Consent and marketing rules (for example, using PHI for marketing needs authorisation under HIPAA) apply to activation.\n- Identity resolution errors are a **safety** risk; review match rules with health information management (HIM) staff.\n\n**Analytics**: CRM Analytics and Tableau for operational dashboards; Salesforce provides UM templates such as SLA breach predictions.",
+  "analogy": "Data 360 is the **hospital's central records library**: it gathers copies from every department, works out which files belong to the same person, and hands coordinators a neat summary, without moving every original into the coordinator's office.",
+  "example": "A health plan unifies members from claims, enrolment, the portal and the contact centre in Data 360, calculates a care-gap score from claims in the warehouse via zero copy, and gives care managers a daily list of members with open gaps and rising risk, with consent flags respected.",
+  "diagramMermaid": "flowchart LR\n  EHR[(EHRs)] --> D360[(Data 360)]\n  CLAIMS[(Claims warehouse)] -->|zero copy| D360\n  PORTAL[Portal and contact centre] --> D360\n  D360 --> UP[Unified profiles]\n  UP --> SEG[Segments and insights]\n  SEG --> CARE[Care manager work lists]\n  SEG --> OUT[Outreach with consent]\n  SEG --> AG[Agent grounding]",
+  "keyPoints": [
+    "**Unified profiles** and **identity resolution** across sources.",
+    "**Segments and calculated insights** drive outreach and work lists.",
+    "**Zero copy** for large claims data.",
+    "Check **BAA coverage** and apply **minimum necessary**.",
+    "Respect **consent** and HIPAA marketing rules in activation."
+  ],
+  "limitsAndGotchas": "- Not every Data 360 or marketing feature is BAA-covered; verify before PHI flows [verify].\n- Consumption costs grow with data volume and refresh frequency.\n- Clinical decisions shouldn't rely on unvalidated calculated insights.",
+  "interviewAngle": "Show the **use case first**, then identity resolution, segments and activation, with **BAA and consent** guardrails.",
+  "tags": [
+    "healthcare",
+    "data-360",
+    "identity-resolution"
+  ],
+  "followUps": [
+    {
+      "followUp": "Would you put full clinical history into Data 360?",
+      "answer": "Only what use cases need; prefer zero copy for large claims or clinical warehouses and keep detail in the source."
+    },
+    {
+      "followUp": "Can you send a diabetes education campaign to members flagged in Data 360?",
+      "answer": "Treatment communications from a covered entity are generally allowed, but marketing uses of PHI need authorisation; confirm with compliance and check BAA coverage of the sending tool [verify]."
+    }
+  ]
+}

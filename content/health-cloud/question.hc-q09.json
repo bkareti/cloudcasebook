@@ -1,0 +1,38 @@
+{
+  "slug": "hc-q09",
+  "type": "TRADE_OFF",
+  "difficulty": "ADVANCED",
+  "mustPrepare": false,
+  "order": 9,
+  "question": "Store clinical data in Agentforce Health, or read it live from the EHR?",
+  "summary": "Store the minimum context needed for lists, automation and reporting; read detail on demand; trade-offs are PHI exposure, freshness, availability and cost.",
+  "modelAnswer": "| Factor | Store in Salesforce | Read live (FHIR) |\n|---|---|---|\n| Lists, reports, segmentation, triggers | ✔ Needed | ✖ Not practical |\n| Freshness | Depends on sync | ✔ Current |\n| PHI footprint | Larger | ✔ Smaller |\n| Availability | ✔ Independent | Depends on EHR APIs |\n| Cost | Storage | API calls and fees |\n\n**Typical answer:** store **active conditions, medications, allergies, recent encounters** for patients in programs; read **labs, notes, imaging** on demand; link to the EHR for everything else.",
+  "keyPointsToHit": [
+    "Use case drives choice",
+    "Minimum stored context",
+    "On-demand detail",
+    "PHI footprint",
+    "Availability"
+  ],
+  "redFlagAnswers": [
+    "'Copy the whole chart'",
+    "'Never store anything'"
+  ],
+  "followUps": [
+    {
+      "followUp": "What would change your answer?",
+      "answer": "Analytics or automation needing a data type (for example lab thresholds for alerts) justifies storing that type."
+    },
+    {
+      "followUp": "How do you keep stored data fresh?",
+      "answer": "Event-driven updates for key changes plus nightly reconciliation."
+    }
+  ],
+  "tags": [
+    "healthcare",
+    "interoperability",
+    "architecture"
+  ],
+  "implementation": null,
+  "concept": "clinical-data-model"
+}

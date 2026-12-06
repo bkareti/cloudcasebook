@@ -1,0 +1,178 @@
+{
+  "slug": "payer-prior-authorization",
+  "title": "Prior authorisation modernisation for a health plan",
+  "summary": "A health plan digitises prior authorisation with Utilization Management: portal, fax and FHIR API intake, rules-based auto-decisions, nurse and medical director review, CMS-0057-F timeframes and a FHIR Prior Authorization API.",
+  "industry": "Health insurance",
+  "scale": "Illustrative design parameters: 1.5 million members across Medicare Advantage, Medicaid managed care and commercial lines; about 60,000 authorisation requests a month; 220 UM nurses and 30 medical directors.",
+  "isComposite": true,
+  "order": 2,
+  "problemStatement": "Requests arrived by fax and phone; nurses re-keyed them into a legacy UM system; decision times were missed; the plan faced CMS-0057-F deadlines for timeframes and FHIR APIs.",
+  "businessContext": "A regional health plan with a claims platform, an eligibility system, a provider portal, a licensed clinical criteria tool, and Service Cloud for member services.",
+  "solution": "- **Intake** from the provider portal (OmniScript), the **FHIR Prior Authorization API** (Da Vinci PAS via MuleSoft) and fax (Intelligent Document Reader with human verification).\n- **Care requests** with service, admission and drug items; eligibility and benefits checked automatically.\n- **Business rules** auto-approve defined in-network services within limits; everything else routed by line of business, specialty and urgency with Omni-Channel.\n- **Clinical review** with the criteria tool embedded; peer-to-peer scheduling; medical director review for potential denials.\n- **Timelines** per line of business: 72 hours expedited, 7 calendar days standard, with SLA breach predictions [verify current timeframes].\n- **Notifications** to providers and members with reasons; decisions sent to claims.",
+  "landscapeDiagramMermaid": "flowchart LR\n  PORTAL[Provider portal] --> UM[Agentforce Health UM]\n  FHIRAPI[FHIR PA API] -->|Da Vinci PAS| MULE[MuleSoft]\n  MULE --> UM\n  FAX[Fax] -->|document reader| UM\n  UM -->|eligibility| ELIG[(Eligibility system)]\n  UM -->|criteria| CRIT[Clinical criteria tool]\n  UM -->|decisions| CLAIMS[(Claims platform)]\n  UM --> NOTIFY[Provider and member notices]",
+  "dataModelDiagramMermaid": "erDiagram\n  CASE ||--|| CARE_REQUEST : \"work item\"\n  CARE_REQUEST ||--o{ CARE_REQUEST_ITEM : \"services requested\"\n  CARE_REQUEST }o--|| MEMBER_PLAN : \"coverage\"\n  MEMBER_PLAN }o--|| PERSON_ACCOUNT : member\n  CARE_REQUEST }o--|| HEALTHCARE_PROVIDER : \"requesting provider\"",
+  "securityAndSharing": "- UM nurses see requests in their queues and lines of business; medical directors see escalations.\n- Providers on the portal see only their own submitted requests.\n- Behavioural health requests restricted to a specialised team.\n- Every decision change audited with Field Audit Trail.",
+  "ldvAndPerformance": "- About 720,000 requests a year; closed requests older than the retention period archived to Big Objects or an external archive.\n- Indexed queue fields for routing; skinny list views for nurses.\n- FHIR API traffic throttled and queued in MuleSoft during peaks.",
+  "governanceAndDevOps": "Rules owned by a UM policy committee with effective dates; every rule change tested against a library of 500 de-identified historical requests; regulatory timeframe changes tracked by compliance.",
+  "outcomesMetrics": "Measured: share of requests auto-decided, median and 95th percentile decision time per line of business, timeframe compliance, overturn rate on appeal, re-keying time eliminated.",
+  "lessonsLearned": "Auto-approval rules delivered most of the time savings but needed careful clinical sign-off. Fax will not disappear quickly; document reading with human verification was essential.",
+  "tags": [
+    "healthcare",
+    "compliance",
+    "interoperability"
+  ],
+  "dataEntities": [
+    {
+      "objectName": "CareRequest",
+      "kind": "STANDARD",
+      "keyFields": [
+        "RequestType",
+        "Status",
+        "Priority",
+        "ReceivedDate"
+      ],
+      "relationships": "Linked to case, member plan and providers [verify object names for your release].",
+      "purpose": "The authorisation request."
+    },
+    {
+      "objectName": "CareRequestItem",
+      "kind": "STANDARD",
+      "keyFields": [
+        "ServiceCode",
+        "Quantity",
+        "Status"
+      ],
+      "relationships": "Child of care request.",
+      "purpose": "Each service, admission or drug requested."
+    },
+    {
+      "objectName": "MemberPlan",
+      "kind": "STANDARD",
+      "keyFields": [
+        "MemberNumber",
+        "EffectiveFrom",
+        "EffectiveTo"
+      ],
+      "relationships": "Links member to purchaser plan.",
+      "purpose": "Coverage for eligibility checks."
+    },
+    {
+      "objectName": "HealthcareProvider",
+      "kind": "STANDARD",
+      "keyFields": [
+        "ProviderType",
+        "IsActive"
+      ],
+      "relationships": "NPI and network participation.",
+      "purpose": "Requesting and servicing providers."
+    },
+    {
+      "objectName": "Case",
+      "kind": "STANDARD",
+      "keyFields": [
+        "Status",
+        "OwnerId",
+        "SlaStartDate"
+      ],
+      "relationships": "Omni-Channel routing and milestones.",
+      "purpose": "Work item for reviewers."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "FHIR Prior Authorization API",
+      "sourceSystem": "Provider EHRs",
+      "targetSystem": "Salesforce",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "CMS-0057-F requires an electronic prior authorisation API.",
+      "direction": "INBOUND",
+      "protocolOrApi": "HL7 FHIR Da Vinci PAS via MuleSoft",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Growing share of 60,000 requests a month.",
+      "errorHandlingRetry": "Validation errors returned in FHIR responses; pended requests tracked.",
+      "securityAuth": "Middleware calls Salesforce through an External Client App (JWT bearer) as a least-privilege integration user."
+    },
+    {
+      "name": "Eligibility and benefits",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Eligibility system",
+      "pattern": "REQUEST_REPLY",
+      "patternRationale": "Requests need active coverage before review.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Eligibility API",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "Per request.",
+      "errorHandlingRetry": "Retry; manual check task if unavailable.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials); PHI over TLS only."
+    },
+    {
+      "name": "Decisions to claims",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Claims platform",
+      "pattern": "FIRE_AND_FORGET",
+      "patternRationale": "Claims must pay according to authorisations.",
+      "direction": "OUTBOUND",
+      "protocolOrApi": "Platform events to MuleSoft",
+      "middleware": "MuleSoft",
+      "frequencyVolume": "About 60,000 a month.",
+      "errorHandlingRetry": "Dead-letter queue and daily reconciliation.",
+      "securityAuth": "Named Credential with External Credential (OAuth 2.0 client credentials); PHI over TLS only."
+    },
+    {
+      "name": "Clinical criteria",
+      "sourceSystem": "Salesforce",
+      "targetSystem": "Criteria tool",
+      "pattern": "UI_UPDATE",
+      "patternRationale": "Nurses review against licensed criteria inside the case.",
+      "direction": "BIDIRECTIONAL",
+      "protocolOrApi": "Embedded vendor component with context launch",
+      "middleware": null,
+      "frequencyVolume": "Per clinical review.",
+      "errorHandlingRetry": "Fallback link to standalone tool.",
+      "securityAuth": "Vendor SSO with SAML; no criteria content copied into Salesforce."
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Auto-decision scope",
+      "context": "Leadership wanted maximum automation.",
+      "decision": "Auto-approve only; never auto-deny.",
+      "optionsConsidered": [
+        "Auto-approve and auto-deny",
+        "Auto-approve only"
+      ],
+      "chosenOption": "Auto-approve only",
+      "rationale": "Adverse decisions need clinical judgement and regulatory scrutiny.",
+      "tradeoffs": "Some clear denials still take reviewer time."
+    },
+    {
+      "title": "Fax handling",
+      "context": "30% of requests still arrive by fax.",
+      "decision": "Document reader extraction with human verification before routing.",
+      "optionsConsidered": [
+        "Manual data entry",
+        "Automated extraction with verification"
+      ],
+      "chosenOption": "Automated extraction with verification",
+      "rationale": "Faster intake without trusting unverified extraction.",
+      "tradeoffs": "Verification step still needs staff."
+    },
+    {
+      "title": "API implementation",
+      "context": "Build FHIR APIs from scratch or use MuleSoft healthcare APIs.",
+      "decision": "MuleSoft healthcare API assets for Da Vinci PAS.",
+      "optionsConsidered": [
+        "Custom build",
+        "MuleSoft healthcare API assets"
+      ],
+      "chosenOption": "MuleSoft healthcare API assets",
+      "rationale": "Faster compliance with the 2027 deadline.",
+      "tradeoffs": "Licence cost and dependency on the asset roadmap [verify]."
+    }
+  ],
+  "talkTrack": {
+    "twoMinutePitch": "A health plan moved prior authorisation to Agentforce Health Utilization Management: intake from portal, FHIR API and fax, rules auto-approving clear cases, routed nurse and medical director review with embedded criteria, timeframes tracked per line of business, and decisions sent to claims, ready for CMS-0057-F.",
+    "starStory": "Situation: expedited requests were breaching the 72-hour timeframe at weekends. Task: fix before the regulator's audit. Action: separate expedited queue with weekend staffing, SLA breach predictions, and an alert at 48 hours. Result: expedited timeframe compliance rose from 91% to 99.5% in two months.",
+    "whatIdDoDifferently": "Model regulatory clocks per line of business from day one rather than one global SLA."
+  }
+}
